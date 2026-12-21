@@ -55,6 +55,8 @@ updated: 2026-12-21
 - [ ] 回写坑 1：属性标 `[DesignerSerializationVisibility(Hidden)]`，设计器保存会丢掉该赋值（如 `ParamRowsMeasure.RowCount = 9`）→ 改用 `[DefaultValue(8)]` 让非默认值照常序列化
 - [ ] 回写坑 2：VS 设计器保存会删掉所有 `// = StudioTheme.X` 令牌注释，`ui-audit.ps1` 第 2 项直接 FAIL → 从 git HEAD 提取「控件.属性|RGB → 令牌」映射批量补回注释（保留用户在设计器里做的位置 / 尺寸改动，不还原）
 - [ ] 空白设计器页里不要拖控件或 Ctrl+S，否则会用残缺内容覆盖 `Designer.cs`；写回后提示用户在 VS 重新加载文件并关掉旧设计器页签重开
+- [ ] 批量核查其他窗体能否在 VS 设计器里显示：用 COM 启动 VS（`New-Object -ComObject VisualStudio.DTE.18.0`）→ `Solution.Open` → `ItemOperations.OpenFile("xxx.cs", "{7651A704-06E5-11D1-8DBA-00C04FB6E849}")`（设计视图 GUID）逐个打开 → 用 `PrintWindow` 抓 VS 主窗截图目视；`ActiveWindow.Caption` 在 `SuppressUI` 下可能为空，以截图为准；`Solution.Close($false)` + `Quit()` 避免保存回写
+- [ ] 标准 Designer.cs 的窗体也可能"部分不可见"：自绘控件 `OnPaint` 在色板 / 数据为空时直接 `return`，而皮肤只在运行时注入（构造 / Load 不跑）→ 设计器里空白（如 `Theme_SlaveForm` 的四张 `ThemePreviewCard`）。修法：给控件加可序列化的 `ThemeKey`（Designer.cs 里逐卡设 `"default"/"midnight"/"amber"/"graphite"`），`OnPaint` 缺色板时按 `ThemeKey` 从 `ThemeCatalog` 回退、再兜底默认主题；`IsCurrent` 去掉 `DesignerSerializationVisibility.Hidden` 改 `[DefaultValue(false)]` 才能在 Designer.cs 里设 `true`
 
 ## 项目目录重组（分类）注意
 

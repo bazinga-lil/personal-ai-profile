@@ -2,7 +2,7 @@
 
 > 一份写给任何 AI 模型看的「个人说明书」。开新对话时把这份档案交给 AI，让它在了解我、而不是靠猜的前提下工作。
 
-**版本**：v2.8 · 最后更新：2026-12-21
+**版本**：v2.9 · 最后更新：2026-12-21
 
 ## 使用方法
 
@@ -38,6 +38,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-21 | v2.9 | 补「用 VS DTE 批量截图核查 8 个窗体设计器」的做法与结果（7 个标准 Designer 窗体可见、Set 重写后可见）；新增"标准 Designer 也可能部分不可见"：自绘控件 OnPaint 缺色板提前 return（Theme 预览卡）→ `ThemeKey` 设计期回退色板 + `IsCurrent` 改 `[DefaultValue(false)]` |
 | 2026-12-21 | v2.8 | 回写「VS 设计器空白」经验：`InitializeComponent` 只调 helper 方法时设计器不执行方法体 → 控件树为空；修复为展开成标准 Designer 代码（169 控件、`Controls.Add` 定 z-order、控件名保皮肤契约）；记两个回写坑（`DesignerSerializationVisibility.Hidden` 丢值改 `DefaultValue`；设计器保存删令牌注释按 HEAD 映射补回）；同步 LG 项目档案与 04 |
 | 2026-12-21 | v2.7 | 回写 LG_Production_System 显示打磨 v1.1.1（`37ef84c` 已 push）：项目档案更新状态 / 遗留 / 验收命令 / 反馈记录；04 同步近况与待办；05 新增「设计器重写与显示打磨」经验（保留设计器删除、BOM+CRLF、侧栏降档加宽胶囊、语义副标题、子窗批测） |
 | 2026-12-21 | v2.7 | 回写 LG_Production_System 事故经验：VS 设计器保存回写 `Designer.cs`（丢控件 / 主题回退 / `CS0103`）的定位、`git checkout -- Forms` 恢复与实机复验，以及「自绘 + 皮肤层窗体勿在 VS 设计器里保存」预防项（05、项目档案、04） |
