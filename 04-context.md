@@ -31,7 +31,8 @@ updated: 2026-12-21
 - 2026 年度述职报告已成稿（成稿 v2），本档案按其内容补齐
 - LG_Production_System 文字显示美化 v1.1 已实施并提交（`219a446`、`ec9f60c`）：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、125% DPI 实机截图 6 窗体 × 原生/最小窗口共 12 张核对通过；同批完成目录重组
 - LG_Production_System 显示打磨 v1.1.1 已提交并 push（`37ef84c`）：保留设计器删除、修复 3 项门禁回退、侧栏最小窗截断与 Reset 注脚，五窗体改语义副标题；100% DPI 实机截图 21 张归档（默认/最小/放大 + Theme/Warn）
-- LG_Production_System 待办：`v1.1-text` 标签；四主题全矩阵与 150% DPI 截图
+- LG_Production_System 待办：master 领先 origin 14 个提交（未 push）；S10 拆分提交与 `v1.1-text` 标签；100% / 150% DPI 与四主题全矩阵截图
+- LG_Production_System 事故（2026-12-21）：VS 设计器保存回写 `Forms/*.Designer.cs` 导致 `CS0103` 编译失败，已恢复到 `ec9f60c` 并复验通过；自绘窗体勿在 VS 设计器里保存
 - 2027 Q1：测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）；LG 上位机发布检查单与关键流程测试用例；粗糙度测试设备整机调试投用
 
 ## 长期目标

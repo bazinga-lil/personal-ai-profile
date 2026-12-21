@@ -40,6 +40,13 @@ updated: 2026-12-21
 - [ ] 卡片副标题不要重复卡片标题：改成「内容 · 维度」式语义副标题（如「采集参数 · 读取与同步」「阶段 · 进度 · 校验」）；页头元信息同理，不重复页面标题
 - [ ] 批测关闭子窗体：子窗成为前台时 `Process.MainWindowHandle` 会指向子窗，按句柄关窗须在启动时保存主窗 hwnd，或点自绘关闭钮；重新编译前先杀 `LG_Production_System.exe`（否则 MSB3027 文件占用）
 
+## VS WinForms 设计器回写事故（LG_Production_System 2026-12-21）
+
+- [ ] 现象：在 Visual Studio 里逐个打开 / 保存 `Forms/*.Designer.cs` 后，设计器按旧代码模型重写 `InitializeComponent`——丢掉 `LabelHeaderKicker` / `LabelFooterBrand` / `LabelResetProtocol` 等控件，主题色 / 字号 / 坐标整体回退（如字体回退为 微软雅黑 12F），编译报 `CS0103 当前上下文中不存在名称…`；`.resx` 同时被重写（丢 BOM、混入 Icon 资源）
+- [ ] 定位：`git diff` 按属性语义对比（去注释、忽略顺序）确认是整体回退而非有意修改，不要逐行手工补回
+- [ ] 修复：先 `git diff > 备份.patch` → `git checkout -- LG_Production_System/Forms` → 重新编译（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 启动 exe 逐个点左侧导航截 6 窗体（Master / Oscilloscope / DataWave / Set / Up / Reset）核对 + 查 Application 日志 `.NET Runtime` 事件
+- [ ] 预防：自绘 + 皮肤层的窗体不要在 VS 设计器里保存；VS 还开着设计器页时先关掉再恢复，避免 Ctrl+S 再次覆盖
+
 ## 项目目录重组（分类）注意
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
