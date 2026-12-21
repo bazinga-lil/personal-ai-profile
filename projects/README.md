@@ -10,7 +10,8 @@ updated: 2026-12-21
 | 项目 | 状态 | 文件 |
 | --- | --- | --- |
 | 激光测距拟合平台 | 进行中 | [laser-ranging-platform.md](laser-ranging-platform.md) |
-| LMS 上位机 | 维护中 | [lms-host-app.md](lms-host-app.md) |
+| 激光纠偏拟合平台 | 进行中 | [laser-deviation-fitting-platform.md](laser-deviation-fitting-platform.md) |
+| LMS 纠偏上位机 | 维护中 | [lms-host-app.md](lms-host-app.md) |
 | 激光器供电板 | 自研中 | [laser-power-board.md](laser-power-board.md) |
 | LG 上位机（LG_Production_System） | 迭代中 | [lg-production-system.md](lg-production-system.md) |
 

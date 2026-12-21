@@ -17,6 +17,6 @@ updated: 2026-12-21
 - 遗留 / 边界：S10 拆分提交与 `v1.1-text` 标签未做；Theme / Warn 无真实入口仅走查；100% / 150% DPI 与四主题全矩阵未逐张截图；缺字体回退未在无字体机器实测。
 - 偏好与约束：文字字号只用「五级文字档 + 五档数字档」，禁止 <9pt 与阶梯外中间字号；缩放只缩不放 + 档位吸附，minScale 0.85 用 `MinimumSize` 兜底；对比度红线（正文 ≥ 15:1、辅助 ≥ 11:1、占位 ≥ 7:1，50% 亮度下正文 ≥ 4.5:1、辅助 ≥ 3:1）；禁止 alpha 文字；含中文一律 UI 字体，禁止等宽字体渲染中文；UI 代码分层（Designer 静态外观 → Controls 自绘 → UI/Skins 运行时样式）。
 - 验收命令：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）→ 启动真实 exe 逐窗体截图目视（125% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`）。
-- 参考资料：`Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录）、`项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）、`Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`
-- 优秀范例：（待补充）
-- 反馈记录：2026-12-21 最小窗口 125% DPI 实机回归发现并修复 4 类文字瑕疵——自绘控件 `UiScale` 不随窗口缩放同步、Set 底部注释折行被裁、Up 底部注脚 / 设备卡提示折行、Master 时钟胶囊被窗口按钮区截断。
+- 参考资料：`Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录）、`项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）、`Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`；2026 年度述职报告（第 3 条成绩）
+- 优秀范例：（暂无）
+- 反馈记录：2026 年度述职口径——11 月基于 AntdUI 深色主题重构主窗体、参数设置、波形显示和报警弹窗，11 月 30 日发布 v1.2.2，12 月主窗体和 CMOS 波形界面通过验收。2026-12-21 最小窗口 125% DPI 实机回归发现并修复 4 类文字瑕疵——自绘控件 `UiScale` 不随窗口缩放同步、Set 底部注释折行被裁、Up 底部注脚 / 设备卡提示折行、Master 时钟胶囊被窗口按钮区截断。
