@@ -32,6 +32,14 @@ updated: 2026-12-21
 - [ ] 门禁：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true` 0 错 0 警；`pwsh Tools/ui-audit.ps1` 20 项全 PASS
 - [ ] 实机验收：真实 exe 在 125% DPI 下按「每窗体原生 + 最小窗口」逐张截图目视（本轮 6 窗体 12 张）；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 会截到上层窗口
 
+## 设计器重写与显示打磨（LG_Production_System 2026-12-21 下午）
+
+- [ ] VS 设计器删除控件并保存会整体重写 `.Designer.cs` / `.resx`：保留删除结果，只清理 Skin 构造、窗体注册表与 `DesignerSurfaceBinder` 中的引用；重写常连带 4 类回退——颜色令牌注释丢失、控件被改名（如 `segmentedItemVolatile` → `segmentedItem1`）、字体退回微软雅黑、控件尺寸被改（`LabelResetNote` 250×20 → 136×30），保存后先跑 `ui-audit.ps1` 再逐窗截图核对
+- [ ] 批量补回 Designer 注释用 .NET `ReadAllText/WriteAllText` 保持 UTF-8 BOM + CRLF；若文件已是纯 LF 先统一成 CRLF，避免整文件换行 diff 噪音与 git LF→CRLF 警告
+- [ ] 自绘侧栏导航在最小窗口被省略号截断（「CMOS 波形」「波特率复位」）：降一档字号（10 → 9pt Caption）**同时**收窄胶囊左右留白（6 → 2.5 px×scale）加宽胶囊；只放大文字 rect 不够（GDI+ MeasureString 9pt 约 67.3px 仍大于 64.4px 可用宽）
+- [ ] 卡片副标题不要重复卡片标题：改成「内容 · 维度」式语义副标题（如「采集参数 · 读取与同步」「阶段 · 进度 · 校验」）；页头元信息同理，不重复页面标题
+- [ ] 批测关闭子窗体：子窗成为前台时 `Process.MainWindowHandle` 会指向子窗，按句柄关窗须在启动时保存主窗 hwnd，或点自绘关闭钮；重新编译前先杀 `LG_Production_System.exe`（否则 MSB3027 文件占用）
+
 ## 项目目录重组（分类）注意
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用

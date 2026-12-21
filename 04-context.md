@@ -17,7 +17,7 @@ updated: 2026-12-21
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
 | [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；完成拟合档案重复写入修复 |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒外壳与接口改版 |
-| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；文字显示美化 v1.1 已落地 |
+| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；文字显示美化 v1.1 + 显示打磨 v1.1.1 已落地 |
 
 ### 其他在办工作（暂无独立档案）
 
@@ -30,7 +30,8 @@ updated: 2026-12-21
 
 - 2026 年度述职报告已成稿（成稿 v2），本档案按其内容补齐
 - LG_Production_System 文字显示美化 v1.1 已实施并提交（`219a446`、`ec9f60c`）：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、125% DPI 实机截图 6 窗体 × 原生/最小窗口共 12 张核对通过；同批完成目录重组
-- LG_Production_System 待办：master 领先 origin 14 个提交（未 push）；S10 拆分提交与 `v1.1-text` 标签；100% / 150% DPI 与四主题全矩阵截图
+- LG_Production_System 显示打磨 v1.1.1 已提交并 push（`37ef84c`）：保留设计器删除、修复 3 项门禁回退、侧栏最小窗截断与 Reset 注脚，五窗体改语义副标题；100% DPI 实机截图 21 张归档（默认/最小/放大 + Theme/Warn）
+- LG_Production_System 待办：`v1.1-text` 标签；四主题全矩阵与 150% DPI 截图
 - 2027 Q1：测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）；LG 上位机发布检查单与关键流程测试用例；粗糙度测试设备整机调试投用
 
 ## 长期目标
