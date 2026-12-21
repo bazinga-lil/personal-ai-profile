@@ -47,6 +47,15 @@ updated: 2026-12-21
 - [ ] 修复：先 `git diff > 备份.patch` → `git checkout -- LG_Production_System/Forms` → 重新编译（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 启动 exe 逐个点左侧导航截 6 窗体（Master / Oscilloscope / DataWave / Set / Up / Reset）核对 + 查 Application 日志 `.NET Runtime` 事件
 - [ ] 预防：自绘 + 皮肤层的窗体不要在 VS 设计器里保存；VS 还开着设计器页时先关掉再恢复，避免 Ctrl+S 再次覆盖
 
+## VS 设计器空白：InitializeComponent 只调 helper 方法（LG Set_SlaveForm 2026-12-21）
+
+- [ ] 现象：VS 打开 `Set_SlaveForm.cs [设计]` 只有窗体底色 `#090E14` 和右上角关闭按钮，看不到任何子控件；运行 exe 的界面正常
+- [ ] 根因：`InitializeComponent()` 只调 6 个私有 `BuildXxx()` 方法，控件在方法体里用 `CreateLabel(...)`、对象初始化器、`for` 循环和参数表创建；VS 设计器只回放可序列化语句（字段 + `new 控件()` + 逐条属性赋值 + `Controls.Add`），不执行 helper 方法体，所以控件树为空
+- [ ] 修复：把 helper 全量展开为标准 Designer 代码（如用脚本从旧结构生成）：每个局部控件改为私有字段（唯一命名），`Controls.Add` 顺序直接表达 z-order（末尾 = 最底层 / index 0 = 最前，可去掉运行时 `SendToBack` / `BringToFront`）；控件 `Name` 保持皮肤 `FindRequired` / `Controls.Find` 的契约不变
+- [ ] 回写坑 1：属性标 `[DesignerSerializationVisibility(Hidden)]`，设计器保存会丢掉该赋值（如 `ParamRowsMeasure.RowCount = 9`）→ 改用 `[DefaultValue(8)]` 让非默认值照常序列化
+- [ ] 回写坑 2：VS 设计器保存会删掉所有 `// = StudioTheme.X` 令牌注释，`ui-audit.ps1` 第 2 项直接 FAIL → 从 git HEAD 提取「控件.属性|RGB → 令牌」映射批量补回注释（保留用户在设计器里做的位置 / 尺寸改动，不还原）
+- [ ] 空白设计器页里不要拖控件或 Ctrl+S，否则会用残缺内容覆盖 `Designer.cs`；写回后提示用户在 VS 重新加载文件并关掉旧设计器页签重开
+
 ## 项目目录重组（分类）注意
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
