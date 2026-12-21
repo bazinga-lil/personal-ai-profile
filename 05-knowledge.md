@@ -58,6 +58,17 @@ updated: 2026-12-21
 - [ ] 批量核查其他窗体能否在 VS 设计器里显示：用 COM 启动 VS（`New-Object -ComObject VisualStudio.DTE.18.0`）→ `Solution.Open` → `ItemOperations.OpenFile("xxx.cs", "{7651A704-06E5-11D1-8DBA-00C04FB6E849}")`（设计视图 GUID）逐个打开 → 用 `PrintWindow` 抓 VS 主窗截图目视；`ActiveWindow.Caption` 在 `SuppressUI` 下可能为空，以截图为准；`Solution.Close($false)` + `Quit()` 避免保存回写
 - [ ] 标准 Designer.cs 的窗体也可能"部分不可见"：自绘控件 `OnPaint` 在色板 / 数据为空时直接 `return`，而皮肤只在运行时注入（构造 / Load 不跑）→ 设计器里空白（如 `Theme_SlaveForm` 的四张 `ThemePreviewCard`）。修法：给控件加可序列化的 `ThemeKey`（Designer.cs 里逐卡设 `"default"/"midnight"/"amber"/"graphite"`），`OnPaint` 缺色板时按 `ThemeKey` 从 `ThemeCatalog` 回退、再兜底默认主题；`IsCurrent` 去掉 `DesignerSerializationVisibility.Hidden` 改 `[DefaultValue(false)]` 才能在 Designer.cs 里设 `true`
 
+## VS 设计器"部分不可见"：皮肤在运行时 new 控件（LG Reset_SlaveForm 2026-12-21）
+
+- [ ] 现象：`Reset_SlaveForm` 的 Designer.cs 是标准格式、VS 设计器能打开，但只显示 26 个基础控件——缺页头协议标注与"待复位"胶囊、卡片编号 01/02、卡片副标题、顶边冷光线/高光、复位靶环（3× 应答 待机）、3 段步骤轨、页脚条框与 HUD 背景
+- [ ] 根因：皮肤 `ResetSlaveFormSkin.Apply()` 运行时 `new` 了 14 个控件并 `Controls.Add` / `BringToFront` + `ApplyDesignBounds` 调位置——设计器不执行皮肤代码，这些运行期创建的元素天然不可见（与 Theme 的 OnPaint 提前 return 是另一类）
+- [ ] 排查：逐个 Skin 搜 `new AntdUI.` / `new XxxView` / `Controls.Add(` / `BringToFront`；只有 Reset 皮肤 new 内容控件，其他皮肤仅挂背景层；再对照运行时基线截图逐项找缺失，别只凭设计器截图"看着差不多"
+- [ ] 修法：把这 14 个控件（含自绘 `ResetSequenceView` / `ResetStepRail` / `HudBackdropView`、被移入页脚条的 `LabelFooterHint`）全部搬进 Designer.cs 成私有字段并写死属性；`Controls.Add` 顺序 = 最终 z-order（先加的最前，背景层最后）；皮肤改为 `Layout.FindRequired<T>("控件名")` 取引用，删掉 `Apply()` 里的创建 / `AttachBackdrop` 代码；`Layout.SetBackdrop(backdrop)` 提前到皮肤构造函数
+- [ ] 配套：Designer 新增 `Color.FromArgb` 行要补 `// = StudioTheme.*` / `// = ThemeDerived.*` 注释（门禁 2），并在 `DesignerSurfaceBinder` 表补对应 `(控件, 属性)→令牌` 条目（门禁 12，否则 FAIL）；主题刷新由 binder 统一重绑，`SetState` 仍负责状态色
+- [ ] 门禁 18/19：皮肤原先按运行期算出的盒子不满足设计器最小盒高（13pt 编号盒 18 < 26、9pt 副标题盒 14 < 20）→ Designer 里把盒高提到下限、Y 相应上移保持文字中心不变；`LabelFooterHint` 从 (20,468,256,27) 改为页脚条内 (16,6,606,20)
+- [ ] 复验：证明运行期没变，用同一 harness 同一环境分别跑「改前代码」与「改后代码」`PrintWindow` 截图做像素 diff；本窗体差异仅 5605 px 且集中在靶环/编号/副标题/步骤轨（原皮肤用 Panel.ClientSize 算比例导致 1–2px 偏差，新版按设计坐标缩放反而更准）；`ui-audit.ps1` 20/20、真实 VS 设计器截图完整、四主题与失败状态实机截图正常
+- [ ] 注意：`Reset_SlaveForm` 运行期客户区是 930×530，不是 Designer 的 946×569（`SkinLayoutEngine` 按 0.9315 缩放 + x 居中偏移 24），核对控件坐标要乘缩放系数
+
 ## 项目目录重组（分类）注意
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
