@@ -1,0 +1,22 @@
+---
+type: project
+title: LG 上位机（LG_Production_System）
+description: SENPUM CMOS 激光测微仪产线与调试上位机的项目档案（结构、文字显示规范、门禁与当前状态）；涉及 LG_Production_System 时读
+status: active
+updated: 2026-12-21
+---
+
+# LG 上位机（LG_Production_System）
+
+- 项目说明：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.2.3）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、17 项参数读写、IAP 固件升级、波特率复位、四套深色主题即时切换。
+- 我的角色：开发、UI 重构与功能迭代
+- 技术栈：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
+- 仓库：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
+- 目录结构：`LG_Production_System/{Forms, Controls/{Common,Master,Waveform,Settings,Upgrade,Reset,Warn,Theme}, Core, UI/{Theme,Shell,Layout,Drawing,Skins}, Icon, Properties}`；`Tools/ui-audit.ps1`（UI 规范静态门禁 20 项）；`Docs/{UI设计规范,协议文档}`；`CODE_STYLE.md`（v2.7）
+- 当前状态 / 下一步：2026-12-21 完成「项目文字显示美化」v1.1 并提交（`219a446` T1–T5 落地、`ec9f60c` S1–S10 修订）；同批完成目录重组（Forms / Controls 按窗体归类 / UI 分层，命名空间不变，`.resx` 的 `LogicalName` 显式保留）。验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、125% DPI 实机截图 6 窗体 × 原生/最小窗口共 12 张核对通过。master 领先 origin 14 个提交（未 push）。
+- 遗留 / 边界：S10 拆分提交与 `v1.1-text` 标签未做；Theme / Warn 无真实入口仅走查；100% / 150% DPI 与四主题全矩阵未逐张截图；缺字体回退未在无字体机器实测。
+- 偏好与约束：文字字号只用「五级文字档 + 五档数字档」，禁止 <9pt 与阶梯外中间字号；缩放只缩不放 + 档位吸附，minScale 0.85 用 `MinimumSize` 兜底；对比度红线（正文 ≥ 15:1、辅助 ≥ 11:1、占位 ≥ 7:1，50% 亮度下正文 ≥ 4.5:1、辅助 ≥ 3:1）；禁止 alpha 文字；含中文一律 UI 字体，禁止等宽字体渲染中文；UI 代码分层（Designer 静态外观 → Controls 自绘 → UI/Skins 运行时样式）。
+- 验收命令：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）→ 启动真实 exe 逐窗体截图目视（125% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`）。
+- 参考资料：`Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录）、`项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）、`Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`
+- 优秀范例：（待补充）
+- 反馈记录：2026-12-21 最小窗口 125% DPI 实机回归发现并修复 4 类文字瑕疵——自绘控件 `UiScale` 不随窗口缩放同步、Set 底部注释折行被裁、Up 底部注脚 / 设备卡提示折行、Master 时钟胶囊被窗口按钮区截断。

@@ -26,6 +26,14 @@ updated: 2026-12-21
 - 验收：改完 UI 必须实际编译、启动并亲自查看真实显示效果与运行期异常
 - 代码：UI 逻辑与功能代码分离；统一注释规范；文件编码统一
 
+## 文字与排版（上位机 UI）
+
+- 字号只走两套阶梯：文字五级（Title 18 / Heading 13 / Subheading 11 / Body 10 / Caption 9 pt）+ 数字五档（Display 34 / Hero 22 / Value 18 / Metric 14 / Input 11 pt）；同层级跨窗体必须同档，不出现 <9pt 或阶梯之外的中间字号
+- 缩放「只缩不放 + 档位吸附」：`Scale ≥ 1` 字号恒为基准档，`< 1` 只按档位下移；最小窗口用 `MinimumSize` 兜底（minScale 0.85）
+- 字体族：中文 / 混排一律 UI 字体（HarmonyOS Sans SC → 微软雅黑 → Microsoft YaHei）；纯数字 Bahnschrift → Segoe UI；纯 ASCII 等宽 Cascadia Mono → Consolas；禁止用等宽字体渲染中文
+- 留白：单行文字盒高 ≥ 行高 + 4px 取偶（9pt→20 / 10pt→22 / 11pt→24 / 13pt→26 / 14pt→28 / 18pt→36）；标签到输入控件垂直 ≥ 6px、同行水平 ≥ 8px，控件内文字距边框水平 ≥ 10px / 垂直 ≥ 6px
+- 暗光可读性（四套主题取最差 + 50% 亮度模拟）：正文 / 字段标签 ≥ 15:1（50% 亮度 ≥ 4.5:1），辅助说明 ≥ 11:1（≥ 3:1），占位符 ≥ 7:1，`TextMuted` 仅限禁用态 ≥ 8:1 且不画在 `SurfaceRaised` 上；禁止 `WithAlpha` 给文字上透明度，弱化只靠换颜色档位
+
 ## 文字材料（总结 / 述职类）
 
 - 按真实来源区分：自研、参考既有方案二次开发、维护更新

@@ -17,6 +17,7 @@ updated: 2026-12-21
 
 - 激光测距拟合平台
 - LMS 上位机维护
+- LG 上位机（LG_Production_System）开发与 UI 重构
 - 激光器供电板自研
 
 ## 背景与能力
