@@ -47,6 +47,12 @@ updated: 2026-12-22
 - [ ] 修复：先 `git diff > 备份.patch` → `git checkout -- LG_Production_System/Forms` → 重新编译（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 启动 exe 逐个点左侧导航截 6 窗体（Master / Oscilloscope / DataWave / Set / Up / Reset）核对 + 查 Application 日志 `.NET Runtime` 事件
 - [ ] 预防：自绘 + 皮肤层的窗体不要在 VS 设计器里保存；VS 还开着设计器页时先关掉再恢复，避免 Ctrl+S 再次覆盖
 
+## AntdUI ThemedWindow 的 FormBorderStyle：保持 Sizable，不要选 None（LG_Production_System 2026-12-22）
+
+- [ ] 本项目窗体都继承 `ThemedWindow : AntdUI.Window : AntdUI.BaseForm`；`AntdUI.BaseForm` 用 `new` 遮蔽 `FormBorderStyle`（字段默认 Sizable），`AntdUI.Window.WndProc` 拦截 `WM_NCCALCSIZE`（非最大化 `m.Result=1` 直接返回）把非客户区裁掉 → **Sizable 时系统标题栏被折叠、视觉无边框**；DWM 1px 边框/圆角、最大化修正、边缘缩放也走这条路
+- [ ] 选 `None` 会把 `WS_CAPTION/WS_THICKFRAME/WS_SYSMENU` 全删（实测 GWL_STYLE=0x16010000），绕过 AntdUI 折叠路径，DWM 边框/圆角/最大化修正失效；运行期实测 None 与 Sizable 都无系统标题栏（点页头/客户区/失焦/激活都不变）→ "None 点别处冒标题栏"只可能发生在 VS 设计器画布
+- [ ] 结论：AntdUI 窗体在 Designer 里保持 `FormBorderStyle = Sizable`（或删掉该行让 ThemedWindow 构造设 None），别按普通 Form 经验选 None；VS 设计器保存自绘 Designer.cs 会丢控件（如 `LabelSensorAAge/B/C`）并剥掉令牌注释 → 再次验证「自绘+皮肤层窗体别在设计器里保存」
+
 ## VS 设计器空白：InitializeComponent 只调 helper 方法（LG Set_SlaveForm 2026-12-21）
 
 - [ ] 现象：VS 打开 `Set_SlaveForm.cs [设计]` 只有窗体底色 `#090E14` 和右上角关闭按钮，看不到任何子控件；运行 exe 的界面正常
