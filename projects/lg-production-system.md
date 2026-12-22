@@ -1,22 +1,142 @@
 ---
 type: project
 title: LG 上位机（LG_Production_System）
-description: SENPUM CMOS 激光测微仪产线与调试上位机的项目档案（结构、文字显示规范、门禁与当前状态）；涉及 LG_Production_System 时读
+description: SENPUM CMOS 激光测微仪产线与调试上位机的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
 updated: 2026-12-22
 ---
 
 # LG 上位机（LG_Production_System）
 
-- 项目说明：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.2.3）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、17 项参数读写、IAP 固件升级、波特率复位、四套深色主题即时切换。
-- 我的角色：开发、UI 重构与功能迭代
-- 技术栈：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
-- 仓库：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
-- 目录结构：`LG_Production_System/{Forms, Controls/{Common,Master,Waveform,Settings,Upgrade,Reset,Warn,Theme}, Core, UI/{Theme,Shell,Layout,Drawing,Skins}, Icon, Properties}`；`Tools/ui-audit.ps1`（UI 规范静态门禁 20 项）；`Docs/{UI设计规范,协议文档}`；`CODE_STYLE.md`（v2.7）
-- 当前状态 / 下一步：2026-12-21 完成「项目文字显示美化」v1.1 并提交（`219a446` T1–T5 落地、`ec9f60c` S1–S10 修订）；同批完成目录重组（Forms / Controls 按窗体归类 / UI 分层，命名空间不变，`.resx` 的 `LogicalName` 显式保留）。当天下午继续显示打磨 v1.1.1（提交 `37ef84c`，已 push 到 origin）：保留设计器删除并修复 3 项门禁回退（799 处颜色令牌注释、`DesignerSurfaceBinder` 分段项改名与 `BrandHeaderMark.BackColor`、Master 周期 −/+ 字体恢复 Bahnschrift 并统一 44×40 对称）、侧栏导航最小窗 7 项不截断、Reset 注脚盒 250×20、五窗体卡片改语义副标题、Reset 页头元信息改为「1250000 8N1 · 固定复位速率」。验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS；v1.1 125% DPI 实机回归 12 张；v1.1.1 100% DPI 实机截图 21 张（归档 `Docs/UI设计规范/视觉稿/文字显示验收/v1.1.1_显示打磨_100DPI/`：6 窗体 × 默认/最小窗口 12 张、Theme / Warn 各 1 张、侧栏局部 1 张、放大窗口 6 张）。2026-12-21 定位 `Set_SlaveForm` VS 设计器空白根因（`InitializeComponent` 只调 6 个 `BuildXxx` helper 方法）并重写 `Set_SlaveForm.Designer.cs` 为标准设计器格式（169 控件字段 + 逐条属性 + `Controls.Add`，控件名保持皮肤契约不变）；`ParamRowViews.RowCount` 由 `Hidden` 改 `[DefaultValue(8)]`；编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS，实机 `Set_SlaveForm` 1514×860 截图与 v1.1.2 基线一致。同日用 VS DTE 逐窗体截图核查其余 7 个窗体设计器：Master / Oscilloscope / DataWave / Up / Reset / Warn 均完整可见；`Theme_SlaveForm` 四张主题预览卡因 `ThemePreviewCard.OnPaint` 在色板未注入时提前 return 而不可见，已加可序列化的 `ThemeKey`（`default`/`midnight`/`amber`/`graphite`）做设计期色板回退、`IsCurrent` 改 `[DefaultValue(false)]` 并在 Designer.cs 设默认卡 `IsCurrent=true`，VS 设计器与运行时复验正常。用户随后指出 `Reset_SlaveForm` 设计器不完整：根因是 `ResetSlaveFormSkin.Apply()` 运行时 new 了 14 个内容控件（页头协议标注/状态胶囊、卡片编号/副标题/顶边线、复位靶环 `ResetSequenceView`、步骤轨 `ResetStepRail`、页脚条 `PanelFooterBar`、HUD 背景）并动态挂载；已全部搬入 `Reset_SlaveForm.Designer.cs`（45 控件），皮肤改用 `Layout.FindRequired<T>` 取引用并删掉创建代码，补 `DesignerSurfaceBinder` 的 Reset 表条目与令牌注释；build 0/0、ui-audit 20/20、真实 VS 设计器完整显示、默认/午夜蓝/琥珀暖光主题及失败状态运行时截图正常、与改前 PrintWindow 像素 diff 仅 5605 px（靶环/编号/副标题/步骤轨 1–2px 取整差）。
-- 遗留 / 边界：S10 拆分提交与 `v1.1-text` 标签未做；Theme / Warn 无真实入口仅走查（v1.1.1 用辅助宿主承载截图走查通过）；四主题全矩阵与 150% DPI 未逐张截图；缺字体回退未在无字体机器实测；根目录 `shot.png`（12-19 旧临时截图）仍未跟踪。2026-12-22 修复偏移值波形无连接待采样态点击闪烁：`Oscilloscope` 的 `OnMouseDown` / `OnMouseWheel` / `OnMouseDoubleClick` 缺无数据门禁，点击会切入 FREE（双击 LIVE）再被 50 ms 刷新定时器打回 IDLE，且 `ClearAllData()` 里 `UpdateTelemetry()` 早于 `SetState(Idle)` 导致状态条残留「视图锁定 / 历史浏览」；已加 `TotalSampleCount <= 0` 门禁与 Idle 兜底、把 `UpdateTelemetry()` 移到 `SetState` 之后。编译 0 错 0 警；实机点击 / 双击 / 拖拽空波形区前后 `PrintWindow` 截图 SHA256 与待采样基线完全一致（`ui-audit.ps1` 18/20，2 项 FAIL 来自工作区既有未提交的 Designer 颜色改动，与本次改动无关）。
-- 偏好与约束：文字字号只用「五级文字档 + 五档数字档」，禁止 <9pt 与阶梯外中间字号；缩放只缩不放 + 档位吸附，minScale 0.85 用 `MinimumSize` 兜底；对比度红线（正文 ≥ 15:1、辅助 ≥ 11:1、占位 ≥ 7:1，50% 亮度下正文 ≥ 4.5:1、辅助 ≥ 3:1）；禁止 alpha 文字；含中文一律 UI 字体，禁止等宽字体渲染中文；UI 代码分层（Designer 静态外观 → Controls 自绘 → UI/Skins 运行时样式）。
-- 验收命令：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）→ 启动真实 exe 逐窗体截图目视（v1.1 为 125% DPI 原生 + 最小窗口；v1.1.1 为 100% DPI 默认 + 最小 + 放大窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`）。
-- 参考资料：`Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录；§11 v1.1.1 显示打磨记录）、`项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）、`Docs/UI设计规范/视觉稿/文字显示验收/v1.1.1_显示打磨_100DPI/`、`Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`；2026 年度述职报告（第 3 条成绩）
-- 优秀范例：（暂无）
-- 反馈记录：2026 年度述职口径——11 月基于 AntdUI 深色主题重构主窗体、参数设置、波形显示和报警弹窗，11 月 30 日发布 v1.2.2，12 月主窗体和 CMOS 波形界面通过验收。2026-12-21 最小窗口 125% DPI 实机回归发现并修复 4 类文字瑕疵——自绘控件 `UiScale` 不随窗口缩放同步、Set 底部注释折行被裁、Up 底部注脚 / 设备卡提示折行、Master 时钟胶囊被窗口按钮区截断。2026-12-21 下午显示打磨（100% DPI 实测）：修复最小窗口侧栏「CMOS 波形」「波特率复位」省略号截断（降 Caption 档 + 加宽胶囊）、Reset 注脚折行裁切，统一五窗体语义副标题并修正 Reset 页头元信息重复。2026-12-21 VS 设计器逐窗体保存回写 `Forms/*.Designer.cs`（旧布局、丢 `LabelHeaderKicker` 等 3 个控件、`.resx` 被重写）导致 `CS0103` 编译失败——已 `git checkout -- LG_Production_System/Forms` 恢复到 `ec9f60c` 并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机 6 窗体截图正常）；自绘 + 皮肤层窗体勿在 VS 设计器里保存。同日再查 `Set_SlaveForm` 设计器空白：根因是 `InitializeComponent` 只调 helper 方法，设计器只回放可序列化语句、不执行方法体；已把 `Set_SlaveForm.Designer.cs` 重写为标准设计器代码并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致）；`Oscilloscope_SlaveForm.Designer.cs` 设计器回写删掉的令牌注释已从 HEAD 映射补回（只保留其 `LabelHeaderMeta` 位置 / 尺寸改动）。 2026-12-22 修复偏移值波形待采样点击闪烁（见 05「波形交互闪烁：待采样态缺数据门禁」）。 2026-12-22 参数设置窗体全量程改为按设备原始值显示（0.001 mm 计数，不 ÷1000）：`SetSlaveFormSkin.SetFullRange` 读数 `FullRange.ToString("0")`、右侧标注「原始值」，`UpdateMetaLabels` 的「满量程」同步用原始值，并同步《参数设置窗体 UI 设计规范》两处；本机 COM3 无设备应答（0/17），用临时反射 harness 实例化 `Set_SlaveForm` 调 `Skin.SetConnected(17,17,12700 / 65535)` 截图核对（12700 / 65535 显示完整不溢出，未读取态仍为「— —」）；`ui-audit.ps1` 19/20（唯一 FAIL 为工作区既有 `Master_Form.Designer.cs` 未提交改动）。
+## 概览
+
+- **项目说明**：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、17 项参数读写、IAP 固件升级、波特率复位、四套深色主题即时切换。
+- **我的角色**：开发、UI 重构与功能迭代
+- **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
+- **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
+- **目录结构**：`LG_Production_System/{Forms, Controls/{Common,Master,Waveform,Settings,Upgrade,Reset,Warn,Theme}, Core, UI/{Theme,Shell,Layout,Drawing,Skins}, Icon, Properties}`；`Tools/ui-audit.ps1`（UI 规范静态门禁 20 项）；`Docs/{UI设计规范,协议文档}`；`CODE_STYLE.md`（v2.7）
+
+## 当前状态
+
+- **v1.3.0（2026-12-22 发布）**：提交 `3e43651`，已 push master + tag `v1.3.0`；Release 单文件 `Publish\LG_Production_System.exe`（115.5 MB）
+  - 品牌徽标重绘：四主题 128 PNG + `lg.ico`，新增 `Tools/gen-brand-icons.ps1` 与四主题预览图
+  - 协议：0x4026 全量程改为直接返回原始值（不再 ÷100）；0x4011 / 0x4012 边缘值支持 -100~-1 / 1~100 补码与范围校验
+  - Reset 波特率复位窗体 HUD 重做；Oscilloscope 待机态收敛交互并修复遥测刷新顺序；Master 移除帧龄展示、侧栏页脚版本 1.3.0
+  - Designer 控件补齐、`DesignerSurfaceBinder` 同步 Up 分段项与 `LabelFooterHint`、补回 1288 处颜色令牌注释、Master 周期单位字号吸附 11F、感测头 A/B 单位标签加宽至 26px
+  - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、96 DPI 实机六窗体 × 原生/最小窗 12 张 + Publish exe 12 张核对通过
+- 此前：2026-12-21 完成 v1.1 文字显示美化（`219a446`、`ec9f60c`）与 v1.1.1 显示打磨（`37ef84c`）
+- 设计器完善与缺陷修复（2026-12-21–22）：`Set_SlaveForm` 重写为标准 Designer（169 控件）；`Theme_SlaveForm` 预览卡加 `ThemeKey` 设计期回退色板；`Reset_SlaveForm` 14 个运行期控件搬入 Designer（45 控件，`FindRequired` 取引用）；`SetSlaveFormSkin` 全量程按设备原始值显示；`Oscilloscope` 待采样态加无数据门禁修点击闪烁
+
+## 下一步 / 遗留
+
+- 四主题全矩阵与 150% DPI 未逐张截图；缺字体回退未在无字体机器实测；Theme / Warn 无真实入口仅走查
+- 根目录 `shot.png`（12-19 旧临时截图）未跟踪，发布提交时排除；`Publish/` 为 gitignore 的本地发布产物目录
+- `S10` 拆分提交与 `v1.1-text` 标签未做
+
+## 偏好与约束
+
+- 文字排版遵循 [05-knowledge.md](../05-knowledge.md)「上位机 UI 文字与排版规范」：字号只走五级文字档 + 五档数字档（禁止 <9pt 与阶梯外中间字号）；缩放只缩不放 + 档位吸附（minScale 0.85，`MinimumSize` 兜底）；含中文一律 UI 字体
+- 对比度红线：正文 ≥ 15:1、辅助 ≥ 11:1、占位 ≥ 7:1；50% 亮度下正文 ≥ 4.5:1、辅助 ≥ 3:1；禁止 alpha 文字
+- UI 代码分层：Designer 静态外观 → Controls 自绘 → UI/Skins 运行时样式
+
+## 验收命令
+
+1. `dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）
+2. `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）
+3. 启动真实 exe 逐窗体截图目视（96 DPI / 125% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 会截到上层窗口）
+4. `dotnet publish LG_Production_System\LG_Production_System.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o Publish`
+5. 启动 `Publish\LG_Production_System.exe` 复核
+
+## 经验与踩坑
+
+### 文字显示改造（2026-12-21 实机验证）
+
+- [ ] 字号统一到单一数据源 `UiTypography`（五级文字 + 五档数字），Designer / Skin / 自绘控件三处一起改，删掉所有 <9pt 原始字号
+- [ ] 缩放改「档位吸附 + 只缩不放」，最小窗口由 `SkinLayoutEngine.ApplyMinimumWindowSize()` 写入 `Host.MinimumSize` 兜底
+- [ ] 文字盒高统一 `MinTextHeight(pt) = 取偶(行高px + 4)`；关键文案放不下时加宽或按语义显式拆两行，不靠自动折行硬塞
+- [ ] 自绘控件 `UiScale` 不能只在 `Skin.ApplyLayout()` 设一次——窗口缩放只走 `ScaleChildren`、不回调皮肤，必须在外层 `ArrangeRootControls` 回调里按当前比例同步，否则小窗口文字被裁
+- [ ] 页眉时钟 / 胶囊等右侧元素按「页眉宽 − 窗口按钮预留宽」限位，空间不足整体左移，避免被窗口按钮区截断
+
+### 设计器重写与显示打磨（2026-12-21 下午）
+
+- [ ] VS 设计器删除控件并保存会整体重写 `.Designer.cs` / `.resx`：保留删除结果，只清理 Skin 构造、窗体注册表与 `DesignerSurfaceBinder` 中的引用；重写常连带 4 类回退——颜色令牌注释丢失、控件被改名（如 `segmentedItemVolatile` → `segmentedItem1`）、字体退回微软雅黑、控件尺寸被改（`LabelResetNote` 250×20 → 136×30），保存后先跑 `ui-audit.ps1` 再逐窗截图核对
+- [ ] 批量补回 Designer 注释用 .NET `ReadAllText/WriteAllText` 保持 UTF-8 BOM + CRLF；若文件已是纯 LF 先统一成 CRLF，避免整文件换行 diff 噪音与 git LF→CRLF 警告
+- [ ] 自绘侧栏导航在最小窗口被省略号截断（「CMOS 波形」「波特率复位」）：降一档字号（10 → 9pt Caption）**同时**收窄胶囊左右留白（6 → 2.5 px×scale）加宽胶囊；只放大文字 rect 不够（GDI+ MeasureString 9pt 约 67.3px 仍大于 64.4px 可用宽）
+- [ ] 卡片副标题不要重复卡片标题：改成「内容 · 维度」式语义副标题（如「采集参数 · 读取与同步」「阶段 · 进度 · 校验」）；页头元信息同理，不重复页面标题
+- [ ] 批测关闭子窗体：子窗成为前台时 `Process.MainWindowHandle` 会指向子窗，按句柄关窗须在启动时保存主窗 hwnd，或点自绘关闭钮；重新编译前先杀 `LG_Production_System.exe`（否则 MSB3027 文件占用）
+
+### VS 设计器回写事故（2026-12-21）
+
+- [ ] 现象：在 Visual Studio 里逐个打开 / 保存 `Forms/*.Designer.cs` 后，设计器按旧代码模型重写 `InitializeComponent`——丢掉 `LabelHeaderKicker` / `LabelFooterBrand` / `LabelResetProtocol` 等控件，主题色 / 字号 / 坐标整体回退（如字体回退为 微软雅黑 12F），编译报 `CS0103 当前上下文中不存在名称…`；`.resx` 同时被重写（丢 BOM、混入 Icon 资源）
+- [ ] 定位：`git diff` 按属性语义对比（去注释、忽略顺序）确认是整体回退而非有意修改，不要逐行手工补回
+- [ ] 修复：先 `git diff > 备份.patch` → `git checkout -- LG_Production_System/Forms` → 重新编译（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 启动 exe 逐个点左侧导航截 6 窗体（Master / Oscilloscope / DataWave / Set / Up / Reset）核对 + 查 Application 日志 `.NET Runtime` 事件
+- [ ] 预防：自绘 + 皮肤层的窗体不要在 VS 设计器里保存；VS 还开着设计器页时先关掉再恢复，避免 Ctrl+S 再次覆盖
+
+### VS 设计器空白：InitializeComponent 只调 helper 方法（2026-12-21）
+
+- [ ] 现象：VS 打开 `Set_SlaveForm.cs [设计]` 只有窗体底色 `#090E14` 和右上角关闭按钮，看不到任何子控件；运行 exe 的界面正常
+- [ ] 根因：`InitializeComponent()` 只调 6 个私有 `BuildXxx()` 方法，控件在方法体里用 `CreateLabel(...)`、对象初始化器、`for` 循环和参数表创建；VS 设计器只回放可序列化语句（字段 + `new 控件()` + 逐条属性赋值 + `Controls.Add`），不执行 helper 方法体，所以控件树为空
+- [ ] 修复：把 helper 全量展开为标准 Designer 代码（如用脚本从旧结构生成）：每个局部控件改为私有字段（唯一命名），`Controls.Add` 顺序直接表达 z-order（末尾 = 最底层 / index 0 = 最前，可去掉运行时 `SendToBack` / `BringToFront`）；控件 `Name` 保持皮肤 `FindRequired` / `Controls.Find` 的契约不变
+- [ ] 回写坑 1：属性标 `[DesignerSerializationVisibility(Hidden)]`，设计器保存会丢掉该赋值（如 `ParamRowsMeasure.RowCount = 9`）→ 改用 `[DefaultValue(8)]` 让非默认值照常序列化
+- [ ] 回写坑 2：VS 设计器保存会删掉所有 `// = StudioTheme.X` 令牌注释，`ui-audit.ps1` 第 2 项直接 FAIL → 从 git HEAD 提取「控件.属性|RGB → 令牌」映射批量补回注释（保留用户在设计器里做的位置 / 尺寸改动，不还原）
+- [ ] 空白设计器页里不要拖控件或 Ctrl+S，否则会用残缺内容覆盖 `Designer.cs`；写回后提示用户在 VS 重新加载文件并关掉旧设计器页签重开
+- [ ] 批量核查其他窗体能否在 VS 设计器里显示：用 COM 启动 VS（`New-Object -ComObject VisualStudio.DTE.18.0`）→ `Solution.Open` → `ItemOperations.OpenFile("xxx.cs", "{7651A704-06E5-11D1-8DBA-00C04FB6E849}")`（设计视图 GUID）逐个打开 → 用 `PrintWindow` 抓 VS 主窗截图目视；`ActiveWindow.Caption` 在 `SuppressUI` 下可能为空，以截图为准；`Solution.Close($false)` + `Quit()` 避免保存回写
+- [ ] 标准 Designer.cs 的窗体也可能"部分不可见"：自绘控件 `OnPaint` 在色板 / 数据为空时直接 `return`，而皮肤只在运行时注入（构造 / Load 不跑）→ 设计器里空白（如 `Theme_SlaveForm` 的四张 `ThemePreviewCard`）。修法：给控件加可序列化的 `ThemeKey`（Designer.cs 里逐卡设 `"default"/"midnight"/"amber"/"graphite"`），`OnPaint` 缺色板时按 `ThemeKey` 从 `ThemeCatalog` 回退、再兜底默认主题；`IsCurrent` 去掉 `DesignerSerializationVisibility.Hidden` 改 `[DefaultValue(false)]` 才能在 Designer.cs 里设 `true`
+
+### VS 设计器"部分不可见"：皮肤在运行时 new 控件（2026-12-21）
+
+- [ ] 现象：`Reset_SlaveForm` 的 Designer.cs 是标准格式、VS 设计器能打开，但只显示 26 个基础控件——缺页头协议标注与"待复位"胶囊、卡片编号 01/02、卡片副标题、顶边冷光线/高光、复位靶环（3× 应答 待机）、3 段步骤轨、页脚条框与 HUD 背景
+- [ ] 根因：皮肤 `ResetSlaveFormSkin.Apply()` 运行时 `new` 了 14 个控件并 `Controls.Add` / `BringToFront` + `ApplyDesignBounds` 调位置——设计器不执行皮肤代码，这些运行期创建的元素天然不可见（与 Theme 的 OnPaint 提前 return 是另一类）
+- [ ] 排查：逐个 Skin 搜 `new AntdUI.` / `new XxxView` / `Controls.Add(` / `BringToFront`；只有 Reset 皮肤 new 内容控件，其他皮肤仅挂背景层；再对照运行时基线截图逐项找缺失，别只凭设计器截图"看着差不多"
+- [ ] 修法：把这 14 个控件（含自绘 `ResetSequenceView` / `ResetStepRail` / `HudBackdropView`、被移入页脚条的 `LabelFooterHint`）全部搬进 Designer.cs 成私有字段并写死属性；`Controls.Add` 顺序 = 最终 z-order（先加的最前，背景层最后）；皮肤改为 `Layout.FindRequired<T>("控件名")` 取引用，删掉 `Apply()` 里的创建 / `AttachBackdrop` 代码；`Layout.SetBackdrop(backdrop)` 提前到皮肤构造函数
+- [ ] 配套：Designer 新增 `Color.FromArgb` 行要补 `// = StudioTheme.*` / `// = ThemeDerived.*` 注释（门禁 2），并在 `DesignerSurfaceBinder` 表补对应 `(控件, 属性)→令牌` 条目（门禁 12，否则 FAIL）；主题刷新由 binder 统一重绑，`SetState` 仍负责状态色
+- [ ] 门禁 18/19：皮肤原先按运行期算出的盒子不满足设计器最小盒高（13pt 编号盒 18 < 26、9pt 副标题盒 14 < 20）→ Designer 里把盒高提到下限、Y 相应上移保持文字中心不变；`LabelFooterHint` 从 (20,468,256,27) 改为页脚条内 (16,6,606,20)
+- [ ] 复验：证明运行期没变，用同一 harness 同一环境分别跑「改前代码」与「改后代码」`PrintWindow` 截图做像素 diff；本窗体差异仅 5605 px 且集中在靶环/编号/副标题/步骤轨（原皮肤用 Panel.ClientSize 算比例导致 1–2px 偏差，新版按设计坐标缩放反而更准）；`ui-audit.ps1` 20/20、真实 VS 设计器截图完整、四主题与失败状态实机截图正常
+- [ ] 注意：`Reset_SlaveForm` 运行期客户区是 930×530，不是 Designer 的 946×569（`SkinLayoutEngine` 按 0.9315 缩放 + x 居中偏移 24），核对控件坐标要乘缩放系数
+
+### AntdUI ThemedWindow 的 FormBorderStyle：保持 Sizable，不要选 None（2026-12-22）
+
+- [ ] 本项目窗体都继承 `ThemedWindow : AntdUI.Window : AntdUI.BaseForm`；`AntdUI.BaseForm` 用 `new` 遮蔽 `FormBorderStyle`（字段默认 Sizable），`AntdUI.Window.WndProc` 拦截 `WM_NCCALCSIZE`（非最大化 `m.Result=1` 直接返回）把非客户区裁掉 → **Sizable 时系统标题栏被折叠、视觉无边框**；DWM 1px 边框/圆角、最大化修正、边缘缩放也走这条路
+- [ ] 选 `None` 会把 `WS_CAPTION/WS_THICKFRAME/WS_SYSMENU` 全删（实测 GWL_STYLE=0x16010000），绕过 AntdUI 折叠路径，DWM 边框/圆角/最大化修正失效；运行期实测 None 与 Sizable 都无系统标题栏（点页头/客户区/失焦/激活都不变）→ "None 点别处冒标题栏"只可能发生在 VS 设计器画布
+- [ ] 结论：AntdUI 窗体在 Designer 里保持 `FormBorderStyle = Sizable`（或删掉该行让 ThemedWindow 构造设 None），别按普通 Form 经验选 None；VS 设计器保存自绘 Designer.cs 会丢控件（如 `LabelSensorAAge/B/C`）并剥掉令牌注释 → 再次验证「自绘+皮肤层窗体别在设计器里保存」
+
+### 版本发布收口（2026-12-22）
+
+- [ ] 发布顺序：编译（0 错 0 警）→ `ui-audit.ps1`（20/20 PASS）→ 真实 exe 实机截图（每窗体原生 + 最小窗口）→ `git add`（排除临时 `shot.png`）→ commit → `git tag vX.Y.Z` → `git push origin master` + `git push origin vX.Y.Z` → `dotnet publish ... -o Publish` → 启动 `Publish\LG_Production_System.exe` 复跑截图核对
+- [ ] VS 再次重写 Designer 后会整批丢失颜色令牌注释（v1.3.0 为 1288 处）：按「同文件 HEAD 旧注释（控件.属性）+ 默认色板 RGB→令牌映射」批量补回；`DesignerSurfaceBinder` 同步改名后的控件（Up `segmentedItem3/4` → `segmentedItem1/2`），阶梯外字号吸附回合法档（Master 周期单位 `12F` → `11F`），再跑 `ui-audit.ps1` 确认 20/20
+- [ ] 96 DPI 最小窗口（minScale 0.85）下 24px 宽的 `mm` 单位标签（9pt，`LabelSensorAUnit` / `LabelSensorBUnit`）会把 `m m` 折成两行；加宽到 26px（与 `LabelSensorCUnit` 一致）修复；最小窗口回归要同时覆盖 96 DPI 与 125% DPI
+
+### 波形交互闪烁：待采样态缺数据门禁（2026-12-22）
+
+- [ ] 现象：偏移值波形窗体在无连接「待采样」时，点击 / 拖拽 / 双击空波形区界面闪一下（灰 → 琥珀 FREE / 绿 LIVE → 灰），状态条还可能残留「视图锁定 / 历史浏览」
+- [ ] 根因：`Oscilloscope` 鼠标事件只判「左键落在绘图区」，没有数据量 / 状态门禁 → `OnMouseDown` 关掉自动跟随并抛 `AutoScrollChanged` → 窗体 `SetState(Free)`；≤50 ms 后 `UiRefreshTimer` 发现串口未开，又 `ClearAllData() + SetState(Idle)` 打回，形成一帧闪烁
+- [ ] 修复：自绘波形控件 `OnMouseDown` / `OnMouseWheel` / `OnMouseDoubleClick` 开头加 `if (TotalSampleCount <= 0) return;`；窗体 `HandleWaveformAutoScrollChanged` / `HandleWaveformLiveViewRequested` 兜底 `if (Skin.State == OscilloscopeUiState.Idle) return;`
+- [ ] 附带缺陷：`ClearAllData()` 里 `UpdateTelemetry()` 在 `SetState` 之前调用，按旧状态把「视图锁定 / 历史浏览」写进 `HeaderMeta` / `StatusLeft` / `ChartFooterRight`，而 `SetState(Idle)` 不重写这三处 → 把 `UpdateTelemetry()` 移到调用方 `SetState` 之后
+- [ ] 复验套路：开发态 exe 未注册 App（`gcu` 看不到窗口）时，用 PowerShell 真实鼠标 `SetCursorPos + mouse_event` 点左侧导航（`SideNav` 自绘项无子窗口文本，按源码命中矩形：首项 `x 6–86, y 96–156`）；空闲态点击 / 双击 / 拖拽前后用 `PrintWindow(hWnd, hdc, 2)` 截图比对 SHA256，完全一致即无闪烁，并确认 stdout 无「串口已关闭，回到待采样」日志
+
+### 项目目录重组（分类）
+
+- [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
+- [ ] 窗体 `.resx` 的 `LogicalName` 在 csproj 里显式保留，否则 Designer 资源失效
+- [ ] 同步更新静态门禁 / 脚本里的路径查找（改为递归查找或目录映射），以及 README、CODE_STYLE 的目录结构
+- [ ] 重组后照样跑编译 + ui-audit 门禁 + 启动实机截图核对
+
+## 已否决方案（不要再提）
+
+（暂无）
+
+## 参考资料
+
+- `Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录；§11 v1.1.1 显示打磨记录）
+- `项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）
+- `Docs/UI设计规范/视觉稿/文字显示验收/v1.1.1_显示打磨_100DPI/`
+- `Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`
+- 2026 年度述职报告（第 3 条成绩）
+
+## 反馈记录
+
+- 2026 年度述职口径：11 月基于 AntdUI 深色主题重构主窗体、参数设置、波形显示和报警弹窗，11 月 30 日发布 v1.2.2，12 月主窗体和 CMOS 波形界面通过验收
+- 2026-12-21 最小窗口 125% DPI 实机回归发现并修复 4 类文字瑕疵——自绘控件 `UiScale` 不随窗口缩放同步、Set 底部注释折行被裁、Up 底部注脚 / 设备卡提示折行、Master 时钟胶囊被窗口按钮区截断；下午 100% DPI 打磨修复最小窗口侧栏截断与 Reset 注脚裁切，统一五窗体语义副标题
+- 2026-12-22 v1.3.0 发布回归：96 DPI 最小窗口（minScale 0.85）下感测头 A/B 单位标签 24px 宽把 `mm` 折成两行，加宽至 26px 修复；VS 重写 Designer 后补回 1288 处令牌注释并同步 Up 分段项绑定、Master 周期单位 12F 吸附 11F
+- 2026-12-21 VS 设计器逐窗体保存回写 `Forms/*.Designer.cs`（旧布局、丢 `LabelHeaderKicker` 等 3 个控件、`.resx` 被重写）导致 `CS0103` 编译失败——已 `git checkout -- LG_Production_System/Forms` 恢复到 `ec9f60c` 并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机 6 窗体截图正常）；自绘 + 皮肤层窗体勿在 VS 设计器里保存。同日再查 `Set_SlaveForm` 设计器空白：根因是 `InitializeComponent` 只调 helper 方法，设计器只回放可序列化语句、不执行方法体；已把 `Set_SlaveForm.Designer.cs` 重写为标准设计器代码并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致）；`Oscilloscope_SlaveForm.Designer.cs` 设计器回写删掉的令牌注释已从 HEAD 映射补回（只保留其 `LabelHeaderMeta` 位置 / 尺寸改动）
+- 2026-12-22 修复偏移值波形待采样点击闪烁（见本档案「经验与踩坑 · 波形交互闪烁：待采样态缺数据门禁」）；参数设置窗体全量程改为按设备原始值显示（0.001 mm 计数，不 ÷1000）：`SetSlaveFormSkin.SetFullRange` 读数 `FullRange.ToString("0")`、右侧标注「原始值」，`UpdateMetaLabels` 的「满量程」同步用原始值，并同步《参数设置窗体 UI 设计规范》两处；本机 COM3 无设备应答（0/17），用临时反射 harness 实例化 `Set_SlaveForm` 调 `Skin.SetConnected(17,17,12700 / 65535)` 截图核对（12700 / 65535 显示完整不溢出，未读取态仍为「— —」）；`ui-audit.ps1` 19/20（唯一 FAIL 为工作区既有 `Master_Form.Designer.cs` 未提交改动）
