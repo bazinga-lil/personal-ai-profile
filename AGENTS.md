@@ -1,25 +1,29 @@
-# AGENTS.md · 给 AI / Agent 的档案读取约定
+# AGENTS.md · 给 AI / Agent 的档案读取与回写约定
 
-本仓库是 @bazinga-lil 的「个人 AI 档案」。任何 AI / Agent 在本仓库工作或为用户回答前，请遵守以下约定。
+本仓库是 @bazinga-lil 的「个人 AI 档案」（Markdown 文档库，不是代码项目）。任何 AI / Agent 在本仓库工作或为用户回答前，按本文件执行。
 
-## 回答前必做（已读回执）
+## 启动（每次回答前）
 
-1. 读 [README.md](README.md) 的「30 秒速览」和「文件地图」
-2. 读 [02-principles.md](02-principles.md) 和 [03-preferences.md](03-preferences.md)（必读）
-3. 按任务需要再读：[01-identity.md](01-identity.md)、[04-context.md](04-context.md)、[05-knowledge.md](05-knowledge.md)、[projects/](projects/README.md)
-4. **开始回答前，先复述你读到的 3 条硬性要求（作为已读回执），再进入正题**
+1. 读 [README.md](README.md) 的「硬性要求」「30 秒速览」「文件地图」
+2. 读 [02-principles.md](02-principles.md) 和 [03-preferences.md](03-preferences.md)（每次必读）
+3. **开始回答前，先复述 README 里的 3 条硬性要求（已读回执），再进入正题**
+4. 按任务只读需要的文件，不要通读全仓库：
+   - 了解背景 → [01-identity.md](01-identity.md)
+   - 结合近况 → [04-context.md](04-context.md)
+   - 技术方案 / 排错 / 规范 → [05-knowledge.md](05-knowledge.md)
+   - 具体项目 → [projects/README.md](projects/README.md) 找到对应项目档案
 
-## 阅读顺序
+## 使用规则
 
-README.md → 02-principles.md → 03-preferences.md →（按任务）01-identity.md / 04-context.md / 05-knowledge.md / projects/*.md
-
-## 优先级与冲突
-
-- 以本档案为准；不要根据网上同名信息猜测或补全用户信息
+- 优先级：用户本轮明确指令 > 本档案；档案内部冲突时「具体 > 概览」「日期新 > 日期旧」「项目档案 > 04 摘要」
+- 以本档案为准；不要根据网上同名信息猜测或补全用户
 - 不知道就直说，不要编造
+- 档案里的约束要落到行动里（如「改 UI 必须实机核对」是验收门禁，不是口号）
 
-## 回写档案（用户要求更新 / 回写档案时）
+## 回写档案（用户要求更新 / 回写时才写）
 
-1. 提炼这次对话新增的偏好、规则或已验证经验（1–3 条）
-2. 按对应文件的 frontmatter 格式写入：长期规则 → 02/03，经验 → 05，近况 → 04，项目 → projects/
-3. 更新 `updated` 日期，输出修改后的完整文件（或直接 commit）
+1. 提炼这次新增的内容（1–3 条），先查重：同一事实只改源头，不复制到多处
+2. 按层归位：长期原则 / 验收 / 红线 → 02；协作偏好 → 03；近况与待办 → 04；跨项目经验 → 05；单项目状态与经验 → `projects/<项目>.md`
+3. 更新对应文件的 `updated` 日期；版本号 +1，并在 [CHANGELOG.md](CHANGELOG.md) 顶部加一行
+4. 输出修改后的完整文件，或直接 commit（提交信息：`vX.Y: 一句话说明`）
+5. 密码、证件、财务、住址、他人信息不入档

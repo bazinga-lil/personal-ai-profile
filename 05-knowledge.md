@@ -1,13 +1,23 @@
 ---
 type: knowledge
 title: 可复用经验
-description: 调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
+description: 索引 + 跨项目通用经验：调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
 updated: 2026-12-22
 ---
 
 # 05 · 可复用经验
 
-> 这里放「沉淀下来的做法」。一条经验被反复验证后，可以升级成 02 里的原则。
+> 这里只放「跨项目通用、反复能用」的做法；只对单个项目成立的细节写进 `projects/`。一条经验被反复验证、且每次都用得上时，升级成 02 的原则。
+
+## 目录
+
+- 上位机 UI：重构检查清单 / 文字与排版规范
+- 装备交付与版本发布检查清单
+- 技术调试套路 / 硬件与嵌入式排错实例
+- 上位机已知缺陷实例（发布回归对照）
+- 机械结构（CAD）设计检查表
+- 日报邮件（.eml）去重
+- 常用技术栈速查
 
 ## 上位机 UI 重构检查清单（WinForms / Qt）
 
@@ -22,36 +32,13 @@ updated: 2026-12-22
 - [ ] 美化不拖慢实时链路：优先调主题令牌、复用「值不变不重绘」去重；不在高频 UI 定时器里做重计算（反例：`Master_Form` 50ms 定时器里 `new DataTable().Compute()`）
 - [ ] 弱化文字不能压太暗：低亮度屏幕上 `TextMuted` 曾仅约 2.8:1 难辨认、已整体提亮；保留「主文字 > 次要 > 三级 > 弱化」层级区分
 
-## 文字显示改造检查清单（WinForms，LG_Production_System 2026-12-21 实机验证）
+## 上位机 UI 文字与排版规范（WinForms）
 
-- [ ] 字号统一到单一数据源 `UiTypography`（五级文字 + 五档数字），Designer / Skin / 自绘控件三处一起改，删掉所有 <9pt 原始字号
-- [ ] 缩放改「档位吸附 + 只缩不放」，最小窗口由 `SkinLayoutEngine.ApplyMinimumWindowSize()` 写入 `Host.MinimumSize` 兜底
-- [ ] 文字盒高统一 `MinTextHeight(pt) = 取偶(行高px + 4)`；关键文案放不下时加宽或按语义显式拆两行，不靠自动折行硬塞
-- [ ] 自绘控件 `UiScale` 不能只在 `Skin.ApplyLayout()` 设一次——窗口缩放只走 `ScaleChildren`、不回调皮肤，必须在外层 `ArrangeRootControls` 回调里按当前比例同步，否则小窗口文字被裁
-- [ ] 页眉时钟 / 胶囊等右侧元素按「页眉宽 − 窗口按钮预留宽」限位，空间不足整体左移，避免被窗口按钮区截断
-- [ ] 门禁：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true` 0 错 0 警；`pwsh Tools/ui-audit.ps1` 20 项全 PASS
-- [ ] 实机验收：真实 exe 在 125% DPI 下按「每窗体原生 + 最小窗口」逐张截图目视（本轮 6 窗体 12 张）；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 会截到上层窗口
-
-## 设计器重写与显示打磨（LG_Production_System 2026-12-21 下午）
-
-- [ ] VS 设计器删除控件并保存会整体重写 `.Designer.cs` / `.resx`：保留删除结果，只清理 Skin 构造、窗体注册表与 `DesignerSurfaceBinder` 中的引用；重写常连带 4 类回退——颜色令牌注释丢失、控件被改名（如 `segmentedItemVolatile` → `segmentedItem1`）、字体退回微软雅黑、控件尺寸被改（`LabelResetNote` 250×20 → 136×30），保存后先跑 `ui-audit.ps1` 再逐窗截图核对
-- [ ] 批量补回 Designer 注释用 .NET `ReadAllText/WriteAllText` 保持 UTF-8 BOM + CRLF；若文件已是纯 LF 先统一成 CRLF，避免整文件换行 diff 噪音与 git LF→CRLF 警告
-- [ ] 自绘侧栏导航在最小窗口被省略号截断（「CMOS 波形」「波特率复位」）：降一档字号（10 → 9pt Caption）**同时**收窄胶囊左右留白（6 → 2.5 px×scale）加宽胶囊；只放大文字 rect 不够（GDI+ MeasureString 9pt 约 67.3px 仍大于 64.4px 可用宽）
-- [ ] 卡片副标题不要重复卡片标题：改成「内容 · 维度」式语义副标题（如「采集参数 · 读取与同步」「阶段 · 进度 · 校验」）；页头元信息同理，不重复页面标题
-- [ ] 批测关闭子窗体：子窗成为前台时 `Process.MainWindowHandle` 会指向子窗，按句柄关窗须在启动时保存主窗 hwnd，或点自绘关闭钮；重新编译前先杀 `LG_Production_System.exe`（否则 MSB3027 文件占用）
-
-## 版本发布收口与最小窗口单位标签（LG_Production_System 2026-12-22）
-
-- [ ] 发布顺序：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 真实 exe 实机截图（每窗体原生 + 最小窗口）→ `git add`（排除临时 `shot.png`）→ commit → `git tag vX.Y.Z` → `git push origin master` + `git push origin vX.Y.Z` → `dotnet publish LG_Production_System\LG_Production_System.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o Publish` → 启动 `Publish\LG_Production_System.exe` 复跑截图核对
-- [ ] VS 再次重写 Designer 后会整批丢失颜色令牌注释（v1.3.0 为 1288 处）：按「同文件 HEAD 旧注释（控件.属性）+ 默认色板 RGB→令牌映射」批量补回；`DesignerSurfaceBinder` 同步改名后的控件（Up `segmentedItem3/4` → `segmentedItem1/2`），阶梯外字号吸附回合法档（Master 周期单位 `12F` → `11F`），再跑 `ui-audit.ps1` 确认 20/20
-- [ ] 96 DPI 最小窗口（minScale 0.85）下 24px 宽的 `mm` 单位标签（9pt，`LabelSensorAUnit` / `LabelSensorBUnit`）会把 `m m` 折成两行；加宽到 26px（与 `LabelSensorCUnit` 一致）修复，最小窗口回归要同时覆盖 96 DPI 与 125% DPI
-
-## 项目目录重组（分类）注意
-
-- [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
-- [ ] 窗体 `.resx` 的 `LogicalName` 在 csproj 里显式保留，否则 Designer 资源失效
-- [ ] 同步更新静态门禁 / 脚本里的路径查找（改为递归查找或目录映射），以及 README、CODE_STYLE 的目录结构
-- [ ] 重组后照样跑编译 + ui-audit 门禁 + 启动实机截图核对
+- 字号只走两套阶梯：文字五级（Title 18 / Heading 13 / Subheading 11 / Body 10 / Caption 9 pt）+ 数字五档（Display 34 / Hero 22 / Value 18 / Metric 14 / Input 11 pt）；同层级跨窗体必须同档，不出现 <9pt 或阶梯之外的中间字号
+- 缩放「只缩不放 + 档位吸附」：`Scale ≥ 1` 字号恒为基准档，`< 1` 只按档位下移；最小窗口用 `MinimumSize` 兜底（minScale 0.85）
+- 字体族：中文 / 混排一律 UI 字体（HarmonyOS Sans SC → 微软雅黑 → Microsoft YaHei）；纯数字 Bahnschrift → Segoe UI；纯 ASCII 等宽 Cascadia Mono → Consolas；禁止用等宽字体渲染中文
+- 留白：单行文字盒高 ≥ 行高 + 4px 取偶（9pt→20 / 10pt→22 / 11pt→24 / 13pt→26 / 14pt→28 / 18pt→36）；标签到输入控件垂直 ≥ 6px、同行水平 ≥ 8px，控件内文字距边框水平 ≥ 10px / 垂直 ≥ 6px
+- 暗光可读性（四套主题取最差 + 50% 亮度模拟）：正文 / 字段标签 ≥ 15:1（50% 亮度 ≥ 4.5:1），辅助说明 ≥ 11:1（≥ 3:1），占位符 ≥ 7:1，`TextMuted` 仅限禁用态 ≥ 8:1 且不画在 `SurfaceRaised` 上；禁止 `WithAlpha` 给文字上透明度，弱化只靠换颜色档位
 
 ## 装备交付与版本发布检查清单（2026 年度述职复盘）
 
@@ -63,15 +50,24 @@ updated: 2026-12-22
 - [ ] BOM、图纸、通信协议、PLC 与上位机代码及时入 Git / 统一归档，避免只留在个人电脑和聊天记录
 - [ ] 多现场并行前先固化标准控制箱、线束、BOM、调试参数模板与校准规范，减少重复排查和口头交接
 
+## 技术调试套路
+
+- [ ] 先拿证据：串口日志 / 编译报错原文 / 复现步骤
+- [ ] 一次只改一个变量，改完立即验证
+- [ ] Qt / CMake / MinGW / GDB 问题先看完整报错行与工具链路径
+- [ ] Git 冲突：先确认当前分支与待合并变更，再决定 rebase 或 merge
+- [ ] PLC（AutoShop / 台达 Easy320）：确认通讯端口、驱动与设备型号后再下载程序
+- [ ] 单轴多按键（使能 / 启动 / 限位）：先列清输入输出点表与互锁逻辑，再写梯形图
+
 ## 硬件与嵌入式排错实例（2026 实测）
 
-- [ ] 舵机大幅转动时供电波动 → 单片机复位：先补电源裕量（舵机供电回路优化），再加采样滤波与软件状态机容错；原理图阶段就要评估峰值电流与机构负载，把舵机满载动作、长时间运行列入上电前必测
+- [ ] 舵机大幅转动时供电波动 → 单片机复位：先补电源裕量（舵机供电回路优化），再加采样滤波与软件状态机容错
 - [ ] 换脱机下载器后测试架无法下载：核对下载器配置电压与主板是否匹配（实测主板下载电压 5 V → 3.3 V 后恢复）
 - [ ] 模拟量采集抗干扰：中位值滤波 + 滑动平均；兼顾采样速率（间隔 500 μs → 10 μs）与运放通道（单路 → 两路）
 - [ ] 多轴 PID / 回零整定：PID + 速度前馈 + 回零方式一起调，以运行平稳、无明显啸叫与抖动为准
 - [ ] 激光对光：按光斑位置与目标位置计算调整量；不同产品（LG-012、EA、EB）单独标定对光位置参数；光斑打不满检测面时先查光路与滤波参数
 
-## 上位机已知缺陷实例（2026 LG / LMS 修复，发布回归对照）
+## 上位机已知缺陷实例（发布回归对照）
 
 - [ ] 固件升级：EOT 响应失败；握手零应答 → 升级波特率固定为 256000；升级前先做波特率复位
 - [ ] 参数写入不回读 → 写后回读校验；CA01–CA05 等不支持序列号写入的型号跳过硬件写入、直接入库
@@ -87,15 +83,6 @@ updated: 2026-12-22
 - [ ] 滑槽、窗口、开孔对称性
 - [ ] 门体开合角度不干涉
 - [ ] 版本管理：每轮修改可回溯，不覆盖旧版本
-
-## 技术调试套路
-
-- [ ] 先拿证据：串口日志 / 编译报错原文 / 复现步骤
-- [ ] 一次只改一个变量，改完立即验证
-- [ ] Qt / CMake / MinGW / GDB 问题先看完整报错行与工具链路径
-- [ ] Git 冲突：先确认当前分支与待合并变更，再决定 rebase 或 merge
-- [ ] PLC（AutoShop / 台达 Easy320）：确认通讯端口、驱动与设备型号后再下载程序
-- [ ] 单轴多按键（使能 / 启动 / 限位）：先列清输入输出点表与互锁逻辑，再写梯形图
 
 ## 日报邮件（.eml）去重
 

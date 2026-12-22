@@ -7,16 +7,16 @@ updated: 2026-12-22
 
 # 04 · 当前状态
 
-> 这是最容易变的一层，建议每月或项目变动时更新。
+> 最容易变的一层：只写「现在」——项目当前状态、下一步、卡点。做完的事写进项目档案 / CHANGELOG，不在这里堆。建议每月或项目变动时更新。
 
 ## 在做的项目
 
-| 项目 | 状态 | 一句话说明 |
+| 项目 | 状态 | 一句话说明（详情见项目档案） |
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；完成拟合档案重复写入修复 |
-| [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒外壳与接口改版 |
+| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；拟合档案重复写入问题已修复 |
+| [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布（2026-12-22） |
 
 ### 其他在办工作（暂无独立档案）
@@ -28,10 +28,12 @@ updated: 2026-12-22
 
 ## 近期重点
 
-- 2026 年度述职报告已成稿（成稿 v2），本档案按其内容补齐
-- LG_Production_System v1.3.0 已发布（提交 `3e43651`，已 push master + tag `v1.3.0`；Release 单文件 `Publish\LG_Production_System.exe` 115.5 MB）：品牌徽标重绘、0x4026 全量程原始值 / 0x4011·0x4012 边缘值补码、Reset 窗体 HUD 重做、Designer 控件补齐与令牌注释补回；编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、96 DPI 实机六窗体 × 原生/最小窗 12 张 + Publish exe 12 张核对通过
-- LG_Production_System 待办：四主题全矩阵与 150% DPI 截图；Theme / Warn 无真实入口仅走查
-- 2027 Q1：测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）；LG 上位机发布检查单与关键流程测试用例；粗糙度测试设备整机调试投用
+- **LG_Production_System v1.3.0 已发布**（2026-12-22，细节见项目档案）；待办：四主题全矩阵与 150% DPI 截图，Theme / Warn 无真实入口仅走查
+- **2027 Q1 计划**
+  - 测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）
+  - LG 上位机发布检查单与关键流程测试用例
+  - 粗糙度测试设备整机调试投用
+- 2026 年度述职报告已成稿（成稿 v2）
 
 ## 长期目标
 
