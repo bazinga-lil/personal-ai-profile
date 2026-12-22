@@ -2,7 +2,7 @@
 
 > 一份写给任何 AI 模型看的「个人说明书」。开新对话时把这份档案交给 AI，让它在了解我、而不是靠猜的前提下工作。
 
-**版本**：v3.2 · 最后更新：2026-12-22
+**版本**：v3.3 · 最后更新：2026-12-22
 
 ## 使用方法
 
@@ -38,6 +38,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-22 | v3.3 | 回写 LMS 上位机 `待修改.md` 第 2 条：单曲线拟合按序列号 / 硬件 ID 查重，命中则合并该曲线数据后按 ID 更新（新增 `AppSqlCalibration` 模块，附 32 项纯函数断言 + 启动截图验证）；03 增「Qt / C++ 按 C 语言概念类比讲解」；05 增「Qt / MinGW 纯函数独立测试与命令行启动需配 PATH」 |
 | 2026-12-22 | v3.2 | 回写 LG_Production_System：参数设置窗体全量程按设备原始值显示（不 ÷1000；`SetSlaveFormSkin.SetFullRange` / `UpdateMetaLabels` 同步，UI 设计规范同步；无实机时用反射 harness 调 `Skin.SetConnected` 截图验证） |
 | 2026-12-22 | v3.1 | 回写「波形交互闪烁：待采样态缺数据门禁」（偏移值波形无连接时点击/拖拽/双击空波形区：`Oscilloscope` 鼠标事件缺数据门禁 → 短暂 FREE/LIVE 再被 50 ms 刷新打回；`ClearAllData` 的 `UpdateTelemetry` 早于 `SetState` 残留「视图锁定」文案；附 PowerShell 真实鼠标点击 + PrintWindow 哈希复验法）；同步项目档案与 04 |
 | 2026-12-21 | v3.0 | 新增「VS 设计器部分不可见：皮肤运行时 new 控件」经验（`Reset_SlaveForm` 14 个动态控件搬入 Designer.cs；皮肤改 `Layout.FindRequired<T>`；补齐 DesignerSurfaceBinder 表与令牌注释；门禁 18 盒高与同环境 PrintWindow 像素 diff 复验法） |

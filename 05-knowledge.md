@@ -141,6 +141,13 @@ updated: 2026-12-22
 - [ ] 跨日期、不同 Message-ID 但正文相同的短日报（如连续几天都写「安装控制箱」）是不同天的真实日报，不得删除，只列为「相似组」交用户决定
 - [ ] 删除前先干跑输出「保留 / 删除」清单；删除送回收站（`FileSystem.DeleteFile(path, 'OnlyErrorDialogs', 'SendToRecycleBin')`），不永久删除
 
+## Qt / MinGW 上位机（LMS）改完怎么验（2026-12-22）
+
+- [ ] 纯函数独立验证（不起主程序）：从 `build-qt/compile_commands.json` 取被测 cpp 的 `-I/-D/-isystem` 参数，用 `D:\Qt\Tools\mingw1310_64\bin\g++.exe` 把测试 cpp + 被测 cpp 编成控制台 exe；被测文件引用到的 `DrvSql` 符号在测试 cpp 写空桩（`QPointer<DrvSql> DrvSql::database(...)`、`saveData`、`updateData`、`readOneRow`），链接 `-lQt6Sql -lQt6Core -lQt6Concurrent`；运行前 PATH 前加 `D:\Qt\6.11.1\mingw_64\bin;D:\Qt\Tools\mingw1310_64\bin`；qInfo/qDebug 走 stderr（管道下易丢），测试结果用 printf(utf8) + fflush
+- [ ] 命令行直接启 `bin\LMS_Production_System.exe` 秒退且退出码 `-1073741515`（0xC0000135）= 缺 DLL：bin 里没有 Qt / MinGW 运行库，把上面两个 bin 加进 PATH 后 `Start-Process -WorkingDirectory bin`，截屏核对主窗体（无硬件时状态栏：设备连接失败/型号库连接失败属正常）
+- [ ] Qt 6 的 `QSqlRecord` 没有 `addField`：测试里造一条记录用 `record.append(QSqlField("列名")); record.setValue("列名", 值);`
+- [ ] LMS `calibration` 表存储格式：`sampling_data` 6 组 `[像素0,距离0,像素1,距离1,像素2,距离2]`，`test_data` 3 组 `[拟合0,拟合1,拟合2]`，`fitting_result` 文本按 `曲线:N  a0: ...` 行；单曲线由 `FittingRunParams.isAllandAlone == false` + `CurrentFittingCurveNumber`（0/1/2）判定；`DrvSql::saveData` 插入时自动补 `ID`（`DrvSyncId::next()`），`readOneRow(table,col,value)` 异步返回整行（含 ID），`updateData(map,"ID",id)` 生成 `update ... set ... where ID = :whereValue`
+
 ## 常用技术栈速查
 
 - 机械结构：CAD 迭代设计、3D 打印、PCB 装配
