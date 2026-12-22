@@ -27,6 +27,7 @@ updated: 2026-12-22
   - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、96 DPI 实机六窗体 × 原生/最小窗 12 张 + Publish exe 12 张核对通过
 - 此前：2026-12-21 完成 v1.1 文字显示美化（`219a446`、`ec9f60c`）与 v1.1.1 显示打磨（`37ef84c`）
 - 设计器完善与缺陷修复（2026-12-21–22）：`Set_SlaveForm` 重写为标准 Designer（169 控件）；`Theme_SlaveForm` 预览卡加 `ThemeKey` 设计期回退色板；`Reset_SlaveForm` 14 个运行期控件搬入 Designer（45 控件，`FindRequired` 取引用）；`SetSlaveFormSkin` 全量程按设备原始值显示；`Oscilloscope` 待采样态加无数据门禁修点击闪烁
+- 未提交改动（12-22 工作区）：参数设置全量程按原始值显示（`SetSlaveFormSkin` + 设计规范）、CMOS 实时轮廓 Y 轴固定 0~4095（`DataWave_SlaveForm.Designer.cs` + 注释 + 设计规范）、`DataWaveform` 暂停态滚轮缩放 / 拖动 / 双击不重画修复（视图变更改调 `InvalidateChart()`）
 
 ## 下一步 / 遗留
 
@@ -115,6 +116,12 @@ updated: 2026-12-22
 - [ ] 附带缺陷：`ClearAllData()` 里 `UpdateTelemetry()` 在 `SetState` 之前调用，按旧状态把「视图锁定 / 历史浏览」写进 `HeaderMeta` / `StatusLeft` / `ChartFooterRight`，而 `SetState(Idle)` 不重写这三处 → 把 `UpdateTelemetry()` 移到调用方 `SetState` 之后
 - [ ] 复验套路：开发态 exe 未注册 App（`gcu` 看不到窗口）时，用 PowerShell 真实鼠标 `SetCursorPos + mouse_event` 点左侧导航（`SideNav` 自绘项无子窗口文本，按源码命中矩形：首项 `x 6–86, y 96–156`）；空闲态点击 / 双击 / 拖拽前后用 `PrintWindow(hWnd, hdc, 2)` 截图比对 SHA256，完全一致即无闪烁，并确认 stdout 无「串口已关闭，回到待采样」日志
 
+### CMOS 实时轮廓 Y 轴固定 0~4095 + 暂停态缩放不重画（2026-12-22）
+
+- [ ] 实时轮廓 Y 轴固定 0~4095（12 位全量程，刻度 0 / 1,024 / 2,048 / 3,072 / 4,095）：`DataWave_SlaveForm.Designer.cs` 设 `AutoYScale = false`、`YMin = 0`、`YMax = 4095`（原为 `AutoYScale = true`、-30~2830 自动扩展）；`DataWaveform.BuildAxisValues` 已有 0~4095 专用刻度；设计规范顶部加 2026-12-22 修订条
+- [ ] 「运行时能缩放、暂停后不能缩放」根因：`DataWaveform` 整图缓存，`OnMouseWheel` / 拖动平移 / `OnDoubleClick` 改完可见窗口只调 `Invalidate()` 不清缓存，暂停（`IsWavePaused` / `SetFrozen(true)`）后没有新帧 `SetData` 顺带 `InvalidateChart()`，`OnPaint` 一直贴旧缓存，索引变了但画面不重画；修复：这三处改调 `InvalidateChart()`（悬停游标仍 `Invalidate()`）
+- [ ] 复验：临时 harness 实例化真实 `DataWave_SlaveForm`，伪造 512 点 `SetData` + 反射调 `HandlePauseButtonClick`（`IsWavePaused = True`）后真实滚轮（光标移出控件排除悬停），对 `WaveformView` 截屏哈希：修复前 `viewWidth 512→410` 但哈希不变，修复后哈希改变；真实 exe 启动核对 Y 轴刻度 4,095 / 3,072 / 2,048 / 1,024 / 0
+
 ### 项目目录重组（分类）
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
@@ -141,3 +148,4 @@ updated: 2026-12-22
 - 2026-12-22 v1.3.0 发布回归：96 DPI 最小窗口（minScale 0.85）下感测头 A/B 单位标签 24px 宽把 `mm` 折成两行，加宽至 26px 修复；VS 重写 Designer 后补回 1288 处令牌注释并同步 Up 分段项绑定、Master 周期单位 12F 吸附 11F
 - 2026-12-21 VS 设计器逐窗体保存回写 `Forms/*.Designer.cs`（旧布局、丢 `LabelHeaderKicker` 等 3 个控件、`.resx` 被重写）导致 `CS0103` 编译失败——已 `git checkout -- LG_Production_System/Forms` 恢复到 `ec9f60c` 并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机 6 窗体截图正常）；自绘 + 皮肤层窗体勿在 VS 设计器里保存。同日再查 `Set_SlaveForm` 设计器空白：根因是 `InitializeComponent` 只调 helper 方法，设计器只回放可序列化语句、不执行方法体；已把 `Set_SlaveForm.Designer.cs` 重写为标准设计器代码并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致）；`Oscilloscope_SlaveForm.Designer.cs` 设计器回写删掉的令牌注释已从 HEAD 映射补回（只保留其 `LabelHeaderMeta` 位置 / 尺寸改动）
 - 2026-12-22 修复偏移值波形待采样点击闪烁（见本档案「经验与踩坑 · 波形交互闪烁：待采样态缺数据门禁」）；参数设置窗体全量程改为按设备原始值显示（0.001 mm 计数，不 ÷1000）：`SetSlaveFormSkin.SetFullRange` 读数 `FullRange.ToString("0")`、右侧标注「原始值」，`UpdateMetaLabels` 的「满量程」同步用原始值，并同步《参数设置窗体 UI 设计规范》两处；本机 COM3 无设备应答（0/17），用临时反射 harness 实例化 `Set_SlaveForm` 调 `Skin.SetConnected(17,17,12700 / 65535)` 截图核对（12700 / 65535 显示完整不溢出，未读取态仍为「— —」）；`ui-audit.ps1` 19/20（唯一 FAIL 为工作区既有 `Master_Form.Designer.cs` 未提交改动）
+- 2026-12-22 CMOS 波形窗：实时轮廓 Y 轴固定 0~4095（关闭自动量程，原 -30~2830 自动扩展），代码 / 注释 / 《CMOS 波形窗体 UI 设计规范》同步；修复「运行时能缩放、暂停后不能缩放」——`DataWaveform` 整图缓存未在滚轮 / 拖动 / 双击后失效（只有新帧 `SetData` 顺带刷新），三处改调 `InvalidateChart()`，通用经验写入 05；无实机用反射 harness 走真实暂停回调 + 真实滚轮 + 画面哈希复验（修复前索引变画面不变、修复后画面变），真实 exe 启动核对刻度 4,095 / 3,072 / 2,048 / 1,024 / 0
