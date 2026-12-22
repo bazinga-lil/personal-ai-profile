@@ -2,7 +2,7 @@
 type: knowledge
 title: 可复用经验
 description: 调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 05 · 可复用经验
@@ -68,6 +68,14 @@ updated: 2026-12-21
 - [ ] 门禁 18/19：皮肤原先按运行期算出的盒子不满足设计器最小盒高（13pt 编号盒 18 < 26、9pt 副标题盒 14 < 20）→ Designer 里把盒高提到下限、Y 相应上移保持文字中心不变；`LabelFooterHint` 从 (20,468,256,27) 改为页脚条内 (16,6,606,20)
 - [ ] 复验：证明运行期没变，用同一 harness 同一环境分别跑「改前代码」与「改后代码」`PrintWindow` 截图做像素 diff；本窗体差异仅 5605 px 且集中在靶环/编号/副标题/步骤轨（原皮肤用 Panel.ClientSize 算比例导致 1–2px 偏差，新版按设计坐标缩放反而更准）；`ui-audit.ps1` 20/20、真实 VS 设计器截图完整、四主题与失败状态实机截图正常
 - [ ] 注意：`Reset_SlaveForm` 运行期客户区是 930×530，不是 Designer 的 946×569（`SkinLayoutEngine` 按 0.9315 缩放 + x 居中偏移 24），核对控件坐标要乘缩放系数
+
+## 波形交互闪烁：待采样态缺数据门禁（LG_Production_System 2026-12-22）
+
+- [ ] 现象：偏移值波形窗体在无连接「待采样」时，点击 / 拖拽 / 双击空波形区界面闪一下（灰 → 琥珀 FREE / 绿 LIVE → 灰），状态条还可能残留「视图锁定 / 历史浏览」
+- [ ] 根因：`Oscilloscope` 鼠标事件只判「左键落在绘图区」，没有数据量 / 状态门禁 → `OnMouseDown` 关掉自动跟随并抛 `AutoScrollChanged` → 窗体 `SetState(Free)`；≤50 ms 后 `UiRefreshTimer` 发现串口未开，又 `ClearAllData() + SetState(Idle)` 打回，形成一帧闪烁
+- [ ] 修复：自绘波形控件 `OnMouseDown` / `OnMouseWheel` / `OnMouseDoubleClick` 开头加 `if (TotalSampleCount <= 0) return;`；窗体 `HandleWaveformAutoScrollChanged` / `HandleWaveformLiveViewRequested` 兜底 `if (Skin.State == OscilloscopeUiState.Idle) return;`
+- [ ] 附带缺陷：`ClearAllData()` 里 `UpdateTelemetry()` 在 `SetState` 之前调用，按旧状态把「视图锁定 / 历史浏览」写进 `HeaderMeta` / `StatusLeft` / `ChartFooterRight`，而 `SetState(Idle)` 不重写这三处 → 把 `UpdateTelemetry()` 移到调用方 `SetState` 之后
+- [ ] 复验套路：开发态 exe 未注册 App（`gcu` 看不到窗口）时，用 PowerShell 真实鼠标 `SetCursorPos + mouse_event` 点左侧导航（`SideNav` 自绘项无子窗口文本，按源码命中矩形：首项 `x 6–86, y 96–156`）；空闲态点击 / 双击 / 拖拽前后用 `PrintWindow(hWnd, hdc, 2)` 截图比对 SHA256，完全一致即无闪烁，并确认 stdout 无「串口已关闭，回到待采样」日志
 
 ## 项目目录重组（分类）注意
 

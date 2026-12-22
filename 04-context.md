@@ -2,7 +2,7 @@
 type: context
 title: 当前状态
 description: 正在做的项目、近期重点与长期目标；需要结合近况给建议时读
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 04 · 当前状态
@@ -33,6 +33,7 @@ updated: 2026-12-21
 - LG_Production_System 显示打磨 v1.1.1 已提交并 push（`37ef84c`）：保留设计器删除、修复 3 项门禁回退、侧栏最小窗截断与 Reset 注脚，五窗体改语义副标题；100% DPI 实机截图 21 张归档（默认/最小/放大 + Theme/Warn）
 - LG_Production_System 待办：master 领先 origin 14 个提交（未 push）；S10 拆分提交与 `v1.1-text` 标签；100% / 150% DPI 与四主题全矩阵截图
 - LG_Production_System 事故（2026-12-21）：VS 设计器保存回写 `Forms/*.Designer.cs` 导致 `CS0103` 编译失败，已恢复到 `ec9f60c` 并复验通过；自绘窗体勿在 VS 设计器里保存；同日重写 `Set_SlaveForm.Designer.cs` 为标准设计器格式（原 `InitializeComponent` 只调 helper 方法导致设计器空白），169 控件、编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致；VS DTE 逐窗体截图核查其余 7 个设计器：6 个完整可见，`Theme_SlaveForm` 四张预览卡设计期不可见已修复（`ThemeKey` 色板回退 + `IsCurrent` 可序列化），设计器与运行时复验正常；随后修正 `Reset_SlaveForm` 设计器不完整：皮肤运行时 new 的 14 个内容控件（页头标注/状态胶囊、卡片编号/副标题/顶边线、复位靶环、步骤轨、页脚条、HUD 背景）全部搬入 Designer.cs，皮肤改用 `FindRequired` 取引用，build 0/0、ui-audit 20/20、VS 设计器完整可见、四主题/失败态实机截图正常
+- LG_Production_System 缺陷修复（2026-12-22）：偏移值波形无连接「待采样」时点击 / 双击 / 拖拽空波形区会短暂切到 FREE / LIVE 再被 50 ms 刷新打回造成闪烁，状态条残留「视图锁定」；已在 `Oscilloscope` 鼠标事件加无数据门禁、窗体事件加 Idle 兜底、`UpdateTelemetry()` 移到 `SetState` 之后；编译 0 错 0 警，实机点击 / 双击 / 拖拽前后 `PrintWindow` 截图 SHA256 与基线一致
 - 2027 Q1：测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）；LG 上位机发布检查单与关键流程测试用例；粗糙度测试设备整机调试投用
 
 ## 长期目标
