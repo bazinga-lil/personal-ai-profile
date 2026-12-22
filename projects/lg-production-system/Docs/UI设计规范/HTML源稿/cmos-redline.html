@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CMOS 波形窗体 · 布局标注</title>
+<style>
+:root{
+  --accent:#3AE0CF; --text:#E8F0F6; --text2:#8999A7; --text3:#5F9B95; --mag:#FF6B8A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1600px;height:1000px;overflow:hidden;background:#04070B;}
+body{font-family:"HarmonyOS Sans SC","Microsoft YaHei UI",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;}
+.canvas{position:relative;width:1600px;height:1000px;
+  background:
+    radial-gradient(900px 600px at 0% 0%, rgba(58,224,207,.07), rgba(58,224,207,0) 62%),
+    radial-gradient(800px 560px at 100% 100%, rgba(96,165,250,.055), rgba(96,165,250,0) 62%),
+    #04070B;
+}
+.grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(120,170,190,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,170,190,.025) 1px,transparent 1px);background-size:24px 24px;}
+
+.title{position:absolute;left:40px;top:14px;font-size:17px;font-weight:700;letter-spacing:.7px;}
+.subtitle{position:absolute;left:40px;top:38px;font-family:"Cascadia Mono",monospace;font-size:7.8px;letter-spacing:1.9px;color:#5C8490;}
+.legend{position:absolute;right:40px;top:18px;font-family:"Cascadia Mono",monospace;font-size:7.5px;letter-spacing:.9px;color:#7E94A2;}
+.legend b{font-weight:400;color:var(--accent);}
+.legend i{font-style:normal;color:var(--mag);}
+
+.window{position:absolute;left:40px;top:70px;width:1514px;height:860px;border:1px solid rgba(58,224,207,.22);}
+
+.zone{position:absolute;border:1px solid rgba(58,224,207,.38);background:rgba(58,224,207,.028);}
+.zone .name{position:absolute;left:12px;top:10px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#BFF9F1;}
+.zone .en{position:absolute;left:12px;top:28px;font-family:"Cascadia Mono",monospace;font-size:7px;letter-spacing:1.5px;color:#46707A;}
+.zone .size{position:absolute;right:10px;bottom:8px;font-family:"Cascadia Mono",monospace;font-size:7.8px;letter-spacing:.8px;color:#5F9B95;}
+.zone .size.top{bottom:auto;top:10px;}
+
+.safe{position:absolute;left:64px;top:150px;width:1466px;height:752px;border:1px dashed rgba(255,107,138,.28);}
+.safe .lbl{position:absolute;left:0;bottom:-15px;font-family:"Cascadia Mono",monospace;font-size:7px;letter-spacing:1px;color:var(--mag);background:#04070B;padding:0 5px;}
+
+.dim-h{position:absolute;height:1px;background:var(--mag);opacity:.8;}
+.dim-v{position:absolute;width:1px;background:var(--mag);opacity:.8;}
+.tick-v{position:absolute;width:1px;height:5px;background:var(--mag);opacity:.9;}
+.tick-h{position:absolute;height:1px;width:5px;background:var(--mag);opacity:.9;}
+.chip{position:absolute;transform:translate(-50%,-50%);height:14px;padding:0 4px;border:1px solid rgba(255,107,138,.45);
+  background:#0A1117;color:#FF9AAF;font-family:"Cascadia Mono",monospace;font-size:7.5px;line-height:12px;letter-spacing:.4px;white-space:nowrap;}
+.chip.rot{transform:translate(-50%,-50%) rotate(-90deg);}
+.chip.cyan{border-color:rgba(58,224,207,.4);color:#8FE3DA;}
+.chip.cyan-rot{transform:translate(-50%,-50%) rotate(-90deg);}
+
+.comp{position:absolute;border:1px dashed rgba(58,224,207,.26);background:rgba(58,224,207,.012);}
+.comp .cl{position:absolute;left:6px;top:4px;font-family:"Cascadia Mono",monospace;font-size:6.6px;letter-spacing:.7px;color:#6FA9A1;}
+.comp .cl.br{left:auto;right:6px;top:auto;bottom:4px;}
+
+.note{position:absolute;left:40px;top:948px;font-family:"Cascadia Mono",monospace;font-size:7.3px;letter-spacing:.7px;color:#4E6878;line-height:14px;}
+.note b{font-weight:400;color:#7E94A2;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="title">CMOS 波形窗体 · 布局标注</div>
+  <div class="subtitle">LAYOUT SPEC · 1514 × 860 · 24 PX SAFE AREA · 4 PX GRID</div>
+  <div class="legend"><b>CYAN</b> 结构 &nbsp;·&nbsp; <i>MAGENTA</i> 尺寸（px）</div>
+
+  <div class="window"></div>
+  <div class="safe"><span class="lbl">SAFE 24</span></div>
+
+  <div class="zone" style="left:40px;top:70px;width:1514px;height:64px;">
+    <span class="name">页头　PAGE HEADER</span><span class="en">BRAND · TITLE · FRAME META · SESSION STATE</span><span class="size">1514 × 64</span>
+  </div>
+
+  <div class="zone" style="left:64px;top:150px;width:288px;height:356px;">
+    <span class="name">01　链路</span><span class="en">LINK &amp; SESSION</span><span class="size">288 × 356</span>
+  </div>
+
+  <div class="zone" style="left:64px;top:522px;width:288px;height:328px;">
+    <span class="name">02　寄存</span><span class="en">REGISTER SNAPSHOT</span><span class="size">288 × 328</span>
+  </div>
+
+  <div class="zone" style="left:368px;top:150px;width:858px;height:700px;">
+    <span class="name">03　实时轮廓</span><span class="en">LIVE PIXEL PROFILE</span><span class="size">858 × 700</span>
+  </div>
+
+  <div class="zone" style="left:1242px;top:150px;width:288px;height:420px;">
+    <span class="name">04　成像参数</span><span class="en">IMAGING PARAMETERS</span><span class="size">288 × 420</span>
+  </div>
+
+  <div class="zone" style="left:1242px;top:586px;width:288px;height:264px;">
+    <span class="name">05　信号读数</span><span class="en">SIGNAL READOUT</span><span class="size">288 × 264</span>
+  </div>
+
+  <div class="zone" style="left:64px;top:866px;width:1466px;height:36px;">
+    <span class="name" style="top:9px;font-size:10px;">06　状态条　STATUS BAR</span><span class="size" style="top:auto;bottom:9px;">1466 × 36</span>
+  </div>
+
+  <!-- 波形卡内部结构 -->
+  <div class="comp" style="left:416px;top:230px;width:786px;height:536px;">
+    <span class="cl">PLOT 786 × 536 · 8 × 8 GRATICULE</span><span class="cl br">4095 LSB FULL SCALE</span>
+  </div>
+  <div class="comp" style="left:368px;top:792px;width:858px;height:48px;"><span class="cl">FOOTER 48 · ZOOM / VIEW / ALERT</span></div>
+  <div style="position:absolute;left:1150px;top:164px;font-family:'Cascadia Mono',monospace;font-size:7px;letter-spacing:1.2px;color:#6FA9A1;">CARD HEAD 56</div>
+
+  <div class="dim-h" style="left:368px;top:222px;width:48px;"></div>
+  <div class="tick-v" style="left:368px;top:219px;"></div><div class="tick-v" style="left:416px;top:219px;"></div>
+  <div class="chip" style="left:392px;top:214px;">48</div>
+  <div class="dim-h" style="left:1202px;top:222px;width:24px;"></div>
+  <div class="tick-v" style="left:1202px;top:219px;"></div><div class="tick-v" style="left:1226px;top:219px;"></div>
+  <div class="chip" style="left:1214px;top:214px;">24</div>
+
+  <!-- 控件尺寸 -->
+  <div class="comp" style="left:88px;top:236px;width:240px;height:40px;"><span class="cl">SELECT 240 × 40</span></div>
+  <div class="comp" style="left:88px;top:672px;width:240px;height:50px;"><span class="cl">PRIMARY 240 × 50</span></div>
+  <div class="comp" style="left:1266px;top:458px;width:240px;height:40px;"><span class="cl">ACTION 240 × 40</span></div>
+  <div class="comp" style="left:1266px;top:736px;width:240px;height:120px;"><span class="cl">2 × 2 METRIC · 120 × 60</span></div>
+
+  <!-- 顶部横向尺寸链 -->
+  <div class="dim-h" style="left:64px;top:136px;width:1466px;"></div>
+  <div class="tick-v" style="left:64px;top:132px;"></div>
+  <div class="tick-v" style="left:352px;top:132px;"></div>
+  <div class="tick-v" style="left:368px;top:132px;"></div>
+  <div class="tick-v" style="left:1226px;top:132px;"></div>
+  <div class="tick-v" style="left:1242px;top:132px;"></div>
+  <div class="tick-v" style="left:1530px;top:132px;"></div>
+  <div class="chip" style="left:52px;top:128px;">24</div>
+  <div class="chip" style="left:208px;top:128px;">288</div>
+  <div class="chip" style="left:360px;top:128px;">16</div>
+  <div class="chip" style="left:797px;top:128px;">858</div>
+  <div class="chip" style="left:1234px;top:128px;">16</div>
+  <div class="chip" style="left:1386px;top:128px;">288</div>
+  <div class="chip" style="left:1542px;top:128px;">24</div>
+
+  <!-- 左侧纵向尺寸链 -->
+  <div class="dim-v" style="left:26px;top:70px;height:860px;"></div>
+  <div class="tick-h" style="left:23px;top:70px;"></div>
+  <div class="tick-h" style="left:23px;top:134px;"></div>
+  <div class="tick-h" style="left:23px;top:150px;"></div>
+  <div class="tick-h" style="left:23px;top:850px;"></div>
+  <div class="tick-h" style="left:23px;top:866px;"></div>
+  <div class="tick-h" style="left:23px;top:902px;"></div>
+  <div class="tick-h" style="left:23px;top:930px;"></div>
+  <div class="chip rot" style="left:26px;top:102px;">64</div>
+  <div class="chip rot" style="left:26px;top:500px;">700</div>
+  <div class="chip rot" style="left:26px;top:884px;">36</div>
+
+  <div class="note">
+    <b>X</b> 24 + 288 + 16 + 858 + 16 + 288 + 24 = 1514 &nbsp;&nbsp;·&nbsp;&nbsp;
+    <b>Y</b> 64 + 16 + 700 + 16 + 36 + 28 = 860<br>
+    4 PX GRID · CARD R12 · CONTROL 40 / 44 / 50 · STROKE 1 · FONT ≥ 10 PX FOR INFORMATION
+  </div>
+</div>
+</body>
+</html>

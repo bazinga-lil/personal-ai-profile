@@ -14,7 +14,8 @@ updated: 2026-12-22
 - **我的角色**：开发、UI 重构与功能迭代
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
 - **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
-- **目录结构**：`LG_Production_System/{Forms, Controls/{Common,Master,Waveform,Settings,Upgrade,Reset,Warn,Theme}, Core, UI/{Theme,Shell,Layout,Drawing,Skins}, Icon, Properties}`；`Tools/ui-audit.ps1`（UI 规范静态门禁 20 项）；`Docs/{UI设计规范,协议文档}`；`CODE_STYLE.md`（v2.7）
+- **目录结构**：`LG_Production_System/{Forms, Controls/{Common,Master,Waveform,Settings,Upgrade,Reset,Warn,Theme}, Core, UI/{Theme,Shell,Layout,Drawing,Skins}, Icon, Properties}`；`Tools/ui-audit.ps1`（UI 规范静态门禁 20 项）；`Docs/{UI设计规范,协议文档}` 与 `CODE_STYLE.md`（v2.7）已于 2026-12-22 迁入档案 `projects/lg-production-system/`
+- **项目资料库**：`projects/lg-production-system/`（2026-12-22 从项目仓库迁入）——[CODE_STYLE.md](lg-production-system/CODE_STYLE.md)（代码规范 v2.7）、[UI 设计规范](lg-production-system/Docs/UI设计规范/README.md)（7 份窗体规范 + 优化方案 + 111 张视觉稿 + 22 个 HTML/CSS 源稿）、[协议文档](lg-production-system/Docs/协议文档/IAP升级协议实测结论.md)、[资料索引](lg-production-system/README.md)
 
 ## 当前状态
 
@@ -127,10 +128,10 @@ updated: 2026-12-22
 
 ## 参考资料
 
-- `Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录；§11 v1.1.1 显示打磨记录）
-- `项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）
-- `Docs/UI设计规范/视觉稿/文字显示验收/v1.1.1_显示打磨_100DPI/`
-- `Docs/UI设计规范/README.md`、`Docs/README.md`、`Docs/协议文档/IAP升级协议实测结论.md`
+- `projects/lg-production-system/CODE_STYLE.md`（代码规范 v2.7）、`projects/lg-production-system/Docs/UI设计规范/README.md`、`projects/lg-production-system/Docs/README.md`、`projects/lg-production-system/Docs/协议文档/IAP升级协议实测结论.md`
+- `projects/lg-production-system/Docs/UI设计规范/规范文档/项目文字显示美化方案｜LG Production System.md`（v1.1，§10 实施与验证记录；§11 v1.1.1 显示打磨记录）
+- `projects/lg-production-system/Docs/UI设计规范/规范文档/项目文字显示美化方案 可行性分析｜LG Production System.md`（§10 S1–S10 回写）
+- `projects/lg-production-system/Docs/UI设计规范/视觉稿/文字显示验收/v1.1.1_显示打磨_100DPI/`
 - 2026 年度述职报告（第 3 条成绩）
 
 ## 反馈记录

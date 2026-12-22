@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>固件升级 · 完成状态</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app success">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+
+  <div class="header">
+    <svg class="brand" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.4" opacity=".95"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".38"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".55"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".16"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+    </svg>
+    <div class="title">固件升级</div>
+    <div class="subtitle">FIRMWARE UPDATE · IAP BOOTLOADER</div>
+    <div class="header-right">
+      <div class="meta">APP · 256000 8N1</div>
+      <div class="pill">
+        <span class="dot"></span>升级完成 · DONE
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="left:24px;top:88px;width:272px;height:544px;">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">链路设置</span><span class="csub">LINK SETUP</span><span class="idx">01</span></div>
+    <div class="hairline" style="top:52px;left:20px;right:20px;"></div>
+
+    <div class="field-label" style="left:24px;top:70px;"><b>端口</b>&nbsp; PORT</div>
+    <div class="select" style="top:86px;">COM7 <span class="caret"></span></div>
+
+    <div class="field-label" style="left:24px;top:144px;"><b>波特率</b>&nbsp; BAUD</div>
+    <div class="baud" style="top:160px;">256 000
+      <svg class="lock" width="11" height="13" viewBox="0 0 11 13" fill="none">
+        <rect x="1" y="5.5" width="9" height="7" rx="1.6" stroke="#3AE0CF" stroke-width="1"/>
+        <path d="M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#3AE0CF" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="baud-meta" style="top:212px;">8N1 · 固定速率 · 不可修改</div>
+
+    <div class="field-label" style="left:24px;top:234px;"><b>升级方式</b>&nbsp; MODE</div>
+    <div class="seg" style="top:250px;">
+      <div class="seg-item on">APP</div><div class="seg-item">DRV</div>
+    </div>
+    <div class="seg-meta" style="top:296px;">APP 固件 · 应用层镜像</div>
+
+    <div class="hairline" style="top:316px;left:24px;right:24px;"></div>
+
+    <div class="field-label" style="left:24px;top:328px;"><b>链路状态</b>&nbsp; LINK</div>
+    <div class="linkstate" style="top:344px;">
+      <div class="row"><span class="dot"></span><span class="txt">已连接</span></div>
+      <div class="sub">设备已进入 APP · 可断开连接</div>
+    </div>
+
+    <div class="connect" style="top:412px;">
+      <span class="lbl">设备连接</span>
+      <span class="hint">断开前发送 CAN 取消帧</span>
+      <div class="switch"><span class="on">ON</span><span class="knob"></span></div>
+    </div>
+
+    <div style="position:absolute;left:24px;top:462px;width:224px;">
+      <div class="checkrow">
+        <svg class="ico" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#3AE0CF" stroke-width="1" opacity=".7"/><path d="M3.4 6.2l1.7 1.7 3.4-3.6" stroke="#3AE0CF" stroke-width="1.2"/></svg>
+        串口已占用 · COM7
+      </div>
+      <div class="checkrow">
+        <svg class="ico" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#3AE0CF" stroke-width="1" opacity=".7"/><path d="M3.4 6.2l1.7 1.7 3.4-3.6" stroke="#3AE0CF" stroke-width="1.2"/></svg>
+        握手 4/4 ACK 已确认
+      </div>
+      <div class="checkrow">
+        <svg class="ico" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#3AE0CF" stroke-width="1" opacity=".7"/><path d="M3.4 6.2l1.7 1.7 3.4-3.6" stroke="#3AE0CF" stroke-width="1.2"/></svg>
+        设备信息帧 CRC 通过
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="left:312px;top:88px;width:576px;height:544px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">升级作业</span><span class="csub">FIRMWARE TRANSFER</span>
+      <span class="idx">02</span>
+      <span style="position:absolute;right:36px;top:18px;font-family:var(--mono);font-size:6.4px;letter-spacing:1.4px;color:#5C7080;">STAGE 05 / 05</span>
+    </div>
+    <div class="hairline" style="top:52px;left:20px;right:20px;"></div>
+
+    <div class="stage" style="left:48px;width:480px;top:64px;">
+      <div class="stage-line"></div>
+      <div class="stage-line-active" style="width:480px;"></div>
+      <div class="stage-item" style="left:0px;">
+        <div class="node done"><span class="n">✓</span></div>
+        <div class="stage-label done">握手</div><div class="stage-sub">HANDSHAKE</div>
+      </div>
+      <div class="stage-item" style="left:120px;">
+        <div class="node done"><span class="n">✓</span></div>
+        <div class="stage-label done">擦除</div><div class="stage-sub">ERASE</div>
+      </div>
+      <div class="stage-item" style="left:240px;">
+        <div class="node done"><span class="n">✓</span></div>
+        <div class="stage-label done">传输</div><div class="stage-sub">TRANSFER</div>
+      </div>
+      <div class="stage-item" style="left:360px;">
+        <div class="node done"><span class="n">✓</span></div>
+        <div class="stage-label done">校验</div><div class="stage-sub">VERIFY</div>
+      </div>
+      <div class="stage-item" style="left:480px;">
+        <div class="node done"><span class="n">✓</span></div>
+        <div class="stage-label done">完成</div><div class="stage-sub">DONE</div>
+      </div>
+    </div>
+
+    <div class="hairline" style="top:132px;left:24px;right:24px;"></div>
+
+    <div class="ring-wrap" style="left:24px;top:146px;">
+      <svg width="220" height="220" viewBox="0 0 220 220" fill="none">
+        <defs>
+          <filter id="arcGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="ticks"></g>
+        <circle cx="110" cy="110" r="88" stroke="#1B2C36" stroke-width="2"/>
+        <circle cx="110" cy="110" r="88" stroke="#4ADE80" stroke-width="3.4" stroke-linecap="round"
+                stroke-dasharray="552.2" transform="rotate(-90 110 110)" filter="url(#arcGlow)" opacity=".95"/>
+        <circle cx="110" cy="22" r="4.2" fill="#4ADE80" opacity=".18"/>
+        <circle cx="110" cy="22" r="2.2" fill="#D8FBE4"/>
+        <circle cx="110" cy="110" r="74" fill="#081016" stroke="#1E2E38" stroke-width="1"/>
+        <circle cx="110" cy="110" r="72" stroke="#0F2630" stroke-width="1"/>
+      </svg>
+      <div class="ring-center">
+        <div class="pct" style="color:#4ADE80;">100<small>%</small></div>
+        <div class="ring-cap" style="color:#5FA877;">COMPLETE</div>
+        <div class="ring-sub">设备已进入 APP</div>
+      </div>
+    </div>
+    <div style="position:absolute;left:24px;top:378px;width:220px;text-align:center;">
+      <div style="font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.8px;color:#DCE8EF;">1.84 <span style="font-family:var(--num);font-size:7.5px;font-weight:400;color:#5C7080;letter-spacing:.6px;">/ 1.84 MB</span></div>
+      <div style="font-family:var(--mono);font-size:6px;letter-spacing:1.6px;color:#4E7C82;margin-top:4px;">TRANSFERRED</div>
+    </div>
+
+    <div class="fileslot" style="top:146px;">
+      <svg class="fi" viewBox="0 0 26 26" fill="none">
+        <path d="M6 2.5h9l5 5v14.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 22V4a1.5 1.5 0 0 1 1-1.5z" stroke="#3AE0CF" stroke-width="1.2" opacity=".75"/>
+        <path d="M15 2.5v5h5" stroke="#3AE0CF" stroke-width="1.2" opacity=".75"/>
+        <path d="M13 11.5v6.2m0 0l-2.4-2.4m2.4 2.4l2.4-2.4" stroke="#BFF9F1" stroke-width="1.2"/>
+        <path d="M9.4 19.2h7.2" stroke="#BFF9F1" stroke-width="1.2" opacity=".8"/>
+      </svg>
+      <div class="name">LG-X100_APP_V002.014.bin</div>
+      <div class="meta2">1.84 MB · CRC16 OK · 2026-03-18</div>
+      <div class="change">已完成</div>
+    </div>
+
+    <div class="progress-head" style="top:222px;">
+      <span class="l">传输进度 &nbsp;PROGRESS</span>
+      <span class="r">11.4 KB/s</span>
+    </div>
+    <div class="pbar" style="top:240px;">
+      <div class="fill" style="width:100%;background:linear-gradient(90deg,rgba(74,222,128,.30),rgba(74,222,128,.92));box-shadow:0 0 14px rgba(74,222,128,.45);"></div>
+      <div class="ticks"></div>
+    </div>
+
+    <div class="metrics" style="top:266px;">
+      <div class="metric" style="left:0;top:0;"><div class="k">PACKETS · 数据包</div><div class="v">48<span>/ 48</span></div></div>
+      <div class="metric" style="left:140px;top:0;"><div class="k">RATE · 速率</div><div class="v">11.4<span>KB/s</span></div></div>
+      <div class="metric" style="left:0;top:44px;"><div class="k">ELAPSED · 已用</div><div class="v">00:43</div></div>
+      <div class="metric" style="left:140px;top:44px;"><div class="k">REMAIN · 剩余</div><div class="v">00:00</div></div>
+    </div>
+
+    <div class="primary-success" style="top:368px;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.6" stroke="#4ADE80" stroke-width="1.1" opacity=".7"/><path d="M4.2 7.2l1.9 1.9 3.8-4" stroke="#4ADE80" stroke-width="1.3"/></svg>
+      升级完成 · 断开连接
+    </div>
+    <div class="primary-meta" style="top:428px;">设备已跳转 APP · 校验 48 / 48 包 · 总耗时 43.1 s</div>
+
+    <div class="stats" style="top:448px;">
+      <div class="stat"><div class="k">RETRY · 重发</div><div class="v">0<em>次</em></div></div>
+      <div class="stat"><div class="k">CRC OK · 校验</div><div class="v">48<em>/ 48 包</em></div></div>
+      <div class="stat"><div class="k">SESSION · 会话</div><div class="v">00:43<em>已用</em></div></div>
+    </div>
+
+    <div class="protostrip" style="top:496px;">CRC16-CCITT &nbsp;·&nbsp; 1024 B / PACKET &nbsp;·&nbsp; ETX + CRC 校验</div>
+  </div>
+
+  <div class="card" style="left:904px;top:88px;width:272px;height:544px;">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">设备身份</span><span class="csub">DEVICE IDENTITY</span><span class="idx">03</span></div>
+    <div class="hairline" style="top:52px;left:20px;right:20px;"></div>
+
+    <div class="devrow" style="top:58px;"><div class="k">产品名称<b>PRODUCT NAME</b></div><div class="v small">LG-X100 激光感测头</div></div>
+    <div class="devrow" style="top:108px;"><div class="k">产品 ID<b>PRODUCT ID</b></div><div class="v">LGX-100-24A</div></div>
+    <div class="devrow" style="top:158px;"><div class="k">感测头<b>SENSOR TYPE</b></div><div class="v small">对射型发射端</div></div>
+    <div class="devrow" style="top:208px;"><div class="k">BOOT 版本<b>BOOT VERSION</b></div><div class="v">V001.008</div></div>
+    <div class="devrow" style="top:258px;"><div class="k">BOOT 日期<b>BUILD DATE</b></div><div class="v small">2025.11.26</div></div>
+    <div class="devrow" style="top:308px;"><div class="k">APP 版本<b>APP VERSION</b></div><div class="v accent">V002.014</div></div>
+    <div class="devrow" style="top:358px;border-bottom:none;"><div class="k">APP 日期<b>BUILD DATE</b></div><div class="v small">2026.03.18</div></div>
+
+    <div class="hairline" style="top:410px;left:24px;right:24px;"></div>
+    <div class="syncbox" style="top:424px;">
+      <div class="a">信息帧 133 B · CRC16 OK</div>
+      <div class="b">设备时钟同步 · 只读</div>
+      <div class="c">SYNC 12:04:29</div>
+    </div>
+    <div style="position:absolute;left:24px;top:500px;width:224px;font-family:var(--mono);font-size:6.2px;letter-spacing:.9px;color:#4E6878;text-align:center;">AUTO READ AFTER HANDSHAKE</div>
+  </div>
+
+  <div class="card log" style="left:24px;top:648px;width:1152px;height:200px;">
+    <div class="card-edge"></div>
+    <div class="log-head">
+      <span class="bar"></span><span class="ltitle">传输日志</span><span class="lsub">TELEMETRY STREAM</span>
+      <div class="live"><span class="dot"></span>DONE</div>
+      <div class="tool"><u>清空</u>&nbsp;&nbsp;&nbsp;<u>自动滚动</u></div>
+    </div>
+    <div class="hairline" style="top:42px;left:20px;right:18px;"></div>
+    <div class="log-lines">
+      <div class="line"><span class="ts">12:04:28.112</span><span class="tag info">INFO</span><span class="msg">打开 <b>COM7</b> · 256000 8N1 · 接收缓存已清空</span></div>
+      <div class="line"><span class="ts">12:04:28.654</span><span class="tag ack">ACK</span><span class="msg">握手完成 <b>4/4 ACK</b> · 设备进入 BOOTLOADER</span></div>
+      <div class="line"><span class="ts">12:04:29.003</span><span class="tag info">INFO</span><span class="msg">设备信息帧 <b>133 B</b> · CRC16 校验通过</span></div>
+      <div class="line"><span class="ts">12:04:31.240</span><span class="tag ack">ACK</span><span class="msg">文件名帧已确认 · 整片擦除完成 <b>2.6 s</b></span></div>
+      <div class="line sel"><span class="ts">12:05:11.402</span><span class="tag ack">DONE</span><span class="msg">结束帧 <b>0x06</b> · 校验通过 · 设备进入 APP · 总耗时 43.1 s</span></div>
+    </div>
+    <div class="log-foot">
+      <div class="a">CRC16-CCITT · 1024 B / PACKET · RETRY 5×</div>
+      <div class="b">升级过程中请勿断电、拔线或关闭窗口</div>
+      <div class="c">SESSION 00:00:43</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="l">IAP · 0x01 SOH / 0x03 ETX / 0x06 ACK / 0x15 NAK</span>
+    <span class="c">LG 精密测量 · 生产系统 v1.2.3</span>
+    <span class="r">COM7 · 256000 8N1</span>
+  </div>
+</div>
+<script>
+(function(){
+  var group = document.getElementById('ticks');
+  if(!group){ return; }
+  var cx=110, cy=110, n=72, progress=1.0;
+  for(var i=0;i<n;i++){
+    var a=(i/n)*Math.PI*2 - Math.PI/2;
+    var active=(i/n)<=progress;
+    var r1=96, r2=103;
+    var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',(cx+Math.cos(a)*r1).toFixed(2));
+    line.setAttribute('y1',(cy+Math.sin(a)*r1).toFixed(2));
+    line.setAttribute('x2',(cx+Math.cos(a)*r2).toFixed(2));
+    line.setAttribute('y2',(cy+Math.sin(a)*r2).toFixed(2));
+    line.setAttribute('stroke', active ? 'rgba(74,222,128,.6)' : 'rgba(210,235,245,.10)');
+    line.setAttribute('stroke-width', active ? '1.4' : '1');
+    group.appendChild(line);
+  }
+})();
+</script>
+</body>
+</html>

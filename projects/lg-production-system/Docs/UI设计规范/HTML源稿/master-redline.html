@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Master Form · Layout Spec</title>
+<style>
+  :root{
+    --bg:#05080C; --panel:#080D13; --line:#1A2B35; --line-soft:#12202A;
+    --t1:#E8F0F6; --t2:#8999A7; --t3:#5F7380; --t4:#41545F;
+    --a:#3AE0CF; --c:#EAF3FA; --b:#7FB4FF; --warn:#F5B54C;
+    --mono:"Cascadia Mono", Consolas, "Courier New", monospace;
+    --sans:"HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);}
+  body{
+    font-family:var(--sans);color:var(--t1);
+    background:
+      radial-gradient(760px 520px at 18% 4%, rgba(58,224,207,.055), transparent 62%),
+      radial-gradient(640px 460px at 92% 96%, rgba(127,180,255,.045), transparent 64%),
+      linear-gradient(180deg,#070C12 0%,#05080C 100%);
+  }
+  .grid{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(90,140,158,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(90,140,158,.035) 1px,transparent 1px);
+    background-size:56px 56px;
+  }
+  .head{position:absolute;left:200px;top:28px;width:1514px;}
+  .kick{font-family:var(--mono);font-size:9px;letter-spacing:2.4px;color:#5C8490;}
+  .h1{font-size:22px;font-weight:700;letter-spacing:.8px;margin-top:5px;}
+  .hmeta{position:absolute;right:0;top:7px;font-family:var(--mono);font-size:9px;letter-spacing:.5px;color:var(--t3);text-align:right;line-height:1.8;}
+  .hr{position:absolute;left:200px;top:78px;width:1514px;height:1px;background:linear-gradient(90deg,rgba(58,224,207,.22),rgba(58,224,207,.03));}
+
+  .sheet{position:absolute;left:200px;top:110px;width:1514px;height:860px;}
+  iframe{position:absolute;left:0;top:0;width:1514px;height:860px;border:0;display:block;background:#090E14;}
+  .frame{position:absolute;left:-1px;top:-1px;width:1516px;height:862px;border:1px solid #2A4A55;pointer-events:none;}
+  .corner{position:absolute;width:12px;height:12px;pointer-events:none;}
+  .corner.tl{left:-1px;top:-1px;border-left:2px solid rgba(58,224,207,.55);border-top:2px solid rgba(58,224,207,.55);}
+  .corner.tr{right:-1px;top:-1px;border-right:2px solid rgba(58,224,207,.55);border-top:2px solid rgba(58,224,207,.55);}
+  .corner.bl{left:-1px;bottom:-1px;border-left:2px solid rgba(58,224,207,.55);border-bottom:2px solid rgba(58,224,207,.55);}
+  .corner.br{right:-1px;bottom:-1px;border-right:2px solid rgba(58,224,207,.55);border-bottom:2px solid rgba(58,224,207,.55);}
+
+  .xmark{position:absolute;width:1px;height:14px;background:#2C4E5A;transform:translateX(-.5px);}
+  .xend{position:absolute;width:1px;height:22px;background:rgba(58,224,207,.55);transform:translateX(-.5px);}
+  .xlabel{position:absolute;top:82px;transform:translateX(-50%);text-align:center;font-family:var(--mono);line-height:1.05;}
+  .xlabel b{display:block;font-size:12px;font-weight:600;color:#C9FCF4;letter-spacing:.4px;}
+  .xlabel span{display:block;font-size:7.5px;letter-spacing:1.4px;color:#6E8592;margin-top:2px;}
+  .xlabel.small b{font-size:9px;color:#9DB4BF;}
+  .xlabel.rail b{color:#CBDDE5;}
+  .xlabel.a b{color:#3AE0CF;}
+  .xlabel.c b{color:#EAF3FA;}
+  .xlabel.b b{color:#7FB4FF;}
+
+  .ymark{position:absolute;left:184px;width:16px;height:1px;background:#2C4E5A;transform:translateY(-.5px);}
+  .yend{position:absolute;left:174px;width:26px;height:1px;background:rgba(58,224,207,.55);transform:translateY(-.5px);}
+  .ylabel{position:absolute;left:156px;width:22px;text-align:right;transform:translateY(-50%);font-family:var(--mono);line-height:1;}
+  .ylabel b{font-size:10px;font-weight:600;color:#AFC6D1;letter-spacing:.2px;}
+  .ylabel span{display:block;font-size:6.5px;letter-spacing:1px;color:#5C7380;margin-top:2px;}
+  .ylabel.tiny b{font-size:8px;color:#7E97A3;}
+
+  .zonebar{position:absolute;height:2px;opacity:.9;}
+  .zonebar.rail{background:rgba(203,221,229,.32);}
+  .zonebar.a{background:rgba(58,224,207,.55);}
+  .zonebar.c{background:rgba(234,243,250,.42);}
+  .zonebar.b{background:rgba(127,180,255,.50);}
+
+  .sect{position:absolute;left:1736px;transform:translateY(-50%);}
+  .sect .leader{position:absolute;right:100%;top:50%;width:18px;height:1px;background:rgba(58,224,207,.22);}
+  .sect b{display:block;font-size:10px;font-weight:600;color:#B8CBD5;letter-spacing:.3px;}
+  .sect span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:1.1px;color:#5F8290;margin-top:2px;}
+
+  .legend{
+    position:absolute;left:200px;top:992px;width:1514px;height:30px;
+    display:flex;align-items:center;gap:0;border-top:1px solid var(--line-soft);
+    font-family:var(--mono);font-size:9px;letter-spacing:.4px;color:var(--t3);
+  }
+  .legend .cell{padding:0 22px;border-right:1px solid var(--line-soft);white-space:nowrap;}
+  .legend .cell:first-child{padding-left:0;}
+  .legend .cell:last-child{border-right:0;}
+  .legend b{color:#C9FCF4;font-weight:600;}
+  .legend .a{color:var(--a);}
+  .legend .c{color:var(--c);}
+  .legend .b{color:var(--b);}
+
+  .foot{position:absolute;left:200px;top:1046px;width:1514px;display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:8.5px;letter-spacing:1.6px;color:#41545F;}
+  .foot .r{color:#5C7380;}
+
+  .annot{position:absolute;inset:0;pointer-events:none;z-index:5;}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+
+<div class="head">
+  <div class="kick">MASTER_FORM · LAYOUT SPEC</div>
+  <div class="h1">主界面布局标注</div>
+  <div class="hmeta">设计坐标 1514 × 860 · 内嵌 1:1<br>标注为绝对坐标 · 4px 栅格</div>
+</div>
+<div class="hr"></div>
+
+<div class="sheet">
+  <iframe src="master.html" scrolling="no" title="Master Form"></iframe>
+  <div class="frame"></div>
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+</div>
+
+<div class="annot">
+  <div id="zones"></div>
+  <div id="xdims"></div>
+  <div id="ydims"></div>
+  <div id="sects"></div>
+</div>
+
+<div class="legend">
+  <div class="cell"><b>1514 × 860</b> 设计坐标</div>
+  <div class="cell"><b>S</b> = min(W/1514, H/860) · 0.62–1.35</div>
+  <div class="cell"><b>4px</b> 栅格 · 1px 线保持 1 物理像素</div>
+  <div class="cell"><b class="a">A 360</b> · <b class="c">C 660</b> · <b class="b">B 360</b> · 两条 1px 竖缝</div>
+</div>
+<div class="foot">
+  <div>LG PRODUCTION SYSTEM · MASTER_FORM · LAYOUT SPEC · 2026-12-14</div>
+  <div class="r">1920 × 1080 SHEET · 1:1 EMBED</div>
+</div>
+
+<script>
+(function(){
+  var X0 = 200, Y0 = 110;
+
+  var xsegs = [
+    {x:0,   w:84,  label:'84',  sub:'RAIL',  cls:'rail'},
+    {x:84,  w:24,  label:'24',  sub:'',      cls:'small'},
+    {x:108, w:360, label:'360', sub:'A',     cls:'a'},
+    {x:468, w:1,   label:'',    sub:'',      cls:''},
+    {x:469, w:660, label:'660', sub:'C',     cls:'c'},
+    {x:1129,w:1,   label:'',    sub:'',      cls:''},
+    {x:1130,w:360, label:'360', sub:'B',     cls:'b'},
+    {x:1490,w:24,  label:'24',  sub:'',      cls:'small'}
+  ];
+
+  var xhtml = '';
+  for (var i=0;i<xsegs.length;i++){
+    var s = xsegs[i];
+    if (s.w > 1){
+      var cx = X0 + s.x + s.w/2;
+      xhtml += '<div class="xmark" style="left:'+(X0+s.x)+'px;top:'+(Y0-16)+'px"></div>';
+      if (s.w >= 24){
+        xhtml += '<div class="xlabel '+s.cls+'" style="left:'+cx+'px"><b>'+s.label+'</b>'+(s.sub?'<span>'+s.sub+'</span>':'')+'</div>';
+      }
+      if (s.cls === 'a' || s.cls === 'c' || s.cls === 'b'){
+        var bar = s.cls;
+        xhtml += '<div class="zonebar '+bar+'" style="left:'+(X0+s.x)+'px;top:'+(Y0-4)+'px;width:'+s.w+'px"></div>';
+      }
+    }
+  }
+  xhtml += '<div class="xend" style="left:'+(X0+1514)+'px;top:'+(Y0-22)+'px"></div>';
+  document.getElementById('xdims').innerHTML = xhtml;
+
+  var ysegs = [
+    {y:0,   h:64,  label:'64',  sub:'HEADER'},
+    {y:64,  h:24,  label:'24',  sub:''},
+    {y:88,  h:312, label:'312', sub:'DECK'},
+    {y:400, h:16,  label:'16',  sub:''},
+    {y:416, h:184, label:'184', sub:'TREND'},
+    {y:600, h:16,  label:'16',  sub:''},
+    {y:616, h:156, label:'156', sub:'CTRL'},
+    {y:772, h:16,  label:'16',  sub:''},
+    {y:788, h:36,  label:'36',  sub:'STATUS'},
+    {y:824, h:36,  label:'36',  sub:''}
+  ];
+
+  var yhtml = '';
+  for (var j=0;j<ysegs.length;j++){
+    var t = ysegs[j];
+    var cy = Y0 + t.y + t.h/2;
+    yhtml += '<div class="ymark" style="top:'+(Y0+t.y)+'px"></div>';
+    yhtml += '<div class="ylabel '+(t.h<=16?'tiny':'')+'" style="top:'+cy+'px"><b>'+t.label+'</b>'+(t.sub?'<span>'+t.sub+'</span>':'')+'</div>';
+  }
+  yhtml += '<div class="yend" style="top:'+(Y0+860)+'px"></div>';
+  document.getElementById('ydims').innerHTML = yhtml;
+
+  var sects = [
+    {y:32,  n:'页头', v:'1430 × 64'},
+    {y:156, n:'测量台', v:'1382 × 312'},
+    {y:508, n:'趋势带', v:'1382 × 184'},
+    {y:694, n:'控制条', v:'1382 × 156'},
+    {y:806, n:'状态条', v:'1382 × 36'}
+  ];
+  var shtml = '';
+  for (var k=0;k<sects.length;k++){
+    shtml += '<div class="sect" style="top:'+(Y0+sects[k].y)+'px"><div class="leader"></div><b>'+sects[k].n+'</b><span>'+sects[k].v+'</span></div>';
+  }
+  document.getElementById('sects').innerHTML = shtml;
+})();
+</script>
+</body>
+</html>

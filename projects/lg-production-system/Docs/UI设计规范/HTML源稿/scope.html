@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>偏移值波形窗体 · 状态视觉稿</title>
+<link rel="stylesheet" href="scope.css">
+</head>
+<body data-state="live">
+<div class="app">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+
+  <!-- ================= 页头 ================= -->
+  <div class="header">
+    <svg class="brand" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.4" opacity=".95"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".38"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".55"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".16"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+    </svg>
+    <div class="title">偏移值波形</div>
+    <div class="subtitle">3-CH DISPLACEMENT SCOPE · LIVE TREND</div>
+    <div class="header-right">
+      <div class="meta" id="headerMeta">20 Hz · 100 PT VIEW · 10 000 PT BUFFER</div>
+      <div class="pill live" id="headerPill"><span class="dot"></span><span id="headerPillText">采集中 · LIVE</span></div>
+    </div>
+  </div>
+
+  <!-- ================= 波形卡 ================= -->
+  <div class="card chart">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">三通道波形</span><span class="csub">3-CH DISPLACEMENT WAVEFORM</span>
+      <div class="legend">
+        <div class="legend-item"><span class="sample a"></span>感测头 A</div>
+        <div class="legend-item"><span class="sample b"></span>感测头 B</div>
+        <div class="legend-item"><span class="sample c"></span>测量值 C</div>
+      </div>
+      <div class="chip live chart-chip" id="chartChip"><span class="cdot"></span><span id="chartChipText">LIVE · 20 Hz</span></div>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:990px;"></div>
+    <div class="axis-unit">mm</div>
+
+    <div class="plot-frame">
+      <svg class="plot-svg" id="plotSvg" viewBox="0 0 958 512" preserveAspectRatio="none"></svg>
+      <div class="frame-tag" id="frameTag"><span class="tdot"></span><span>LIVE · 20 Hz · 5.0 s WINDOW</span></div>
+      <div class="free-tag" id="freeTag"><span class="fdot"></span><span>FREE VIEW · 58.0–63.0 s</span></div>
+      <div class="cursor-chip" id="cursorChip">
+        <div class="l1" id="cursorL1">T 3.10 s · SAMPLE 63 / 100</div>
+        <div class="l2"><span>A <b id="cursorA">+0.000</b></span><span>B <i id="cursorB">+0.000</i></span></div>
+        <div class="l3"><span>C <u id="cursorC">+0.000</u></span><span>ΔT 50 ms</span></div>
+      </div>
+      <div class="empty">
+        <div class="ring"><i></i></div>
+        <div class="t">NO SIGNAL</div>
+        <div class="s">打开感测头 A / B 串口后自动开始采样</div>
+      </div>
+      <div class="live-edge"></div>
+      <div class="now-tag">NOW</div>
+    </div>
+
+    <div class="overview-label" id="overviewLabel">OVERVIEW · 1 284 PT / 64.2 s</div>
+    <div class="overview-frame"><svg class="overview-svg" id="overviewSvg" viewBox="0 0 958 20" preserveAspectRatio="none"></svg></div>
+
+    <div class="chart-footer-line"></div>
+    <div class="chart-footer-left" id="chartFooterLeft">滚轮缩放 · 拖拽平移 · 双击复位</div>
+    <div class="chart-footer-right" id="chartFooterRight">100 PT · 5.0 s · BUFFER 1 284</div>
+  </div>
+
+  <!-- ================= 01 通道卡 ================= -->
+  <div class="card channels">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">通道</span><span class="csub">CHANNEL RACK</span><span class="idx">01</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:380px;"></div>
+
+    <div class="channel-row" style="top:56px;">
+      <span class="cbar" style="background:var(--cha);box-shadow:0 0 8px rgba(62,224,208,.35);"></span>
+      <span class="ccode" style="color:var(--cha);">A</span>
+      <span class="cname">感测头 A</span>
+      <span class="cen">SENSOR A · OFFSET</span>
+      <span class="cval" id="valA"><span class="sign">+</span>0.182</span>
+      <span class="cunit">mm</span>
+      <span class="cmeta" id="metaA">MIN −0.472 · MAX +0.481</span>
+      <span class="switch" id="switchA"><span class="on-txt">ON</span><span class="knob"></span></span>
+    </div>
+    <div class="channel-sep" style="top:120px;"></div>
+
+    <div class="channel-row" style="top:120px;">
+      <span class="cbar" style="background:var(--chb);"></span>
+      <span class="ccode" style="color:var(--chb);">B</span>
+      <span class="cname">感测头 B</span>
+      <span class="cen">SENSOR B · OFFSET</span>
+      <span class="cval" id="valB"><span class="sign">−</span>0.064</span>
+      <span class="cunit">mm</span>
+      <span class="cmeta" id="metaB">MIN −0.392 · MAX +0.377</span>
+      <span class="switch" id="switchB"><span class="on-txt">ON</span><span class="knob"></span></span>
+    </div>
+    <div class="channel-sep" style="top:184px;"></div>
+
+    <div class="channel-row" style="top:184px;">
+      <span class="cbar" style="background:var(--chc);opacity:.9;"></span>
+      <span class="ccode" style="color:var(--chc);">C</span>
+      <span class="cname">测量值 C</span>
+      <span class="cen">EVALUATED · RESULT</span>
+      <span class="cval" id="valC"><span class="sign">+</span>0.093</span>
+      <span class="cunit">mm</span>
+      <span class="cmeta" id="metaC">MIN −0.356 · MAX +0.388</span>
+      <span class="switch" id="switchC"><span class="on-txt">ON</span><span class="knob"></span></span>
+    </div>
+  </div>
+
+  <!-- ================= 02 采集视图卡 ================= -->
+  <div class="card view">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">采集视图</span><span class="csub">ACQUISITION &amp; VIEW</span><span class="idx">02</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:380px;"></div>
+
+    <div class="row" style="top:64px;height:32px;">
+      <span class="lab">自动滚动</span><span class="lab-en">AUTO FOLLOW</span>
+      <div class="right"><span class="switch" id="autoSwitch"><span class="on-txt">ON</span><span class="knob"></span></span></div>
+    </div>
+
+    <div class="row" style="top:100px;height:32px;">
+      <span class="lab">时间窗</span><span class="lab-en">WINDOW</span>
+      <div class="right">
+        <div class="seg">
+          <div class="seg-item">2<span class="u">s</span></div>
+          <div class="seg-item on">5<span class="u">s</span></div>
+          <div class="seg-item">10<span class="u">s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view-status" id="viewStatus"><span class="sdot"></span><span id="viewStatusText">跟随最新 · 20 Hz</span></div>
+    <div class="view-y">Y 自动量程 · 含零位</div>
+    <div class="view-note">默认 100 点 / 5.0 s · 缩放 10–500 点</div>
+  </div>
+
+  <!-- ================= 03 采样记录卡 ================= -->
+  <div class="card records">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">采样记录</span><span class="csub">SAMPLE LOG</span><span class="idx">03</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:380px;"></div>
+
+    <div class="table">
+      <div class="thead">
+        <div style="text-align:right;padding-right:4px;">序号</div>
+        <div class="ch"><span class="sdot" style="background:var(--cha);"></span>A (mm)</div>
+        <div class="ch"><span class="sdot" style="background:var(--chb);"></span>B (mm)</div>
+        <div class="ch"><span class="sdot" style="background:var(--chc);opacity:.85;"></span>C (mm)</div>
+        <div style="text-align:right;">时间</div>
+      </div>
+      <div id="tbody"></div>
+      <div class="table-empty">等待采样数据</div>
+    </div>
+
+    <div class="records-foot">
+      <span class="records-count" id="recordsCount">1 284 条 · 上限 2000</span>
+      <div class="btns" id="recordButtons">
+        <div class="btn ghost">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1.5 1.5h6v6h-6zM3 1.5v2h3v-2M3 6.5h3" stroke="#9FB2BE" stroke-width=".8"/></svg>
+          清空
+        </div>
+        <div class="btn secondary">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1 2.5h7M2.5 2.5v5h4v-5M3.5 2.5v-1h2v1" stroke="#C9FCF4" stroke-width=".8"/></svg>
+          保存记录
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 状态条 ================= -->
+  <div class="statusbar">
+    <div class="sb-left" id="statusLeft">SAMPLE 20 Hz · VIEW 100 PT / 5.0 s · BUFFER 10 000 PT · RENDER 33 fps</div>
+    <div class="sb-center">LG 精密测量 · 生产系统 v1.2.3</div>
+    <div class="sb-right">3-CH · A/B/C · mm · 偏移值波形</div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const PW = 958, PH = 512, YMIN = -0.8, YMAX = 0.8, N = 100, TMAX = 5.0;
+const NSAMP = 1284;
+
+function A(t){ return 0.340*Math.sin(2*Math.PI*t/3.10) + 0.130*Math.sin(2*Math.PI*t/0.98 + 0.6) + 0.030*Math.sin(2*Math.PI*t/0.37); }
+function B(t){ return 0.280*Math.sin(2*Math.PI*t/2.55 + 1.2) + 0.110*Math.sin(2*Math.PI*t/1.15) + 0.025*Math.sin(2*Math.PI*t/0.42); }
+function C(t){ return 0.5*(A(t)+B(t)) + 0.060*Math.sin(2*Math.PI*t/1.70 + 2.1); }
+
+const samplesA = [], samplesB = [], samplesC = [];
+for (let i = 0; i < N; i++){
+  const t = i * (TMAX/(N-1));
+  samplesA.push(A(t)); samplesB.push(B(t)); samplesC.push(C(t));
+}
+
+function xFor(i){ return (i/(N-1))*PW; }
+function yFor(v){ return PH - (v - YMIN)/(YMAX - YMIN)*PH; }
+function fmt(v){
+  const a = Math.abs(v).toFixed(3);
+  return (v < 0 ? "−" : "+") + a;
+}
+function fmtNoSign(v){ return Math.abs(v).toFixed(3); }
+
+const svg = document.getElementById("plotSvg");
+function mk(tag, attrs){
+  const node = document.createElementNS(NS, tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  svg.appendChild(node);
+  return node;
+}
+
+/* ---------- 网格 ---------- */
+function drawGrid(){
+  for (let i = 0; i <= 20; i++){
+    const x = (i/20)*PW;
+    mk("line", {x1:x, y1:0, x2:x, y2:PH, stroke:"#0E1921", "stroke-width":1});
+  }
+  for (let j = 0; j <= 16; j++){
+    const y = (j/16)*PH;
+    mk("line", {x1:0, y1:y, x2:PW, y2:y, stroke:"#0E1921", "stroke-width":1});
+  }
+  for (let i = 0; i <= 10; i++){
+    const x = (i/10)*PW;
+    mk("line", {x1:x, y1:0, x2:x, y2:PH, stroke:"#16242E", "stroke-width":1});
+  }
+  for (let j = 0; j <= 8; j++){
+    const y = (j/8)*PH;
+    mk("line", {x1:0, y1:y, x2:PW, y2:y, stroke:"#16242E", "stroke-width":1});
+  }
+  // 零位线：比主网格略亮，是偏移读数的基准
+  mk("line", {x1:0, y1:yFor(0), x2:PW, y2:yFor(0), stroke:"#1C2D38", "stroke-width":1});
+
+  // 四角刻线
+  const c = 10;
+  [[0,0,1,1],[PW,0,-1,1],[0,PH,1,-1],[PW,PH,-1,-1]].forEach(([x,y,sx,sy])=>{
+    mk("line", {x1:x, y1:y, x2:x+sx*c, y2:y, stroke:"rgba(58,224,207,.25)", "stroke-width":1});
+    mk("line", {x1:x, y1:y, x2:x, y2:y+sy*c, stroke:"rgba(58,224,207,.25)", "stroke-width":1});
+  });
+
+  // Y 轴：±0.80 / ±0.40 / 0.000
+  const yTicks = [YMAX, YMAX/2, 0, YMIN/2, YMIN];
+  yTicks.forEach(v=>{
+    const y = yFor(v);
+    mk("line", {x1:-6, y1:y, x2:0, y2:y, stroke:"#2B3D49", "stroke-width":1});
+    const label = mk("text", {x:-10, y:y+3, "text-anchor":"end", fill:"#5F7380",
+      "font-family":"Bahnschrift, Segoe UI, sans-serif", "font-size":8});
+    label.textContent = v === 0 ? "0.000" : fmt(v);
+  });
+
+  // X 轴：0.0–5.0 s
+  for (let i = 0; i <= 10; i += 2){
+    const x = (i/10)*PW;
+    mk("line", {x1:x, y1:PH, x2:x, y2:PH+5, stroke:"#2B3D49", "stroke-width":1});
+    const label = mk("text", {x:x, y:PH+16, "text-anchor": i===0 ? "start" : (i===10 ? "end" : "middle"),
+      fill:"#5F7380", "font-family":"Bahnschrift, Segoe UI, sans-serif", "font-size":8});
+    label.textContent = (i/2).toFixed(1) + (i===10 ? " s" : "");
+  }
+}
+drawGrid();
+
+/* ---------- 迹线 ---------- */
+const defs = document.createElementNS(NS, "defs");
+defs.innerHTML = '<linearGradient id="waveFillA" x1="0" y1="0" x2="0" y2="1">'
+  + '<stop offset="0" stop-color="#3EE0D0" stop-opacity=".10"/>'
+  + '<stop offset=".55" stop-color="#3EE0D0" stop-opacity=".035"/>'
+  + '<stop offset="1" stop-color="#3EE0D0" stop-opacity="0"/></linearGradient>';
+svg.insertBefore(defs, svg.firstChild);
+
+function buildPath(arr){
+  let d = "";
+  for (let i = 0; i < arr.length; i++){
+    d += (i===0 ? "M" : "L") + xFor(i).toFixed(2) + " " + yFor(arr[i]).toFixed(2);
+  }
+  return d;
+}
+function buildPathAt(fn, offset){
+  let d = "";
+  for (let i = 0; i < N; i++){
+    const t = i*(TMAX/(N-1)) + offset;
+    d += (i===0 ? "M" : "L") + xFor(i).toFixed(2) + " " + yFor(fn(t)).toFixed(2);
+  }
+  return d;
+}
+const pathA = buildPath(samplesA), pathB = buildPath(samplesB), pathC = buildPath(samplesC);
+
+const fillA = mk("path", {d: pathA + " L" + PW + " " + PH + " L0 " + PH + " Z", fill:"url(#waveFillA)", stroke:"none"});
+fillA.classList.add("plot-data");
+
+const lineB = mk("path", {d: pathB, stroke:"#60A5FA", "stroke-width":1.8, "stroke-linejoin":"round", fill:"none"});
+lineB.classList.add("plot-data");
+lineB.style.filter = "drop-shadow(0 0 2px rgba(96,165,250,.16))";
+
+const lineC = mk("path", {d: pathC, stroke:"#E4F0F8", "stroke-width":1.4, "stroke-dasharray":"5 3",
+  "stroke-linejoin":"round", "stroke-opacity":.82, fill:"none"});
+lineC.classList.add("plot-data");
+
+const lineA = mk("path", {d: pathA, stroke:"#3EE0D0", "stroke-width":1.8, "stroke-linejoin":"round", fill:"none"});
+lineA.classList.add("plot-data");
+lineA.style.filter = "drop-shadow(0 0 3px rgba(62,224,208,.30))";
+
+/* ---------- 末端贴签：每条线右端直接读数 ---------- */
+let tagYs = [yFor(samplesA[N-1]), yFor(samplesB[N-1]), yFor(samplesC[N-1])];
+const order = [0,1,2].sort((a,b)=>tagYs[a]-tagYs[b]);
+let pos = order.map(i=>tagYs[i]);
+for (let i = 1; i < pos.length; i++) if (pos[i] - pos[i-1] < 17) pos[i] = pos[i-1] + 17;
+if (pos[2] > PH - 8){ const d = pos[2] - (PH - 8); pos = pos.map(p=>p-d); }
+if (pos[0] < 8){ const d = 8 - pos[0]; pos = pos.map(p=>p+d); }
+tagYs = [0,0,0];
+order.forEach((idx,k)=>{ tagYs[idx] = pos[k]; });
+const tagClass = ["a","b","c"], tagKey = ["A","B","C"], tagVal = [samplesA[N-1], samplesB[N-1], samplesC[N-1]];
+for (let i = 0; i < 3; i++){
+  const el = document.createElement("div");
+  el.className = "endtag " + tagClass[i] + " plot-data";
+  el.style.left = (PW - 64) + "px";
+  el.style.top = tagYs[i] + "px";
+  el.innerHTML = '<span class="tag-key">' + tagKey[i] + '</span><span>' + fmt(tagVal[i]) + '</span>';
+  document.querySelector(".plot-frame").appendChild(el);
+}
+
+/* ---------- 悬停游标 ---------- */
+const cursorIndex = 62;
+const cx = xFor(cursorIndex), cyA = yFor(samplesA[cursorIndex]);
+const cursorGroup = document.createElementNS(NS, "g");
+cursorGroup.id = "cursorGroup";
+cursorGroup.setAttribute("class", "plot-data");
+cursorGroup.innerHTML = `
+  <line x1="${cx}" y1="0" x2="${cx}" y2="${PH}" stroke="rgba(58,224,207,.34)" stroke-width="1"/>
+  <line x1="${cx-26}" y1="${cyA}" x2="${cx}" y2="${cyA}" stroke="rgba(201,252,244,.45)" stroke-width="1"/>
+  <circle cx="${cx}" cy="${yFor(samplesA[cursorIndex])}" r="2.4" fill="#C9FCF4"/>
+  <circle cx="${cx}" cy="${yFor(samplesA[cursorIndex])}" r="5" fill="none" stroke="rgba(58,224,207,.4)" stroke-width="1"/>
+  <circle cx="${cx}" cy="${yFor(samplesB[cursorIndex])}" r="2" fill="#60A5FA"/>
+  <circle cx="${cx}" cy="${yFor(samplesC[cursorIndex])}" r="2" fill="#E4F0F8" opacity=".9"/>
+`;
+svg.appendChild(cursorGroup);
+
+document.getElementById("cursorL1").textContent = "T 3.10 s · SAMPLE 63 / 100";
+document.getElementById("cursorA").textContent = fmt(samplesA[cursorIndex]);
+document.getElementById("cursorB").textContent = fmt(samplesB[cursorIndex]);
+document.getElementById("cursorC").textContent = fmt(samplesC[cursorIndex]);
+
+/* ---------- 通道读数 ---------- */
+function setChannel(id, value){
+  const abs = Math.abs(value).toFixed(3);
+  document.getElementById(id).innerHTML = '<span class="sign">' + (value < 0 ? "−" : "+") + '</span>' + abs;
+}
+function setMeta(id, arr){
+  document.getElementById(id).textContent = "MIN " + fmt(Math.min(...arr)) + " · MAX " + fmt(Math.max(...arr));
+}
+setChannel("valA", samplesA[N-1]);
+setChannel("valB", samplesB[N-1]);
+setChannel("valC", samplesC[N-1]);
+setMeta("metaA", samplesA); setMeta("metaB", samplesB); setMeta("metaC", samplesC);
+
+/* ---------- 记录表 ---------- */
+const tbody = document.getElementById("tbody");
+const baseTime = new Date(2026, 11, 14, 12, 4, 27, 318);
+let rows = "";
+for (let k = 0; k < 4; k++){
+  const si = N - 4 + k;
+  const idx = NSAMP - 3 + k;
+  const when = new Date(baseTime.getTime() + k*50);
+  const timeText = String(when.getHours()).padStart(2,"0") + ":" + String(when.getMinutes()).padStart(2,"0")
+    + ":" + String(when.getSeconds()).padStart(2,"0") + "." + String(when.getMilliseconds()).padStart(3,"0");
+  rows += '<div class="rowline' + (k===3 ? " new" : "") + '">'
+    + '<div class="ridx">' + idx + '</div>'
+    + '<div class="va">' + fmt(samplesA[si]) + '</div>'
+    + '<div class="vb">' + fmt(samplesB[si]) + '</div>'
+    + '<div class="vc">' + fmt(samplesC[si]) + '</div>'
+    + '<div class="vt">' + timeText + '</div></div>';
+}
+tbody.innerHTML = rows;
+
+/* ---------- 全缓冲概览条 ---------- */
+const osvg = document.getElementById("overviewSvg");
+function omk(tag, attrs){
+  const node = document.createElementNS(NS, tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  osvg.appendChild(node);
+  return node;
+}
+for (let x = 0; x < 958; x += 2){
+  const t0 = (x/958)*64.2, t1 = ((x+2)/958)*64.2;
+  let minA=1e9,maxA=-1e9,minB=1e9,maxB=-1e9,minC=1e9,maxC=-1e9;
+  for (let s = 0; s < 5; s++){
+    const t = t0 + (t1-t0)*s/4;
+    const a=A(t), b=B(t), c=C(t);
+    minA=Math.min(minA,a); maxA=Math.max(maxA,a);
+    minB=Math.min(minB,b); maxB=Math.max(maxB,b);
+    minC=Math.min(minC,c); maxC=Math.max(maxC,c);
+  }
+  const y0 = v => 10 - (v/0.8)*8;
+  omk("line", {x1:x, y1:y0(maxA), x2:x, y2:y0(minA), stroke:"rgba(62,224,208,.30)", "stroke-width":1, "class":"overview-data"});
+  omk("line", {x1:x, y1:y0(maxB), x2:x, y2:y0(minB), stroke:"rgba(96,165,250,.22)", "stroke-width":1, "class":"overview-data"});
+  omk("line", {x1:x, y1:y0(maxC), x2:x, y2:y0(minC), stroke:"rgba(228,240,248,.18)", "stroke-width":1, "class":"overview-data"});
+}
+const viewRect = omk("rect", {id:"viewRect", x:883, y:0, width:75, height:20,
+  fill:"rgba(58,224,207,.09)", stroke:"rgba(58,224,207,.42)", "stroke-width":1, "class":"overview-data"});
+omk("line", {x1:883, y1:0, x2:883, y2:20, stroke:"rgba(201,252,244,.7)", "stroke-width":1, "class":"overview-data"});
+omk("line", {x1:958, y1:0, x2:958, y2:20, stroke:"rgba(201,252,244,.45)", "stroke-width":1, "class":"overview-data"});
+
+/* ---------- 状态切换 ---------- */
+const state = new URLSearchParams(location.search).get("state") || "live";
+document.body.dataset.state = state;
+if (state !== "live"){
+  const nowTag = document.querySelector(".now-tag");
+  if (nowTag) nowTag.style.display = "none";
+}
+
+const headerPill = document.getElementById("headerPill");
+const headerPillText = document.getElementById("headerPillText");
+const headerMeta = document.getElementById("headerMeta");
+const chartChip = document.getElementById("chartChip");
+const chartChipText = document.getElementById("chartChipText");
+const viewStatus = document.getElementById("viewStatus");
+const viewStatusText = document.getElementById("viewStatusText");
+const chartFooterLeft = document.getElementById("chartFooterLeft");
+const chartFooterRight = document.getElementById("chartFooterRight");
+const statusLeft = document.getElementById("statusLeft");
+const recordsCount = document.getElementById("recordsCount");
+const autoSwitch = document.getElementById("autoSwitch");
+const recordButtons = document.getElementById("recordButtons");
+const overviewLabel = document.getElementById("overviewLabel");
+
+if (state === "live"){
+  headerPill.className = "pill live"; headerPillText.textContent = "采集中 · LIVE";
+  chartChip.className = "chip live chart-chip"; chartChipText.textContent = "LIVE · 20 Hz";
+  viewStatus.className = "view-status"; viewStatusText.textContent = "跟随最新 · 20 Hz";
+  chartFooterLeft.textContent = "滚轮缩放 · 拖拽平移 · 双击复位";
+  chartFooterRight.textContent = "100 PT · 5.0 s · BUFFER 1 284";
+  statusLeft.textContent = "SAMPLE 20 Hz · VIEW 100 PT / 5.0 s · BUFFER 10 000 PT · RENDER 33 fps";
+  recordsCount.textContent = "1 284 条 · 上限 2000";
+} else if (state === "free"){
+  headerPill.className = "pill free"; headerPillText.textContent = "浏览历史 · FREE VIEW";
+  headerMeta.textContent = "20 Hz · 100 PT VIEW · 10 000 PT BUFFER · VIEW LOCKED";
+  chartChip.className = "chip free chart-chip"; chartChipText.textContent = "FREE VIEW · 58.0–63.0 s";
+  viewStatus.className = "view-status free"; viewStatusText.textContent = "视图锁定 · 采样继续";
+  autoSwitch.classList.add("off");
+  chartFooterLeft.textContent = "拖拽平移 · 双击恢复跟随";
+  chartFooterRight.textContent = "FREE VIEW · 58.0–63.0 s · BUFFER 1 284";
+  statusLeft.textContent = "SAMPLE 20 Hz · VIEW LOCKED · BUFFER 1 284 / 10 000 PT · RENDER 33 fps";
+  recordsCount.textContent = "1 284 条 · 上限 2000";
+  const r = document.getElementById("viewRect");
+  r.setAttribute("x", 300);
+  document.querySelector(".chart").style.borderColor = "rgba(245,181,76,.22)";
+  // 浏览历史：画面显示 20 s 前的 100 点窗口，实时读数仍停在新数据上，两者不能混淆
+  const pA = buildPathAt(A, 20), pB = buildPathAt(B, 20), pC = buildPathAt(C, 20);
+  lineA.setAttribute("d", pA);
+  lineB.setAttribute("d", pB);
+  lineC.setAttribute("d", pC);
+  fillA.setAttribute("d", pA + " L" + PW + " " + PH + " L0 " + PH + " Z");
+} else {
+  document.body.dataset.state = "idle";
+  headerPill.className = "pill idle"; headerPillText.textContent = "待采样";
+  headerMeta.textContent = "— · 100 PT VIEW · 10 000 PT BUFFER";
+  chartChip.className = "chip idle chart-chip"; chartChipText.textContent = "NO SIGNAL";
+  viewStatus.className = "view-status idle"; viewStatusText.textContent = "等待采样数据";
+  chartFooterLeft.textContent = "A/B 串口未打开 · C 通道无计算值";
+  chartFooterRight.textContent = "BUFFER 0 PT / 10 000 PT";
+  statusLeft.textContent = "SAMPLE — · VIEW 100 PT / 5.0 s · BUFFER 0 / 10 000 PT · RENDER 33 fps";
+  recordsCount.textContent = "0 条 · 上限 2000";
+  overviewLabel.textContent = "OVERVIEW · 0 PT";
+  document.getElementById("cursorChip").style.display = "none";
+  ["valA","valB","valC"].forEach(id=>{ document.getElementById(id).textContent = "—"; });
+  document.querySelectorAll(".cmeta").forEach(el=>{ el.textContent = "MIN — · MAX —"; });
+  autoSwitch.classList.add("off");
+  recordButtons.classList.add("is-off");
+  document.getElementById("switchA").classList.add("off");
+  document.getElementById("switchB").classList.add("off");
+  document.getElementById("switchC").classList.add("off");
+}
+</script>
+</body>
+</html>

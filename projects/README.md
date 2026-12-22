@@ -15,6 +15,10 @@ updated: 2026-12-22
 | 激光器供电板 | 自研中 | [laser-power-board.md](laser-power-board.md) |
 | LG 上位机（LG_Production_System） | 迭代中 | [lg-production-system.md](lg-production-system.md) |
 
+## 项目资料库
+
+- [LG 上位机（LG_Production_System）资料库](lg-production-system/README.md)：代码规范 `CODE_STYLE.md`、UI 设计规范（规范文档 + 视觉稿 + HTML 源稿）、IAP 协议实测结论（2026-12-22 从项目仓库迁入）
+
 ## 写法约定
 
 - **当前状态** 只写「现在做到哪」；历史里程碑一行带过，不写流水账

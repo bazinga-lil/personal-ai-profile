@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Theme_SlaveForm · 布局标注</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="redline">
+<div class="redline-wrap">
+  <div class="redline-board">
+    <iframe src="theme.html?theme=default" width="840" height="640" scrolling="no"></iframe>
+    <div class="annotations">
+      <div class="mark m1">1</div>
+      <div class="mark m2">2</div>
+      <div class="mark m3">3</div>
+      <div class="mark m4">4</div>
+      <div class="mark m5">5</div>
+      <div class="mark m6">6</div>
+      <div class="dim-x"></div>
+      <div class="dim-label dx">卡片 384 × 222</div>
+      <div class="dim-y"></div>
+      <div class="dim-label dy">纵向间距 16</div>
+      <div class="dim-label dw">列间距 24 · 行间距 16</div>
+    </div>
+  </div>
+
+  <aside class="redline-note">
+    <h2>主题配色窗体 · 布局标注</h2>
+    <div class="sub">Theme_SlaveForm · 设计画布 840 × 640 · 4px 栅格</div>
+
+    <h3>区域尺寸</h3>
+    <table>
+      <tr><td><span class="note-key">1</span>页头</td><td>0, 0 / 840 × 84；品牌图标 42、标题 22px、副标题 11px、右侧胶囊 166 × 32</td></tr>
+      <tr><td><span class="note-key">2</span>预览卡片</td><td>384 × 222；2 × 2 排布；横向间距 24，纵向间距 16，左右边距 24</td></tr>
+      <tr><td><span class="note-key">3</span>缩略界面</td><td>卡片内 16, 16 / 196 × 190；导航 28、读数槽 2 个、波形 150 × 66、状态条 150 × 26、进度轨 150 × 5</td></tr>
+      <tr><td><span class="note-key">4</span>主题信息</td><td>卡片内 226, 20 / 142 × 184；名称 18px、说明 11.5px、四色圆点 18px、状态胶囊 142 × 32</td></tr>
+      <tr><td><span class="note-key">5</span>内容区</td><td>0, 84 / 840 × 556；网格底纹 28 × 28，透明度 1.8%</td></tr>
+      <tr><td><span class="note-key">6</span>页脚</td><td>提示 28, 502 / 620 × 28；完成按钮 708, 494 / 108 × 40，圆角 10</td></tr>
+    </table>
+
+    <h3>状态与描边</h3>
+    <table>
+      <tr><td>当前卡片</td><td>2px 主题强调色描边 + 4px 16% 辉光 + 9px 5% 外晕</td></tr>
+      <tr><td>悬停卡片</td><td>1.6px 主题强调色 68% 描边，不改变卡片底色</td></tr>
+      <tr><td>普通卡片</td><td>1px 卡片描边；底色 SurfaceRaised → Surface 纵向渐变</td></tr>
+      <tr><td>状态胶囊</td><td>当前：强调色实心 + 深色字；未选：ControlBack + CardBorder + TextSecondary</td></tr>
+    </table>
+
+    <h3>缩放与边界</h3>
+    <table>
+      <tr><td>缩放方式</td><td>按客户区与 DPI 等比缩放，比例夹在 0.70–1.30，整体居中留边</td></tr>
+      <tr><td>窗口行为</td><td>固定大小，不提供最大化 / 最小化；点击卡片立即应用，完成按钮或 Esc 关闭</td></tr>
+      <tr><td>性能约束</td><td>无定时器；卡片仅在悬停、选中与主题切换时重绘，不进入采样与串口回调</td></tr>
+    </table>
+  </aside>
+</div>
+</body>
+</html>

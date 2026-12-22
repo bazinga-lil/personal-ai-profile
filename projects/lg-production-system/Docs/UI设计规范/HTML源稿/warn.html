@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Warn_SlaveForm · 提示窗</title>
+<link rel="stylesheet" href="warn.css">
+</head>
+<body class="tone-warning">
+<div class="frame">
+  <div class="glow"></div>
+  <div class="bracket tl"></div>
+  <div class="bracket tr"></div>
+  <div class="bracket bl"></div>
+  <div class="bracket br"></div>
+
+  <aside class="rail">
+    <div class="rail-edge"></div>
+    <div class="rail-ticks"></div>
+
+    <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="ring-glow"  cx="32" cy="32" r="27" />
+      <circle class="ring-outer" cx="32" cy="32" r="27" />
+      <circle class="ring-inner" cx="32" cy="32" r="21" />
+      <circle class="ring-ticks" cx="32" cy="32" r="28.5" stroke-dasharray="1.2 13.72" />
+      <path class="ring-corner" d="M1.5 9V1.5H9 M55 1.5H62.5V9 M62.5 55V62.5H55 M9 62.5H1.5V55" />
+
+      <g class="sym-warning">
+        <path class="symbol" d="M32 19V36" />
+        <circle class="symbol-dot" cx="32" cy="43.5" r="2.1" />
+      </g>
+      <g class="sym-danger">
+        <path class="symbol" d="M22 22L42 42" />
+        <path class="symbol" d="M42 22L22 42" />
+      </g>
+      <g class="sym-success">
+        <path class="symbol" d="M20.5 33L28.5 41L44 23.5" />
+      </g>
+      <g class="sym-info">
+        <path class="symbol" d="M32 26V44" />
+        <circle class="symbol-dot" cx="32" cy="19.5" r="2.1" />
+      </g>
+    </svg>
+
+    <div class="rail-meta">
+      <div class="rail-kicker">Alert</div>
+      <div class="rail-code" id="railCode">Warning</div>
+      <div class="rail-name" id="railName">警告</div>
+    </div>
+
+    <div class="rail-ack">
+      <span class="dot"></span>
+      <span class="ack-text" id="ackText">ACK REQUIRED</span>
+    </div>
+  </aside>
+
+  <main class="content">
+    <h1 class="title" id="title">采样周期无效</h1>
+    <div class="subtitle" id="subtitle">SYSTEM ALERT · CHECK INPUT</div>
+    <button class="close" tabindex="-1" aria-label="关闭"></button>
+
+    <div class="ruler"></div>
+
+    <section class="message">
+      <div class="msg-label">
+        <span class="dash"></span>
+        <span class="en">Message</span>
+        <span class="cn">/ 通知正文</span>
+      </div>
+      <p class="msg-text" id="msgText">当前波特率 <b>256 000</b> 下，采样周期不能小于 <b>12 ms</b>。<br>请调整采样间隔后重试。</p>
+    </section>
+
+    <section class="meta">
+      <div class="meta-cell">
+        <span class="meta-label">来源 <span class="en">SOURCE</span></span>
+        <span class="meta-value" id="metaSource">SYSTEM</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">时间 <span class="en">TIME</span></span>
+        <span class="meta-value time" id="metaTime">2026-12-14 14:32:07</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">级别 <span class="en">LEVEL</span></span>
+        <span class="meta-value level" id="metaLevel">WARNING</span>
+      </div>
+    </section>
+
+    <div class="foot-rule"></div>
+
+    <div class="keys">
+      <kbd>ENTER</kbd><span>确认</span>
+      <span class="sep"></span>
+      <kbd>ESC</kbd><span>关闭</span>
+    </div>
+
+    <button class="confirm">确定</button>
+  </main>
+</div>
+
+<script>
+  const states = {
+    warning: {
+      cls: "tone-warning",
+      title: "采样周期无效",
+      subtitle: "SYSTEM ALERT · CHECK INPUT",
+      code: "WARNING",
+      name: "警告",
+      ack: "ACK REQUIRED",
+      level: "WARNING",
+      html: "当前波特率 <b>256 000</b> 下，采样周期不能小于 <b>12 ms</b>。<br>请调整采样间隔后重试。"
+    },
+    danger: {
+      cls: "tone-danger",
+      title: "串口连接失败",
+      subtitle: "SYSTEM ALERT · ACTION REQUIRED",
+      code: "ERROR",
+      name: "错误",
+      ack: "ACK REQUIRED",
+      level: "ERROR",
+      html: "<b>COM7</b> 已被其他程序占用，无法打开。<br>请关闭占用该端口的程序，或在链路设置中更换端口后重新连接。"
+    },
+    success: {
+      cls: "tone-success",
+      title: "文件已保存",
+      subtitle: "SYSTEM STATUS · COMPLETE",
+      code: "SUCCESS",
+      name: "成功",
+      ack: "COMPLETE",
+      level: "SUCCESS",
+      html: "波形数据已导出到 <b>D:\\Export\\wave_20261214.csv</b>。<br>本次共写入 <b>1 024</b> 行，文件可直接用于归档。"
+    },
+    info: {
+      cls: "tone-info",
+      title: "参数已恢复",
+      subtitle: "SYSTEM NOTICE · INFORMATION",
+      code: "NOTICE",
+      name: "通知",
+      ack: "NOTICE",
+      level: "NOTICE",
+      html: "全部参数已恢复为出厂默认值。<br>新的参数将在下一次连接设备时生效。"
+    }
+  };
+
+  function applyState(key) {
+    const state = states[key] || states.warning;
+    document.body.className = state.cls;
+    document.getElementById("title").textContent = state.title;
+    document.getElementById("subtitle").textContent = state.subtitle;
+    document.getElementById("railCode").textContent = state.code;
+    document.getElementById("railName").textContent = state.name;
+    document.getElementById("ackText").textContent = state.ack;
+    document.getElementById("metaLevel").textContent = state.level;
+    document.getElementById("msgText").innerHTML = state.html;
+  }
+
+  applyState((location.hash || "#warning").replace("#", ""));
+  window.addEventListener("hashchange", function () {
+    applyState((location.hash || "#warning").replace("#", ""));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>主界面 Master_Form · 1514×860 视觉稿</title>
+<link rel="stylesheet" href="master.css">
+</head>
+<body data-conn="live">
+<div class="app">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+
+  <!-- ================= 左轨 ================= -->
+  <aside class="rail">
+    <div class="rail-home"></div>
+    <svg class="rail-brand" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.2" opacity=".92"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".34"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".50"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".14"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
+    </svg>
+    <div class="nav-caption">NAV · 07</div>
+
+    <div class="nav-wrap">
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <polyline points="1.5,10 5,6.5 9,13.5 13,8 16.5,11 18.5,10"/>
+        </svg>
+        <div class="lbl">偏移波形</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="1.5" y="3.5" width="17" height="13" rx="2"/>
+          <polyline points="4,11 7,8 10,10.5 13,6.5 16,8.5"/>
+        </svg>
+        <div class="lbl">CMOS 波形</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <line x1="2" y1="5" x2="18" y2="5"/><circle cx="7.5" cy="5" r="2"/>
+          <line x1="2" y1="10" x2="18" y2="10"/><circle cx="13" cy="10" r="2"/>
+          <line x1="2" y1="15" x2="18" y2="15"/><circle cx="6" cy="15" r="2"/>
+        </svg>
+        <div class="lbl">参数设置</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M10 2.5v9.5"/><polyline points="6.5,6 10,2.5 13.5,6"/>
+          <path d="M3.5 11.5v4a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+        </svg>
+        <div class="lbl">固件升级</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M16 6a7 7 0 1 0 1.4 6.2"/><polyline points="16,2.8 16,6 12.8,6"/>
+        </svg>
+        <div class="lbl">波特率复位</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M5 2.5h8l3 3v12H5z"/><line x1="7.5" y1="9" x2="13.5" y2="9"/><line x1="7.5" y1="12" x2="13.5" y2="12"/>
+        </svg>
+        <div class="lbl">日志</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M10 2.5v8"/><path d="M6 5.5a6 6 0 1 0 8 0"/>
+        </svg>
+        <div class="lbl">重启</div>
+      </div>
+    </div>
+
+    <div class="rail-foot"></div>
+    <div class="rail-sys"><i></i>SYS · OK</div>
+    <div class="rail-ver">v1.2.3</div>
+  </aside>
+
+  <!-- ================= 页头 ================= -->
+  <header class="header">
+    <div class="eyebrow">LG LASER MICROMETER · SENPUM CMOS · 3-CH</div>
+    <div class="page-title">实时测量总览</div>
+    <div class="page-rule"></div>
+    <div class="header-right">
+      <div class="pill live live-only"><i></i><span>采样运行中 · 2/2</span></div>
+      <div class="pill idle off-only"><i></i><span>系统待机 · 0/2</span></div>
+      <div class="hchip" style="left:160px"><span class="hl">PERIOD</span><span class="hv">25 ms</span></div>
+      <div class="clock" style="left:262px">12-14&nbsp;&nbsp;14:52:07</div>
+      <div class="winbtn" style="left:398px">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="5" x2="9" y2="5"/></svg>
+      </div>
+      <div class="winbtn close" style="left:434px">
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 测量台 ================= -->
+  <section class="card deck">
+    <div class="deck-edge"></div>
+
+    <!-- A -->
+    <div class="zone zone-a">
+      <div class="zone-head">
+        <div class="chan-dot a"></div>
+        <div class="zone-title">感测头 A</div>
+        <div class="zone-sub">SENSOR A · CH 01</div>
+        <div class="schip ok live-only"><i></i>在线</div>
+        <div class="schip off off-only"><i></i>离线</div>
+      </div>
+      <div class="zone-rule"></div>
+
+      <div class="well a">
+        <span class="well-tag tl">RES 0.001 mm</span>
+        <span class="well-tag tr live-only">RAW 0x0200</span>
+        <span class="well-tag tr off-only">RAW —</span>
+        <div class="led a live-only" data-led data-d="10,10,0,5,1,2" data-dp="2"
+             data-color="#3AE0CF" data-glow="rgba(58,224,207,.42)" data-off="rgba(132,170,182,.045)"></div>
+        <div class="led a off-only" data-led data-d="11,11,11,11,11,11" data-dp="-1" data-standby="1"
+             data-color="#3AE0CF" data-glow="rgba(58,224,207,.42)" data-off="#243440"></div>
+        <span class="unit a">mm</span>
+      </div>
+
+      <div class="zone-meta">
+        <span class="live-only">COM3 · 9600 8N1</span>
+        <span class="off-only">NO PORT · 9600 8N1</span>
+        <span class="meta-r live-only">AGE 8 ms</span>
+        <span class="meta-r off-only">—</span>
+      </div>
+
+      <span class="ctl-label p">端口 PORT</span>
+      <span class="ctl-label baud">波特率 BAUD</span>
+      <span class="ctl-label link">连接 LINK</span>
+      <div class="select port live-only">COM3<span class="caret"></span></div>
+      <div class="select port placeholder off-only">选择端口<span class="caret"></span></div>
+      <div class="select baud">9600<span class="caret"></span></div>
+      <div class="switch live-only"><span class="on">ON</span><span class="knob"></span></div>
+      <div class="switch off off-only"><span class="knob"></span></div>
+
+      <div class="zero live-only">执行归零</div>
+      <div class="zero off off-only">执行归零</div>
+      <span class="zero-hint">归零会暂停采样</span>
+    </div>
+
+    <!-- C -->
+    <div class="zone zone-c">
+      <div class="zone-head">
+        <div class="chan-dot c"></div>
+        <div class="zone-title">测量结果 C</div>
+        <div class="zone-sub">RESULT · C = C0 ± A ± B · CH C</div>
+        <div class="schip live live-only"><i></i>实时演算</div>
+        <div class="schip off off-only"><i></i>等待连接</div>
+      </div>
+      <div class="zone-rule"></div>
+
+      <div class="well c">
+        <span class="well-tag tl">RES 0.001 mm</span>
+        <span class="well-tag tr live-only">RAW 0x03F6</span>
+        <span class="well-tag tr off-only">RAW —</span>
+        <div class="led c live-only" data-led data-d="10,10,1,0,1,4" data-dp="2"
+             data-color="#EAF3FA" data-glow="rgba(198,234,255,.40)" data-off="rgba(196,218,232,.045)"></div>
+        <div class="led c off-only" data-led data-d="11,11,11,11,11,11" data-dp="-1" data-standby="1"
+             data-color="#EAF3FA" data-glow="rgba(198,234,255,.40)" data-off="#2A3C48"></div>
+        <span class="unit c">mm</span>
+      </div>
+
+      <div class="path">
+        <div class="node base">
+          <div class="nl">基准 C0</div>
+          <div class="nv">+1.000</div>
+        </div>
+        <div class="operator on">+</div>
+        <div class="node a">
+          <div class="nl">感测头 A<span class="off-only offmark">OFF</span></div>
+          <div class="nv live-only">+0.512</div>
+          <div class="nv off-only">+0.000</div>
+        </div>
+        <div class="operator on">+</div>
+        <div class="node b">
+          <div class="nl">感测头 B<span class="off-only offmark">OFF</span></div>
+          <div class="nv live-only">-0.498</div>
+          <div class="nv off-only">+0.000</div>
+        </div>
+        <div class="eq">=</div>
+        <div class="node result">
+          <div class="nl">结果 C</div>
+          <div class="nv live-only">+1.014</div>
+          <div class="nv off-only">--</div>
+        </div>
+      </div>
+
+      <div class="zone-meta">
+        <span class="live-only">UPDATE 8 ms · FRAME 129 320 · LINK 2 / 2</span>
+        <span class="off-only">UPDATE — · FRAME — · LINK 0 / 2</span>
+        <span class="meta-r">C = BASE + A + B</span>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="zone zone-b">
+      <div class="zone-head">
+        <div class="chan-dot b"></div>
+        <div class="zone-title">感测头 B</div>
+        <div class="zone-sub">SENSOR B · CH 02</div>
+        <div class="schip ok live-only"><i></i>在线</div>
+        <div class="schip off off-only"><i></i>离线</div>
+      </div>
+      <div class="zone-rule"></div>
+
+      <div class="well b">
+        <span class="well-tag tl">RES 0.001 mm</span>
+        <span class="well-tag tr live-only">RAW 0xFE0E</span>
+        <span class="well-tag tr off-only">RAW —</span>
+        <div class="led b live-only" data-led data-d="10,11,0,4,9,8" data-dp="2"
+             data-color="#7FB4FF" data-glow="rgba(127,180,255,.40)" data-off="rgba(148,176,200,.045)"></div>
+        <div class="led b off-only" data-led data-d="11,11,11,11,11,11" data-dp="-1" data-standby="1"
+             data-color="#7FB4FF" data-glow="rgba(127,180,255,.40)" data-off="#243440"></div>
+        <span class="unit a">mm</span>
+      </div>
+
+      <div class="zone-meta">
+        <span class="live-only">COM4 · 9600 8N1</span>
+        <span class="off-only">NO PORT · 9600 8N1</span>
+        <span class="meta-r live-only">AGE 9 ms</span>
+        <span class="meta-r off-only">—</span>
+      </div>
+
+      <span class="ctl-label p">端口 PORT</span>
+      <span class="ctl-label baud">波特率 BAUD</span>
+      <span class="ctl-label link">连接 LINK</span>
+      <div class="select port live-only">COM4<span class="caret"></span></div>
+      <div class="select port placeholder off-only">选择端口<span class="caret"></span></div>
+      <div class="select baud">9600<span class="caret"></span></div>
+      <div class="switch live-only"><span class="on">ON</span><span class="knob"></span></div>
+      <div class="switch off off-only"><span class="knob"></span></div>
+
+      <div class="zero live-only">执行归零</div>
+      <div class="zero off off-only">执行归零</div>
+      <span class="zero-hint">归零会暂停采样</span>
+    </div>
+
+    <div class="zone-seam" style="left:360px"></div>
+    <div class="zone-seam" style="left:1021px"></div>
+  </section>
+
+  <!-- ================= 趋势带 ================= -->
+  <section class="card trend">
+    <div class="trend-head">
+      <div class="trend-title">测量趋势</div>
+      <div class="trend-sub">TREND TAPE · 60 S · 120 PTS · RESULT C</div>
+      <div class="trend-metrics">
+        <div class="metric">
+          <div class="ml">MIN</div>
+          <div class="mv"><span class="live-only" data-trend-min>+0.976</span><span class="off-only">—</span><span class="mu live-only">mm</span></div>
+        </div>
+        <div class="metric">
+          <div class="ml">MAX</div>
+          <div class="mv"><span class="live-only" data-trend-max>+1.052</span><span class="off-only">—</span><span class="mu live-only">mm</span></div>
+        </div>
+        <div class="metric">
+          <div class="ml">NOW</div>
+          <div class="mv"><span class="live-only" data-trend-now>+1.014</span><span class="off-only">—</span><span class="mu live-only">mm</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trend-plot">
+      <svg class="trend-svg" viewBox="0 0 1334 106"></svg>
+      <div class="plot-live">LIVE · 60 S</div>
+      <div class="trend-empty">
+        <div class="ring"><i></i></div>
+        <div class="t">等待采样 · NO DATA</div>
+        <div class="s">连接任一通道后开始记录趋势</div>
+      </div>
+    </div>
+
+    <div class="trend-foot">
+      <span>500 ms / 点 · 120 点 · 60 s 窗口 · 末点贴右</span>
+      <span class="live-only trend-span">SPAN 0.076 mm · RES 0.001 mm</span>
+      <span class="off-only">NO DATA · WAITING</span>
+    </div>
+  </section>
+
+  <!-- ================= 控制条 ================= -->
+  <section class="card control">
+    <div class="control-head">
+      <div class="control-title">采样与运算</div>
+      <div class="control-sub">ACQUISITION &amp; FORMULA · PERIOD / EQUATION / TELEMETRY</div>
+      <div class="control-note">回车生效 · 归零期间暂停采样 · 运算链每 50 ms 刷新</div>
+    </div>
+    <div class="control-div" style="left:424px"></div>
+    <div class="control-div" style="left:1000px"></div>
+
+    <div class="seg-label" style="left:24px">采样周期<span class="en">PERIOD</span></div>
+    <div class="stepper">
+      <div class="sbtn minus">−</div>
+      <div class="val">25</div>
+      <div class="unit">ms</div>
+      <div class="sbtn plus">+</div>
+    </div>
+    <div class="seg-hint" style="left:24px">MIN 17 ms @ 9600 · 低于下限自动回填</div>
+
+    <div class="seg-label" style="left:448px">运算公式<span class="en">FORMULA</span></div>
+    <div class="formula">
+      <div class="base-input">+1.000</div>
+      <div class="operator-btn">+</div>
+      <div class="unit-chip">
+        <span class="cl">A</span>
+        <span class="cv live-only">+0.512</span>
+        <span class="cv off-only">+0.000</span>
+      </div>
+      <div class="operator-btn">+</div>
+      <div class="unit-chip b">
+        <span class="cl">B</span>
+        <span class="cv live-only">-0.498</span>
+        <span class="cv off-only">+0.000</span>
+      </div>
+      <div class="equals">=</div>
+      <div class="echo"><span class="ev live-only" data-echo>+1.014</span><span class="ev off-only">--</span><span class="eu live-only">mm</span></div>
+    </div>
+    <div class="seg-hint" style="left:448px">C = 基准 ± A ± B · 点运算符切换正负 · A / B 只读</div>
+
+    <div class="seg-label" style="left:1024px">链路遥测<span class="en">TELEMETRY</span></div>
+    <div class="telemetry">
+      <div class="tm">
+        <div class="tl">有效帧 FRAMES</div>
+        <div class="tv live-only">129 320</div>
+        <div class="tv off-only">—</div>
+      </div>
+      <div class="tm">
+        <div class="tl">拒帧 REJECT</div>
+        <div class="tv live-only">3</div>
+        <div class="tv off-only">—</div>
+      </div>
+      <div class="tm">
+        <div class="tl">丢帧率 LOSS</div>
+        <div class="tv live-only">0.00 %</div>
+        <div class="tv off-only">—</div>
+      </div>
+    </div>
+    <div class="seg-hint" style="left:1024px">UPTIME 00:42:18 · A COM3 · B COM4</div>
+  </section>
+
+  <!-- ================= 状态条 ================= -->
+  <footer class="statusbar">
+    <span class="sb-left">提示：采样周期回车生效，且不低于当前波特率下限；归零操作会短暂暂停采样。</span>
+    <span class="sb-center">LG · OPTICAL METROLOGY</span>
+    <span class="sb-right">MASTER · 3CH · v1.2.3</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // 通过 URL 参数切换运行态 / 待机态：master.html?state=idle
+  if (location.search.indexOf('idle') >= 0) {
+    document.body.setAttribute('data-conn', 'idle');
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- 七段数码管 ---------- */
+  var SEG = {
+    a: '10,0 90,0 80,12 20,12',
+    b: '88,18 100,26 100,66 88,74',
+    c: '88,74 100,82 100,122 88,130',
+    d: '20,128 80,128 90,140 10,140',
+    e: '0,74 12,82 12,122 0,130',
+    f: '0,18 12,26 12,66 0,74',
+    g: '20,66 80,66 88,74 80,82 20,82 12,74'
+  };
+  var ON = {
+    0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abcdg', 4: 'fgbc',
+    5: 'afgcd', 6: 'afgecd', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',
+    10: '', 11: 'g'
+  };
+
+  function poly(parent, points, cls) {
+    var p = document.createElementNS(NS, 'polygon');
+    p.setAttribute('points', points);
+    p.setAttribute('class', 'ledpoly ' + cls);
+    parent.appendChild(p);
+  }
+
+  function buildLed(el) {
+    var digits = (el.getAttribute('data-d') || '').split(',').map(Number);
+    var dp = parseInt(el.getAttribute('data-dp'), 10);
+    var standby = el.getAttribute('data-standby') === '1';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 710 140');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.style.width = '100%';
+    svg.style.height = '100%';
+    svg.style.setProperty('--ledcolor', el.getAttribute('data-color'));
+    svg.style.setProperty('--ledglow', el.getAttribute('data-glow'));
+    svg.style.setProperty('--ledoff', el.getAttribute('data-off'));
+
+    for (var i = 0; i < 6; i++) {
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', 'translate(' + (i * 122) + ',0)');
+      var onSet = standby ? 'g' : (ON[digits[i]] || '');
+      var keys = Object.keys(SEG);
+      for (var k = 0; k < keys.length; k++) {
+        var letter = keys[k];
+        var cls;
+        if (standby) {
+          cls = letter === 'g' ? 'standby' : 'off';
+        } else {
+          cls = onSet.indexOf(letter) >= 0 ? 'on' : 'off';
+        }
+        poly(g, SEG[letter], cls);
+      }
+      svg.appendChild(g);
+    }
+
+    if (dp >= 0 && !standby) {
+      var dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', String((dp + 1) * 122 - 11));
+      dot.setAttribute('cy', '122');
+      dot.setAttribute('r', '9');
+      dot.setAttribute('class', 'ledpoly on');
+      svg.appendChild(dot);
+    }
+    el.appendChild(svg);
+  }
+
+  var leds = document.querySelectorAll('[data-led]');
+  for (var i = 0; i < leds.length; i++) {
+    buildLed(leds[i]);
+  }
+
+  /* ---------- 趋势带 ---------- */
+  function buildTrend() {
+    var svg = document.querySelector('.trend-svg');
+    if (!svg) { return; }
+    var W = 1334, H = 106, gutter = 46, top = 8, bottom = 98;
+    var plotW = W - gutter - 8;
+    var plotH = bottom - top;
+
+    var values = [];
+    for (var i = 0; i < 120; i++) {
+      values.push(1.014
+        + 0.026 * Math.sin(i * 0.19 + 0.4)
+        + 0.008 * Math.sin(i * 0.62 + 1.6)
+        + 0.003 * Math.cos(i * 1.9));
+    }
+    // 末点必须等于当前 C 读数，避免趋势与数码管读数不一致
+    values[values.length - 1] = 1.014;
+
+    var dataMin = Math.min.apply(null, values);
+    var dataMax = Math.max.apply(null, values);
+    var span = Math.max(dataMax - dataMin, 0.002);
+    var pad = span * 0.18;
+    var lo = dataMin - pad;
+    var hi = dataMax + pad;
+    var range = hi - lo;
+
+    // 渐变定义
+    var defs = document.createElementNS(NS, 'defs');
+
+    var areaGrad = document.createElementNS(NS, 'linearGradient');
+    areaGrad.setAttribute('id', 'areaGrad');
+    areaGrad.setAttribute('x1', '0'); areaGrad.setAttribute('y1', '0');
+    areaGrad.setAttribute('x2', '0'); areaGrad.setAttribute('y2', '1');
+    [['0%', 'rgba(88,190,220,.20)'], ['100%', 'rgba(88,190,220,0)']].forEach(function (s) {
+      var st = document.createElementNS(NS, 'stop');
+      st.setAttribute('offset', s[0]);
+      st.setAttribute('stop-color', s[1]);
+      areaGrad.appendChild(st);
+    });
+    defs.appendChild(areaGrad);
+    svg.appendChild(defs);
+
+    var gridG = document.createElementNS(NS, 'g');
+    svg.appendChild(gridG);
+    var ylabels = document.createElementNS(NS, 'g');
+    ylabels.setAttribute('class', 'ylabels');
+    svg.appendChild(ylabels);
+    var traceG = document.createElementNS(NS, 'g');
+    traceG.setAttribute('class', 'trace');
+    svg.appendChild(traceG);
+
+    // 网格：8 列 × 3 行
+    for (var c = 0; c <= 8; c++) {
+      var x = gutter + c * (plotW / 8);
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', x); line.setAttribute('x2', x);
+      line.setAttribute('y1', '0'); line.setAttribute('y2', String(H));
+      line.setAttribute('stroke', '#0E1B24');
+      line.setAttribute('stroke-width', '1');
+      gridG.appendChild(line);
+    }
+    for (var r = 1; r <= 2; r++) {
+      var y = top + r * (plotH / 3);
+      var hline = document.createElementNS(NS, 'line');
+      hline.setAttribute('x1', gutter); hline.setAttribute('x2', gutter + plotW);
+      hline.setAttribute('y1', y); hline.setAttribute('y2', y);
+      hline.setAttribute('stroke', '#0E1B24');
+      hline.setAttribute('stroke-width', '1');
+      gridG.appendChild(hline);
+    }
+
+    // Y 轴刻度
+    [[hi, top + 4], [(hi + lo) / 2, (top + bottom) / 2 + 3], [lo, bottom - 1]].forEach(function (t) {
+      var txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', String(gutter - 6));
+      txt.setAttribute('y', String(t[1]));
+      txt.setAttribute('text-anchor', 'end');
+      txt.setAttribute('fill', '#4F6270');
+      txt.setAttribute('style', 'font-family:Cascadia Mono,Consolas,monospace;font-size:6.8px;letter-spacing:.4px;');
+      txt.textContent = (t[0] >= 0 ? '+' : '') + t[0].toFixed(3);
+      ylabels.appendChild(txt);
+    });
+
+    var pts = [];
+    for (var p = 0; p < values.length; p++) {
+      var px = gutter + p * (plotW / 119);
+      var py = top + (1 - (values[p] - lo) / range) * plotH;
+      pts.push([px, py]);
+    }
+
+    // 面积
+    var area = document.createElementNS(NS, 'polygon');
+    var areaPts = pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    area.setAttribute('points', areaPts + ' ' + (gutter + plotW) + ',' + bottom + ' ' + gutter + ',' + bottom);
+    area.setAttribute('fill', 'url(#areaGrad)');
+    traceG.appendChild(area);
+
+    // 辉光线 + 主迹线
+    var d = 'M' + pts.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' L');
+    [[3.2, 'rgba(58,224,207,.16)'], [1.35, '#9FE7E4']].forEach(function (s, idx) {
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', s[1]);
+      path.setAttribute('stroke-width', String(s[0]));
+      path.setAttribute('stroke-linecap', 'round');
+      if (idx === 0) { path.setAttribute('stroke', 'rgba(64,214,214,.16)'); }
+      traceG.appendChild(path);
+    });
+
+    // 末点
+    var last = pts[pts.length - 1];
+    var halo = document.createElementNS(NS, 'circle');
+    halo.setAttribute('cx', last[0]); halo.setAttribute('cy', last[1]);
+    halo.setAttribute('r', '9'); halo.setAttribute('fill', 'rgba(58,224,207,.16)');
+    traceG.appendChild(halo);
+    var dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]);
+    dot.setAttribute('r', '3.4'); dot.setAttribute('fill', '#EAF3FA');
+    traceG.appendChild(dot);
+
+    // 当前值右侧竖线
+    var nowLine = document.createElementNS(NS, 'line');
+    nowLine.setAttribute('x1', String(gutter + plotW)); nowLine.setAttribute('x2', String(gutter + plotW));
+    nowLine.setAttribute('y1', '0'); nowLine.setAttribute('y2', String(H));
+    nowLine.setAttribute('stroke', 'rgba(58,224,207,.25)');
+    traceG.appendChild(nowLine);
+
+    // 顶栏指标
+    function signed(v) { return (v >= 0 ? '+' : '') + v.toFixed(3); }
+    var mn = document.querySelector('[data-trend-min]');
+    var mx = document.querySelector('[data-trend-max]');
+    var nw = document.querySelector('[data-trend-now]');
+    if (mn) { mn.textContent = signed(dataMin); }
+    if (mx) { mx.textContent = signed(dataMax); }
+    if (nw) { nw.textContent = signed(values[values.length - 1]); }
+    var echo = document.querySelector('[data-echo]');
+    if (echo) { echo.textContent = '+1.014'; }
+    var spanEl = document.querySelector('.trend-span');
+    if (spanEl) { spanEl.textContent = 'SPAN ' + (dataMax - dataMin).toFixed(3) + ' mm · RES 0.001 mm'; }
+  }
+
+  buildTrend();
+})();
+</script>
+</body>
+</html>

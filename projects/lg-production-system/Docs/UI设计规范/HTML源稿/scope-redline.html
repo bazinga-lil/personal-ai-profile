@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>偏移值波形窗体 · 布局标注</title>
+<style>
+:root{
+  --ui:"HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --mono:"Cascadia Mono","Consolas",monospace;
+  --num:"Bahnschrift","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1600px;height:1000px;overflow:hidden;background:#05080C;}
+body{font-family:var(--ui);color:#E8F0F6;}
+.canvas{position:relative;width:1600px;height:1000px;overflow:hidden;
+  background:
+    radial-gradient(900px 700px at 0% 0%, rgba(58,224,207,.06), transparent 60%),
+    radial-gradient(900px 700px at 100% 100%, rgba(96,165,250,.05), transparent 62%),
+    linear-gradient(180deg,#090E14,#05080C);
+}
+.bg-grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(120,170,190,.035) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(120,170,190,.035) 1px, transparent 1px);
+  background-size:40px 40px;mask-image:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.85));}
+.title{position:absolute;left:40px;top:14px;font-size:22px;font-weight:700;letter-spacing:.5px;}
+.subtitle{position:absolute;left:41px;top:44px;font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:#5C8490;}
+.legend{position:absolute;right:40px;top:22px;display:flex;gap:22px;font-family:var(--mono);font-size:8px;letter-spacing:1px;}
+.legend .l{display:flex;align-items:center;gap:8px;}
+.legend .sw{width:18px;height:2px;}
+.legend .sw.cy{background:#3AE0CF;}
+.legend .sw.mg{background:#E848A0;}
+
+.window{position:absolute;left:40px;top:70px;width:1514px;height:860px;
+  border:1px solid rgba(58,224,207,.42);border-radius:12px;
+  background:linear-gradient(180deg,#081018,#060A0F);box-shadow:0 24px 60px rgba(0,0,0,.45);}
+.header-zone{position:absolute;left:0;top:0;width:1514px;height:64px;
+  background:rgba(58,224,207,.045);border-bottom:1px solid rgba(58,224,207,.22);}
+.safe{position:absolute;left:24px;top:80px;width:1466px;height:700px;
+  border:1px dashed rgba(232,72,160,.6);}
+.safe::before{content:"24 PX SAFE AREA · 1466 × 700";position:absolute;left:6px;top:-17px;
+  font-family:var(--mono);font-size:7.5px;letter-spacing:1px;color:#E848A0;}
+.chart{position:absolute;left:24px;top:80px;width:1030px;height:700px;
+  border:1px solid rgba(58,224,207,.42);background:rgba(14,23,32,.62);border-radius:4px;}
+.rail-1{position:absolute;left:1070px;top:80px;width:420px;height:260px;
+  border:1px solid rgba(58,224,207,.34);background:rgba(14,23,32,.62);border-radius:4px;}
+.rail-2{position:absolute;left:1070px;top:352px;width:420px;height:184px;
+  border:1px solid rgba(58,224,207,.34);background:rgba(14,23,32,.62);border-radius:4px;}
+.rail-3{position:absolute;left:1070px;top:548px;width:420px;height:232px;
+  border:1px solid rgba(58,224,207,.34);background:rgba(14,23,32,.62);border-radius:4px;}
+.status{position:absolute;left:24px;top:796px;width:1466px;height:36px;
+  border:1px solid rgba(58,224,207,.28);background:rgba(58,224,207,.03);border-radius:4px;}
+
+.chart-inner{position:absolute;left:72px;top:160px;width:958px;height:512px;
+  border:1px solid rgba(58,224,207,.62);background:rgba(0,0,0,.18);border-radius:3px;}
+.chart-head-line{position:absolute;left:20px;top:56px;width:990px;height:1px;background:rgba(58,224,207,.25);}
+.overview{position:absolute;left:48px;top:632px;width:958px;height:20px;
+  border:1px solid rgba(58,224,207,.38);}
+.chart-foot-line{position:absolute;left:24px;top:664px;width:982px;height:1px;background:rgba(58,224,207,.2);}
+.ch-row{position:absolute;left:20px;width:380px;height:64px;border-bottom:1px dashed rgba(58,224,207,.22);}
+.ch-seg{position:absolute;left:20px;top:64px;width:380px;height:32px;border:1px dashed rgba(58,224,207,.18);}
+.rec-table{position:absolute;left:20px;top:64px;width:380px;height:132px;border:1px solid rgba(58,224,207,.38);}
+.rec-foot{position:absolute;left:20px;top:196px;width:380px;height:28px;border-top:1px dashed rgba(58,224,207,.25);}
+
+/* 尺寸线 */
+.dim-h{position:absolute;height:1px;background:rgba(232,72,160,.85);}
+.dim-h::before,.dim-h::after{content:"";position:absolute;top:-5px;width:1px;height:11px;background:rgba(232,72,160,.9);}
+.dim-h::before{left:0}.dim-h::after{right:0}
+.dim-v{position:absolute;width:1px;background:rgba(232,72,160,.85);}
+.dim-v::before,.dim-v::after{content:"";position:absolute;left:-5px;height:1px;width:11px;background:rgba(232,72,160,.9);}
+.dim-v::before{top:0}.dim-v::after{bottom:0}
+.dlabel{position:absolute;font-family:var(--mono);font-size:8.5px;letter-spacing:.6px;color:#F3A9CB;
+  background:#0A0E14;border:1px solid rgba(232,72,160,.34);border-radius:2px;padding:2px 5px;white-space:nowrap;}
+
+.tag{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:.7px;color:#A9F3E9;
+  background:rgba(7,12,17,.92);border:1px solid rgba(58,224,207,.38);border-radius:3px;padding:3px 6px;white-space:nowrap;}
+.tag.mg{color:#F3A9CB;border-color:rgba(232,72,160,.42);}
+.tag.dim{color:#8DA0AD;border-color:rgba(255,255,255,.14);}
+.note{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:.9px;color:#6E8592;}
+.note b{color:#C9FCF4;font-weight:400;}
+
+/* 局部示意 */
+.head-sample{position:absolute;left:24px;top:16px;width:40px;height:32px;border:1px solid rgba(58,224,207,.3);}
+.head-sample::before{content:"";position:absolute;left:8px;top:7px;width:22px;height:3px;background:rgba(58,224,207,.5);}
+.head-sample::after{content:"";position:absolute;left:8px;top:16px;width:14px;height:2px;background:rgba(137,153,167,.4);}
+.plot-text{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;}
+.plot-text .t{font-family:var(--mono);font-size:13px;letter-spacing:4px;color:rgba(201,252,244,.5);}
+.plot-text .s{margin-top:8px;font-family:var(--mono);font-size:7.5px;letter-spacing:1.5px;color:rgba(137,153,167,.55);}
+.grid-demo{position:absolute;left:48px;top:80px;width:958px;height:512px;pointer-events:none;}
+.grid-demo .g{position:absolute;background:rgba(58,224,207,.08);}
+
+.footer-note{position:absolute;left:40px;top:990px;font-family:var(--mono);font-size:7px;letter-spacing:.9px;color:#5F7380;}
+.footer-note b{color:#C9FCF4;font-weight:400;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="bg-grid"></div>
+  <div class="title">偏移值波形窗体 · 布局标注</div>
+  <div class="subtitle">LAYOUT SPEC · 1514 × 860 · 24 PX SAFE AREA · 4 PX GRID · 10 × 8 GRATICULE</div>
+  <div class="legend">
+    <div class="l"><span class="sw cy"></span>结构 / STRUCTURE</div>
+    <div class="l"><span class="sw mg"></span>尺寸 / DIMENSION</div>
+  </div>
+
+  <div class="window">
+    <div class="header-zone"></div>
+
+    <div class="chart"></div>
+    <div class="rail-1"></div>
+    <div class="rail-2"></div>
+    <div class="rail-3"></div>
+    <div class="status"></div>
+
+    <div class="chart-inner"></div>
+    <div class="grid-demo" style="left:72px;top:160px;">
+      <div class="g" style="left:10%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:20%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:30%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:40%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:50%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:60%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:70%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:80%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:90%;top:0;width:1px;height:100%;"></div>
+      <div class="g" style="left:0;top:12.5%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:25%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:37.5%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:50%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:62.5%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:75%;width:100%;height:1px;"></div>
+      <div class="g" style="left:0;top:87.5%;width:100%;height:1px;"></div>
+    </div>
+    <div class="chart-head-line" style="left:44px;top:136px;"></div>
+    <div class="overview" style="left:72px;top:712px;"></div>
+    <div class="chart-foot-line" style="left:48px;top:744px;"></div>
+
+    <div class="ch-row" style="left:1090px;top:136px;"></div>
+    <div class="ch-row" style="left:1090px;top:200px;"></div>
+    <div class="ch-row" style="left:1090px;top:264px;"></div>
+    <div class="ch-seg" style="left:1090px;top:144px;width:380px;height:32px;"></div>
+    <div class="ch-seg" style="left:1270px;top:452px;width:186px;height:32px;border-style:solid;"></div>
+    <div class="ch-seg" style="left:1090px;top:492px;width:380px;height:18px;border-style:none;"></div>
+
+    <div class="rec-table" style="left:1090px;top:612px;"></div>
+    <div class="rec-table" style="left:1090px;top:612px;height:26px;border-bottom:1px dashed rgba(58,224,207,.3);"></div>
+    <div class="rec-foot" style="left:1090px;top:744px;"></div>
+
+    <div class="head-sample"></div>
+
+    <div class="plot-text" style="left:551px;top:416px;">
+      <div class="t">PLOT 958 × 512</div>
+      <div class="s">10 × 8 GRATICULE · 1 PX MAJOR / 0.5 PX MINOR</div>
+    </div>
+
+    <!-- 结构标签 -->
+    <div class="tag" style="left:36px;top:14px;">HEADER 1514 × 64</div>
+    <div class="tag" style="left:36px;top:92px;">CHART 1030 × 700</div>
+    <div class="tag dim" style="left:1058px;top:66px;">RAIL 420</div>
+    <div class="tag" style="left:36px;top:820px;">STATUS BAR 1466 × 36</div>
+
+    <div class="tag" style="left:760px;top:110px;">CARD HEAD 56</div>
+    <div class="tag" style="left:760px;top:700px;">OVERVIEW 958 × 20</div>
+    <div class="tag" style="left:790px;top:744px;">CARD FOOT 44</div>
+
+    <div class="tag" style="left:1090px;top:92px;">01 CHANNEL 260</div>
+    <div class="tag" style="left:1090px;top:364px;">02 VIEW 184</div>
+    <div class="tag" style="left:1090px;top:560px;">03 RECORD 232</div>
+
+    <div class="tag" style="left:1094px;top:208px;">ROW 380 × 64 × 3</div>
+    <div class="tag" style="left:1094px;top:694px;">TABLE 380 × 132 · ROW 26</div>
+    <div class="tag" style="left:1094px;top:748px;">ACTIONS 28</div>
+
+    <div class="tag mg" style="left:36px;top:66px;">SAFE 24</div>
+    <div class="tag dim" style="left:1090px;top:344px;">RAIL GAP 12</div>
+    <div class="tag dim" style="left:1090px;top:540px;">RAIL GAP 12</div>
+
+    <!-- 水平尺寸链（置于底部，不压页头） -->
+    <div class="dim-h" style="left:0;top:884px;width:24px;"></div>
+    <div class="dlabel" style="left:2px;top:890px;">24</div>
+    <div class="dim-h" style="left:24px;top:884px;width:1030px;"></div>
+    <div class="dlabel" style="left:522px;top:890px;">1030</div>
+    <div class="dim-h" style="left:1054px;top:884px;width:16px;"></div>
+    <div class="dlabel" style="left:1036px;top:876px;">16</div>
+    <div class="dim-h" style="left:1070px;top:884px;width:420px;"></div>
+    <div class="dlabel" style="left:1443px;top:890px;">420</div>
+    <div class="dim-h" style="left:1490px;top:884px;width:24px;"></div>
+    <div class="dlabel" style="left:1492px;top:876px;">24</div>
+
+    <!-- 垂直尺寸链 -->
+    <div class="dim-v" style="left:1528px;top:0;height:64px;"></div>
+    <div class="dlabel" style="left:1536px;top:26px;">64</div>
+    <div class="dim-v" style="left:1528px;top:64px;height:16px;"></div>
+    <div class="dlabel" style="left:1536px;top:58px;">16</div>
+    <div class="dim-v" style="left:1528px;top:80px;height:700px;"></div>
+    <div class="dlabel" style="left:1536px;top:424px;">700</div>
+    <div class="dim-v" style="left:1528px;top:780px;height:16px;"></div>
+    <div class="dlabel" style="left:1536px;top:774px;">16</div>
+    <div class="dim-v" style="left:1528px;top:796px;height:36px;"></div>
+    <div class="dlabel" style="left:1536px;top:808px;">36</div>
+    <div class="dim-v" style="left:1528px;top:832px;height:28px;"></div>
+    <div class="dlabel" style="left:1536px;top:838px;">28</div>
+
+    <!-- 关键内部尺寸 -->
+    <div class="dim-h" style="left:72px;top:68px;width:958px;"></div>
+    <div class="dlabel" style="left:528px;top:52px;">PLOT WIDTH 958</div>
+    <div class="dim-v" style="left:56px;top:160px;height:512px;"></div>
+    <div class="dlabel" style="left:4px;top:410px;">512</div>
+
+    <div class="dim-h" style="left:1090px;top:124px;width:380px;"></div>
+    <div class="dlabel" style="left:1210px;top:108px;">ROW 380</div>
+    <div class="dim-h" style="left:1090px;top:600px;width:380px;"></div>
+    <div class="dlabel" style="left:1220px;top:584px;">TABLE 380</div>
+
+  </div>
+
+  <div class="footer-note">视觉稿 2× · 尺寸均为 1× CSS 像素</div>
+  </div>
+
+  <div class="footer-note">CYAN = <b>STRUCTURE / COMPONENT BOUNDARY</b>　MAGENTA = <b>DIMENSION</b>　ALL UNITS IN PX @ 1× · 视觉稿为 2× 输出</div>
+</div>
+</body>
+</html>

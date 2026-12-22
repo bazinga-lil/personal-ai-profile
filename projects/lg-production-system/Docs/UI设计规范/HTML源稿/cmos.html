@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CMOS 波形窗体 · 状态视觉稿</title>
+<link rel="stylesheet" href="cmos.css">
+</head>
+<body data-state="live">
+<div class="app">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+
+  <!-- ================= 页头 ================= -->
+  <div class="header">
+    <svg class="brand" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.4" opacity=".95"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".38"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".55"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".16"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+    </svg>
+    <div class="title">CMOS 波形</div>
+    <div class="subtitle">CMOS WAVEFORM · LIVE PIXEL PROFILE</div>
+    <div class="header-right">
+      <div class="meta" id="headerMeta">COM7 · 230400 8N1 · 2048 PT</div>
+      <div class="pill live" id="headerPill"><span class="dot"></span><span id="headerPillText">采集中 · LIVE</span></div>
+    </div>
+  </div>
+
+  <!-- ================= 01 链路 ================= -->
+  <div class="card" style="left:24px;top:80px;width:288px;height:356px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">链路</span><span class="csub">LINK &amp; SESSION</span><span class="idx">01</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="field" style="left:24px;top:68px;"><span class="cn">端口</span><span class="en">PORT</span></div>
+    <div class="select" id="portSelect" style="left:24px;top:86px;width:240px;">COM7<span class="caret"></span></div>
+
+    <div class="field" style="left:24px;top:136px;"><span class="cn">波特率</span><span class="en">BAUD</span></div>
+    <div class="select" id="baudSelect" style="left:24px;top:154px;width:240px;">230 400<span class="caret"></span></div>
+
+    <div style="position:absolute;left:24px;top:204px;width:240px;height:48px;">
+      <div style="position:absolute;left:0;top:3px;font-size:11.5px;letter-spacing:.4px;color:#A9B9C4;">设备连接</div>
+      <div style="position:absolute;left:0;top:25px;font-family:var(--mono);font-size:7.2px;letter-spacing:.4px;color:#5F7380;">8N1 · 独占串口 · 连接后锁定</div>
+      <div class="switch" id="connectSwitch" style="top:6px;"><span class="on">ON</span><span class="knob"></span></div>
+    </div>
+
+    <div class="hairline" style="left:20px;top:262px;width:248px;"></div>
+    <div class="field" style="left:24px;top:268px;"><span class="cn">链路遥测</span><span class="en">LINK TELEMETRY</span></div>
+
+    <div class="kv" style="top:286px;"><span class="k">帧计数 FRAMES</span><span class="v" id="kvFrames">1 284</span></div>
+    <div class="kv" style="top:306px;"><span class="k">首字节异常 HEADER</span><span class="v" id="kvHeader">0</span></div>
+    <div class="kv" style="top:326px;"><span class="k">轮询周期 POLL</span><span class="v" id="kvPoll">20 ms</span></div>
+  </div>
+
+  <!-- ================= 02 寄存 ================= -->
+  <div class="card" style="left:24px;top:452px;width:288px;height:328px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">寄存</span><span class="csub">REGISTER SNAPSHOT</span><span class="idx">02</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="field" style="left:24px;top:68px;"><span class="cn">存储方式</span><span class="en">STORAGE</span></div>
+    <div class="seg" id="storageSeg" style="left:24px;top:86px;width:240px;height:44px;">
+      <div class="seg-item on"><span>易失性</span><span class="addr">0xA102</span></div>
+      <div class="seg-item"><span>非易失性</span><span class="addr">0xA103</span></div>
+    </div>
+    <div class="micro" id="storageNote" style="left:24px;top:136px;">写 RAM · 掉电丢失</div>
+
+    <div class="btn-primary" id="saveBtn" style="left:24px;top:150px;width:240px;">寄存当前帧</div>
+    <div class="btn-secondary" id="queryBtn" style="left:24px;top:208px;width:240px;">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M9 5.5a3.5 3.5 0 1 1-1.2-2.7M9 1.6v2.6h-2.6" stroke="#C9FCF4" stroke-width="1" opacity=".8"/></svg>
+      查询寄存波形
+    </div>
+    <div class="status-line ok" id="regStatus" style="left:24px;top:256px;"><span class="sdot"></span><span id="regStatusText">上次寄存 12:04:29 · 成功</span></div>
+
+    <div class="hairline" style="left:20px;top:280px;width:248px;"></div>
+    <div class="note" style="left:24px;top:292px;width:240px;">非易失 0xA103 写 Flash，约 10 s<br>寄存期间暂停波形轮询</div>
+  </div>
+
+  <!-- ================= 03 波形 ================= -->
+  <div class="card" style="left:328px;top:80px;width:858px;height:700px;">
+    <div class="card-edge"></div>
+    <div class="card-head" style="right:24px;">
+      <span class="bar"></span><span class="ctitle">实时轮廓</span><span class="csub">LIVE PIXEL PROFILE</span>
+      <span class="idx" style="left:158px;right:auto;top:14px;">03</span>
+      <div class="legend" style="left:198px;top:27px;">
+        <div class="legend-item"><span class="sample"></span>像素</div>
+        <div class="legend-item"><span class="sample thr"></span>阈值</div>
+        <div class="legend-item"><span class="sample rdb"></span>回读</div>
+      </div>
+      <div class="chart-fps" id="chartFps"></div>
+      <div class="chip live" id="chartChip" style="left:552px;top:20px;"><span class="cdot"></span><span id="chartChipText">LIVE 5.4 fps</span></div>
+      <div class="btn-ghost" id="runBtn" style="left:744px;top:17px;width:86px;">暂停</div>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:818px;"></div>
+
+    <div class="axis-unit">LSB</div>
+
+    <div class="plot-frame">
+      <svg class="plot-svg" id="plotSvg" viewBox="0 0 786 536" preserveAspectRatio="none"></svg>
+      <div class="frame-tag" id="frameTag"><span style="width:5px;height:5px;background:rgba(58,224,207,.7);border-radius:1px;"></span><span>FRAME 1284 · 12:04:29.318</span></div>
+      <div class="freeze-tag" id="freezeTag"><span style="width:5px;height:5px;background:var(--warning);border-radius:50%;"></span><span>HOLD · 冻结 12:04:29.318</span></div>
+      <div class="cursor-chip" id="cursorChip">
+        <div class="l1" id="cursorL1">X 1270 · Y 3124</div>
+        <div class="l2" id="cursorL2">THR 1808 · SAMPLE 62.0%</div>
+      </div>
+      <div class="empty">
+        <div class="ring"><i></i></div>
+        <div class="t">NO SIGNAL</div>
+        <div class="s">选择端口并打开连接 · 单帧 2048 点</div>
+      </div>
+    </div>
+
+    <div class="chart-footer"></div>
+    <div class="chart-footer-left" id="chartFooterLeft">滚轮缩放 · 拖拽平移 · 双击复位</div>
+    <div class="chart-footer-right" id="chartFooterRight">2048 PT · PEAK 3124 · VIEW 100%</div>
+  </div>
+
+  <!-- ================= 04 成像参数 ================= -->
+  <div class="card" style="left:1202px;top:80px;width:288px;height:420px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">成像参数</span><span class="csub">IMAGING PARAMETERS</span><span class="idx">04</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="field" style="left:24px;top:68px;"><span class="cn">速度挡位</span><span class="en">SPEED</span></div>
+    <div class="seg" id="speedSeg" style="left:24px;top:86px;width:240px;height:40px;">
+      <div class="seg-item">高速</div>
+      <div class="seg-item on">中速</div>
+      <div class="seg-item">低速</div>
+    </div>
+
+    <div class="field" style="left:24px;top:136px;"><span class="cn">灵敏度等级</span><span class="en">SENSITIVITY</span></div>
+    <div class="select" id="sensSelect" style="left:24px;top:154px;width:240px;"><span id="sensValue">3</span><span class="caret"></span></div>
+
+    <div class="field" style="left:24px;top:206px;"><span class="cn">二值化百分比</span><span class="en">BINARIZE</span></div>
+    <div class="stepper" id="binStepper" style="left:24px;top:224px;width:240px;">
+      <div class="sbtn minus">−</div>
+      <div class="val" id="binValue">45</div>
+      <div class="unit">%</div>
+      <div class="sbtn plus">+</div>
+    </div>
+    <div class="track" id="binTrack" style="left:24px;top:272px;width:240px;">
+      <div class="fill" style="width:105px;"></div>
+      <div class="tick" style="left:60px;"></div>
+      <div class="tick" style="left:120px;"></div>
+      <div class="tick" style="left:180px;"></div>
+      <div class="mark" style="left:102px;"></div>
+    </div>
+    <div class="track-labels" style="left:24px;top:278px;">10</div>
+    <div class="track-labels" style="right:24px;top:278px;">90</div>
+
+    <div class="hairline" style="left:20px;top:294px;width:248px;"></div>
+    <div class="btn-secondary" id="readBtn" style="left:24px;top:308px;width:240px;">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M9 5.5a3.5 3.5 0 1 1-1.2-2.7M9 1.6v2.6h-2.6" stroke="#C9FCF4" stroke-width="1" opacity=".8"/></svg>
+      读取设备参数
+    </div>
+    <div class="status-line ok" id="imagingStatus" style="left:24px;top:356px;"><span class="sdot"></span><span id="imagingStatusText">参数已同步 · 12:04:21</span></div>
+    <div class="micro" style="left:24px;top:376px;">0x4005 · 0x4006 · 0x4007</div>
+    <div class="note" style="left:24px;top:392px;width:240px;">修改后 400 ms 自动写入设备</div>
+  </div>
+
+  <!-- ================= 05 信号读数 ================= -->
+  <div class="card" style="left:1202px;top:516px;width:288px;height:264px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">信号读数</span><span class="csub">SIGNAL READOUT</span><span class="idx">05</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="metric" id="mPeak" style="left:24px;top:68px;">
+      <div class="m-label">峰值 PEAK</div>
+      <div class="m-value"><span id="vPeak">3124</span><span class="m-unit">LSB</span></div>
+      <div class="m-en">MAX OF 2048 SAMPLES</div>
+    </div>
+    <div class="metric" id="mFloor" style="left:144px;top:68px;">
+      <div class="m-label">谷值 FLOOR</div>
+      <div class="m-value"><span id="vFloor">208</span><span class="m-unit">LSB</span></div>
+      <div class="m-en">MIN OF 2048 SAMPLES</div>
+    </div>
+    <div class="metric" id="mMean" style="left:24px;top:128px;">
+      <div class="m-label">均值 MEAN</div>
+      <div class="m-value"><span id="vMean">486</span><span class="m-unit">LSB</span></div>
+      <div class="m-en">FRAME AVERAGE</div>
+    </div>
+    <div class="metric" id="mRange" style="left:144px;top:128px;">
+      <div class="m-label">动态范围 RANGE</div>
+      <div class="m-value"><span id="vRange">2916</span><span class="m-unit">LSB</span></div>
+      <div class="m-en">PEAK − FLOOR</div>
+    </div>
+
+    <div class="hairline" style="left:24px;top:190px;width:240px;background:#141F28;"></div>
+
+    <div class="kv" style="top:200px;height:18px;"><span class="k">帧率 FRAME RATE</span><span class="v" id="kvFps">5.4 fps</span></div>
+    <div class="kv" style="top:219px;height:18px;"><span class="k">采样点 SAMPLES</span><span class="v" id="kvSamples">2048</span></div>
+    <div class="kv" style="top:238px;height:18px;"><span class="k">帧时 FRAME TIME</span><span class="v" id="kvFrameTime">185 ms</span></div>
+  </div>
+
+  <!-- ================= 状态条 ================= -->
+  <div class="statusbar">
+    <div class="sb-left">0xB002 LIVE · 0xB003 READBACK · XOR CHECK</div>
+    <div class="sb-center">LG 精密测量 · 生产系统 v1.2.3</div>
+    <div class="sb-right" id="statusRight">COM7 · 230400 8N1 · 2048 PT/FRAME</div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const PW = 786, PH = 536, YMAX = 4095;
+
+const svg = document.getElementById("plotSvg");
+function mk(tag, attrs) {
+  const node = document.createElementNS(NS, tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  svg.appendChild(node);
+  return node;
+}
+function xFor(i) { return (i / 2047) * PW; }
+function yFor(v) { return PH - (v / YMAX) * PH; }
+function rnd(n) { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function valueAt(t) {
+  const c = 0.617, sl = 0.012, sr = 0.027;
+  const s = t < c ? sl : sr;
+  const peak = 2925 * Math.exp(-0.5 * Math.pow((t - c) / s, 2));
+  const second = 735 * Math.exp(-0.5 * Math.pow((t - 0.674) / 0.030, 2));
+  const shoulder = 205 * Math.exp(-0.5 * Math.pow((t - 0.566) / 0.010, 2));
+  const base = 238 + 52 * Math.sin(t * 23.0) + 22 * Math.sin(t * 71.0);
+  const noise = (rnd(Math.round(t * 2047)) - 0.5) * 95;
+  return clamp(base + peak + second + shoulder + noise, 0, YMAX);
+}
+function thresholdAt(t) {
+  return Math.round((1840 + 58 * Math.sin(t * 31) + 34 * Math.sin(t * 9)) / 16) * 16;
+}
+
+function drawGrid() {
+  // 次网格：每格再二分，透明度压到 4%
+  for (let i = 0; i <= 16; i++) {
+    const x = (i / 16) * PW;
+    mk("line", { x1: x, y1: 0, x2: x, y2: PH, stroke: "#0E1921", "stroke-width": 1 });
+  }
+  for (let j = 0; j <= 16; j++) {
+    const y = (j / 16) * PH;
+    mk("line", { x1: 0, y1: y, x2: PW, y2: y, stroke: "#0E1921", "stroke-width": 1 });
+  }
+  // 主网格：8 × 8
+  for (let i = 0; i <= 8; i++) {
+    const x = (i / 8) * PW;
+    mk("line", { x1: x, y1: 0, x2: x, y2: PH, stroke: "#16242E", "stroke-width": 1 });
+  }
+  for (let j = 0; j <= 8; j++) {
+    const y = (j / 8) * PH;
+    mk("line", { x1: 0, y1: y, x2: PW, y2: y, stroke: "#16242E", "stroke-width": 1 });
+  }
+  // 中心十字线略亮
+  mk("line", { x1: PW / 2, y1: 0, x2: PW / 2, y2: PH, stroke: "#1C2D38", "stroke-width": 1 });
+  mk("line", { x1: 0, y1: PH / 2, x2: PW, y2: PH / 2, stroke: "#1C2D38", "stroke-width": 1 });
+
+  // 四角刻线
+  const corner = 10;
+  const corners = [[0, 0, 1, 1], [PW, 0, -1, 1], [0, PH, 1, -1], [PW, PH, -1, -1]];
+  corners.forEach(([x, y, sx, sy]) => {
+    mk("line", { x1: x, y1: y, x2: x + sx * corner, y2: y, stroke: "rgba(58,224,207,.25)", "stroke-width": 1 });
+    mk("line", { x1: x, y1: y, x2: x, y2: y + sy * corner, stroke: "rgba(58,224,207,.25)", "stroke-width": 1 });
+  });
+
+  // Y 轴刻度与标签
+  const yTicks = [0, 1024, 2048, 3072, 4095];
+  yTicks.forEach(v => {
+    const y = yFor(v);
+    mk("line", { x1: -6, y1: y, x2: 0, y2: y, stroke: "#2B3D49", "stroke-width": 1 });
+    const label = mk("text", { x: -10, y: y + 3, "text-anchor": "end", fill: "#5F7380", "font-family": "Bahnschrift, Segoe UI, sans-serif", "font-size": 8 });
+    label.textContent = v === 4095 ? "4095" : String(v);
+  });
+  // X 轴刻度与标签
+  const xTicks = [0, 512, 1024, 1536, 2047];
+  xTicks.forEach(i => {
+    const x = xFor(i);
+    mk("line", { x1: x, y1: PH, x2: x, y2: PH + 5, stroke: "#2B3D49", "stroke-width": 1 });
+    const label = mk("text", { x: x, y: PH + 16, "text-anchor": i === 2047 ? "end" : (i === 0 ? "start" : "middle"), fill: "#5F7380", "font-family": "Bahnschrift, Segoe UI, sans-serif", "font-size": 8 });
+    label.textContent = String(i);
+  });
+}
+drawGrid();
+
+function buildPath(fn, step) {
+  let d = "";
+  for (let i = 0; i <= 2047; i += step) {
+    const x = xFor(i);
+    const y = yFor(fn(i / 2047));
+    d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+  }
+  return d;
+}
+
+// 波形填充：先铺渐变，再压阈值与回读
+const fillPath = mk("path", { id: "plotFill", fill: "url(#waveFill)", stroke: "none", class: "plot-data" });
+// 阈值：虚线，作为参考电平
+const thrPath = mk("path", { d: buildPath(thresholdAt, 4), stroke: "#7C8F9C", "stroke-width": 1.2, "stroke-dasharray": "4 3", "stroke-opacity": .85, fill: "none", class: "plot-data" });
+// 回读：点划线，表达“存储快照”
+const rdbPath = mk("path", { d: buildPath(t => valueAt(t - 0.004) * 0.96 + 30, 4), stroke: "#9AA8FF", "stroke-width": 1.3, "stroke-dasharray": "6 3 2 3", "stroke-opacity": .62, fill: "none", class: "plot-data" });
+// 主波形
+const tracePath = mk("path", { stroke: "#3AE0CF", "stroke-width": 1.6, "stroke-linejoin": "round", "fill": "none", class: "plot-data" });
+tracePath.style.filter = "drop-shadow(0 0 3px rgba(58,224,207,.30))";
+
+const defs = document.createElementNS(NS, "defs");
+defs.innerHTML = '<linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3AE0CF" stop-opacity=".16"/><stop offset=".55" stop-color="#3AE0CF" stop-opacity=".055"/><stop offset="1" stop-color="#3AE0CF" stop-opacity="0"/></linearGradient>';
+svg.insertBefore(defs, svg.firstChild);
+
+const traceD = buildPath(valueAt, 2);
+tracePath.setAttribute("d", traceD);
+const fillD = traceD + " L" + PW + " " + PH + " L0 " + PH + " Z";
+fillPath.setAttribute("d", fillD);
+
+// 由同一帧数据推导读数，避免视觉稿与读数卡对不上
+const sampleValues = [];
+for (let i = 0; i < 2048; i++) sampleValues.push(valueAt(i / 2047));
+const peak = Math.round(Math.max(...sampleValues));
+const floor = Math.round(Math.min(...sampleValues));
+const mean = Math.round(sampleValues.reduce((a, b) => a + b, 0) / sampleValues.length);
+document.getElementById("vPeak").textContent = peak;
+document.getElementById("vFloor").textContent = floor;
+document.getElementById("vMean").textContent = mean;
+document.getElementById("vRange").textContent = peak - floor;
+
+// 悬停游标：第 1270 点
+const cursorGroup = document.createElementNS(NS, "g");
+cursorGroup.setAttribute("class", "plot-data");
+svg.appendChild(cursorGroup);
+const cx = xFor(1270);
+const cv = valueAt(1270 / 2047);
+const cy = yFor(cv);
+cursorGroup.innerHTML = `
+  <line x1="${cx}" y1="0" x2="${cx}" y2="${PH}" stroke="rgba(58,224,207,.38)" stroke-width="1"/>
+  <line x1="${cx - 30}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="rgba(201,252,244,.55)" stroke-width="1"/>
+  <circle cx="${cx}" cy="${cy}" r="2.6" fill="#C9FCF4"/>
+  <circle cx="${cx}" cy="${cy}" r="5.2" fill="none" stroke="rgba(58,224,207,.4)" stroke-width="1"/>
+`;
+document.getElementById("cursorL1").textContent = "X 1270 · Y " + Math.round(cv);
+document.getElementById("cursorL2").textContent = "THR " + thresholdAt(1270 / 2047) + " · SAMPLE 62.0%";
+
+// ================= 状态切换 =================
+const state = new URLSearchParams(location.search).get("state") || "live";
+document.body.dataset.state = state;
+
+const headerPill = document.getElementById("headerPill");
+const headerPillText = document.getElementById("headerPillText");
+const headerMeta = document.getElementById("headerMeta");
+const chartChip = document.getElementById("chartChip");
+const chartChipText = document.getElementById("chartChipText");
+const runBtn = document.getElementById("runBtn");
+const chartFooterLeft = document.getElementById("chartFooterLeft");
+const chartFooterRight = document.getElementById("chartFooterRight");
+const regStatus = document.getElementById("regStatus");
+const regStatusText = document.getElementById("regStatusText");
+const imagingStatus = document.getElementById("imagingStatus");
+const imagingStatusText = document.getElementById("imagingStatusText");
+const statusRight = document.getElementById("statusRight");
+const storageNote = document.getElementById("storageNote");
+const cursorChip = document.getElementById("cursorChip");
+
+const allState = (id, on) => { document.getElementById(id).style.display = on ? "" : "none"; };
+
+if (state === "live") {
+  headerPill.className = "pill live"; headerPillText.textContent = "采集中 · LIVE";
+  headerMeta.textContent = "COM7 · 230400 8N1 · 2048 PT";
+  chartChip.className = "chip live"; chartChipText.textContent = "LIVE 5.4 fps";
+  runBtn.className = "btn-ghost"; runBtn.textContent = "暂停";
+  chartFooterLeft.textContent = "滚轮缩放 · 拖拽平移 · 双击复位";
+  chartFooterRight.textContent = "2048 PT · PEAK " + peak + " · VIEW 100%";
+  regStatus.className = "status-line ok"; regStatusText.textContent = "上次寄存 12:04:29 · 成功";
+  imagingStatus.className = "status-line ok"; imagingStatusText.textContent = "参数已同步 · 12:04:21";
+  statusRight.textContent = "COM7 · 230400 8N1 · 2048 PT/FRAME";
+  storageNote.textContent = "写 RAM · 掉电丢失";
+} else if (state === "paused") {
+  headerPill.className = "pill hold"; headerPillText.textContent = "已暂停 · HOLD";
+  headerMeta.textContent = "COM7 · 230400 8N1 · 2048 PT";
+  chartChip.className = "chip hold"; chartChipText.textContent = "HOLD 12:04:29";
+  runBtn.className = "btn-ghost warn"; runBtn.textContent = "继续";
+  document.getElementById("kvFps").textContent = "0.0 fps";
+  chartFooterLeft.textContent = "画面冻结 · 采样已停止 · 可寄存当前帧";
+  chartFooterRight.textContent = "FROZEN 12:04:29.318 · VIEW 100%";
+  regStatus.className = "status-line warn"; regStatusText.textContent = "当前帧未寄存 · 可寄存";
+  imagingStatus.className = "status-line ok"; imagingStatusText.textContent = "参数已同步 · 12:04:21";
+  statusRight.textContent = "COM7 · 230400 8N1 · 2048 PT/FRAME · HOLD";
+  storageNote.textContent = "写 RAM · 掉电丢失";
+} else {
+  document.body.dataset.state = "idle";
+  headerPill.className = "pill idle"; headerPillText.textContent = "待连接";
+  headerMeta.textContent = "COM— · 9600 8N1 · 2048 PT";
+  chartChip.className = "chip idle"; chartChipText.textContent = "NO SIGNAL";
+  runBtn.className = "btn-ghost"; runBtn.textContent = "暂停"; runBtn.style.opacity = ".35";
+  chartFooterLeft.textContent = "连接后开始采集 · 单帧 2048 点";
+  chartFooterRight.textContent = "20 ms 轮询 · 自适应超时";
+  regStatus.className = "status-line"; regStatusText.textContent = "未连接 · 不可寄存";
+  imagingStatus.className = "status-line"; imagingStatusText.textContent = "未连接 · 参数不可读写";
+  statusRight.textContent = "COM— · 9600 8N1 · 2048 PT/FRAME";
+
+  document.getElementById("portSelect").classList.add("placeholder");
+  document.getElementById("portSelect").textContent = "选择端口";
+  document.getElementById("portSelect").innerHTML += '<span class="caret"></span>';
+  document.getElementById("baudSelect").textContent = "9600";
+  document.getElementById("baudSelect").innerHTML += '<span class="caret"></span>';
+  document.getElementById("connectSwitch").classList.add("off");
+  document.getElementById("kvFrames").textContent = "—";
+  document.getElementById("kvHeader").textContent = "—";
+  document.getElementById("kvPoll").textContent = "—";
+  document.getElementById("sensSelect").classList.add("placeholder");
+  document.getElementById("sensValue").textContent = "请先连接";
+  document.getElementById("binValue").textContent = "—";
+  document.getElementById("binValue").style.color = "#5E7381";
+  document.getElementById("binValue").style.fontSize = "18px";
+  document.getElementById("binValue").style.fontFamily = "var(--ui)";
+  document.getElementById("binValue").style.letterSpacing = ".2px";
+  ["speedSeg", "sensSelect", "binStepper", "binTrack", "storageSeg", "saveBtn", "queryBtn", "storageNote", "mPeak", "mFloor", "mMean", "mRange"].forEach(id => {
+    const node = document.getElementById(id);
+    if (node) node.classList.add("is-off");
+  });
+  document.querySelectorAll("#speedSeg .seg-item").forEach(item => item.classList.remove("on"));
+  document.querySelectorAll(".m-en").forEach(item => item.style.display = "none");
+  document.querySelector("#binTrack .fill").style.width = "0px";
+  document.querySelector("#binTrack .mark").style.display = "none";
+  document.getElementById("vPeak").textContent = "—";
+  document.getElementById("vFloor").textContent = "—";
+  document.getElementById("vMean").textContent = "—";
+  document.getElementById("vRange").textContent = "—";
+  document.getElementById("kvFps").textContent = "—";
+  document.getElementById("kvSamples").textContent = "—";
+  document.getElementById("kvFrameTime").textContent = "—";
+  document.getElementById("regStatus").classList.add("is-off");
+  chartFooterLeft.style.color = "#4A5C68";
+}
+</script>
+</body>
+</html>

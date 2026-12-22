@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>参数设置窗体 · 1514×860 视觉稿</title>
+<link rel="stylesheet" href="cmos.css">
+<link rel="stylesheet" href="set.css">
+</head>
+<body data-conn="live">
+<div class="app">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+
+  <!-- ================= 页头 ================= -->
+  <div class="header">
+    <svg class="brand" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.4" opacity=".95"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".38"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".55"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".16"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".6"/>
+    </svg>
+    <div class="title">参数设置</div>
+    <div class="subtitle">SENSOR PARAMETER CONSOLE · 17 REGISTERS · READBACK VERIFIED</div>
+    <div class="header-right">
+      <div class="meta live-only">COM3 · 9600 8N1 · 17 / 17</div>
+      <div class="meta off-only">NO PORT · 9600 8N1 · 0 / 17</div>
+      <div class="pill live live-only"><span class="dot"></span><span>已连接 · 17/17</span></div>
+      <div class="pill idle off-only"><span class="dot"></span><span>待连接</span></div>
+      <div style="width:34px;height:30px;border-radius:6px;border:1px solid #1E2E38;background:#0B141B;
+        display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:10px;color:#8FA4B2;">✕</div>
+    </div>
+  </div>
+
+  <!-- ================= 01 链路 ================= -->
+  <div class="card" style="left:24px;top:80px;width:288px;height:356px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">链路设置</span><span class="csub">LINK SETUP · RS-485</span><span class="idx">01</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="field" style="left:24px;top:68px;"><span class="cn">端口</span><span class="en">PORT</span></div>
+    <div class="select" style="left:24px;top:86px;width:240px;">
+      <span class="live-only">COM3</span><span class="off-only" style="color:#5E7381;">未选择端口</span><span class="caret"></span>
+    </div>
+
+    <div class="field" style="left:24px;top:136px;"><span class="cn">波特率</span><span class="en">BAUD</span></div>
+    <div class="select" style="left:24px;top:154px;width:240px;">9 600<span class="caret"></span></div>
+
+    <div style="position:absolute;left:24px;top:204px;width:240px;height:48px;">
+      <div style="position:absolute;left:0;top:3px;font-size:11.5px;letter-spacing:.4px;color:#A9B9C4;">串口连接</div>
+      <div style="position:absolute;left:0;top:25px;font-family:var(--mono);font-size:7.2px;letter-spacing:.4px;color:#5F7380;">8N1 · 无校验 · 连接后锁定</div>
+      <div class="switch live-only" style="top:6px;"><span class="on">ON</span><span class="knob"></span></div>
+      <div class="switch off off-only" style="top:6px;"><span class="knob"></span></div>
+    </div>
+
+    <div class="hairline" style="left:20px;top:262px;width:248px;"></div>
+    <div class="field" style="left:24px;top:268px;"><span class="cn">链路状态</span><span class="en">LINK STATE</span></div>
+    <div class="link-pill live live-only" style="top:286px;"><span class="ldot"></span><span>在线 · 参数已同步</span></div>
+    <div class="link-pill off-only" style="top:286px;"><span class="ldot"></span><span>离线 · 等待连接</span></div>
+    <div class="note" style="left:24px;top:330px;width:240px;">
+      <span class="live-only">READ 17 / 17 · FULL SCALE 12.700</span>
+      <span class="off-only">DEVICE IDLE · AUTO READ ON CONNECT</span>
+    </div>
+  </div>
+
+  <!-- ================= 02 读取与校验 ================= -->
+  <div class="card" style="left:24px;top:452px;width:288px;height:328px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">读取与校验</span><span class="csub">READBACK · FULL SCALE</span><span class="idx">02</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:248px;"></div>
+
+    <div class="field" style="left:24px;top:68px;"><span class="cn">全量程</span><span class="en">FULL SCALE</span></div>
+    <div class="fullrange live-only"><div class="frv">12.700</div><div class="fru">0x4026<br>× 100 RAW</div></div>
+    <div class="fullrange empty off-only"><div class="frv">— —</div><div class="fru">未读取<br>0x4026</div></div>
+
+    <div class="hairline" style="left:20px;top:152px;width:248px;"></div>
+    <div class="field" style="left:24px;top:162px;"><span class="cn">写入策略</span><span class="en">WRITE POLICY</span></div>
+    <div class="chain">
+      <div class="cstep live-only">写入</div><div class="carrow live-only">›</div>
+      <div class="cstep live-only">回读</div><div class="carrow live-only">›</div>
+      <div class="cstep live-only">校验</div>
+      <div class="cstep dim off-only">写入</div><div class="carrow off-only">›</div>
+      <div class="cstep dim off-only">回读</div><div class="carrow off-only">›</div>
+      <div class="cstep dim off-only">校验</div>
+    </div>
+
+    <div class="kv2" style="top:220px;"><span class="k">参数总数 PARAMS</span><span class="v">17</span></div>
+    <div class="kv2" style="top:240px;"><span class="k">回读确认 READBACK</span><span class="v ok live-only">ON ✓</span><span class="v off-only">—</span></div>
+
+    <div class="btn-ghost danger live-only" style="left:24px;top:266px;width:240px;height:34px;">恢复出厂设置</div>
+    <div class="btn-ghost off-only" style="left:24px;top:266px;width:240px;height:34px;opacity:.45;">恢复出厂设置</div>
+    <div class="note" style="left:24px;top:308px;width:240px;">下发复位帧 0x43 · 重新读取 17 项</div>
+  </div>
+
+  <!-- ================= 03 检测参数 01-08 ================= -->
+  <div class="param-card" style="left:328px;top:80px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">检测参数</span><span class="csub">DETECTION PARAMETERS</span>
+      <span class="head-meta"><b>01 – 08</b>REGISTERS</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:533px;"></div>
+
+    <!-- 01 速度挡位 -->
+    <div class="prow" style="top:72px;">
+      <div class="idx-chip">01</div>
+      <div class="plabel"><div class="cn">速度挡位</div><div class="rng">SPEED · 3 LEVELS</div></div>
+      <div class="pfield"><span class="val sel live-only">高速挡位</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 02 灵敏度等级 -->
+    <div class="prow" style="top:136px;">
+      <div class="idx-chip">02</div>
+      <div class="plabel"><div class="cn">灵敏度等级</div><div class="rng">SENSITIVITY · 6 STEPS</div></div>
+      <div class="pfield"><span class="val live-only">3</span><span class="val off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 03 二值化百分比 -->
+    <div class="prow" style="top:200px;">
+      <div class="idx-chip">03</div>
+      <div class="plabel"><div class="cn">二值化百分比</div><div class="rng">10 – 90 %</div></div>
+      <div class="pfield focus"><span class="val live-only">45</span><span class="val off-only">未读取</span><span class="unit live-only">%</span><span class="caret live-only" style="display:none;"></span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 04 滤波器数量 -->
+    <div class="prow" style="top:264px;">
+      <div class="idx-chip">04</div>
+      <div class="plabel"><div class="cn">滤波器数量</div><div class="rng">1 – 50</div></div>
+      <div class="pfield"><span class="val live-only">8</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 05 透明体示教方向 -->
+    <div class="prow" style="top:328px;">
+      <div class="idx-chip">05</div>
+      <div class="plabel"><div class="cn">透明体示教方向</div><div class="rng">TOP / BOTTOM</div></div>
+      <div class="pfield"><span class="val sel live-only">顶端</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat done live-only"><span class="a1">已校验</span><span class="a2">VERIFIED</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 06 轴方向 -->
+    <div class="prow" style="top:392px;">
+      <div class="idx-chip">06</div>
+      <div class="plabel"><div class="cn">轴方向</div><div class="rng">AXIS · 4 MODES</div></div>
+      <div class="pfield"><span class="val sel live-only">双边增量</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 07 平均采样次数 -->
+    <div class="prow" style="top:456px;">
+      <div class="idx-chip">07</div>
+      <div class="plabel"><div class="cn">平均采样次数</div><div class="rng">1 – 128</div></div>
+      <div class="pfield"><span class="val live-only">16</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 08 偏移值（脏值示例） -->
+    <div class="prow" style="top:520px;">
+      <div class="idx-chip">08</div>
+      <div class="plabel"><div class="cn">偏移值</div><div class="rng">−32.767 – 32.766</div></div>
+      <div class="pfield dirty"><span class="val live-only">0.250</span><span class="val off-only">未读取</span><span class="unit live-only">mm</span></div>
+      <div class="wbtn dirty live-only">写入</div><div class="wbtn off-only">写入</div>
+      <div class="state-dot dirty live-only"></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <div class="card-note">
+      <span class="nkey">DETECTION · 01–08</span>
+      <span class="ntext">速度 / 灵敏度决定采样；滤波与平均抑制噪声；偏移作用于输出。</span>
+    </div>
+  </div>
+
+  <!-- ================= 04 测量与通信 09-17 ================= -->
+  <div class="param-card" style="left:917px;top:80px;">
+    <div class="card-edge"></div>
+    <div class="card-head">
+      <span class="bar"></span><span class="ctitle">测量与通信</span><span class="csub">MEASUREMENT &amp; COMMUNICATION</span>
+      <span class="head-meta"><b>09 – 17</b>REGISTERS</span>
+    </div>
+    <div class="hairline" style="left:20px;top:56px;width:533px;"></div>
+
+    <!-- 09 测量内容 -->
+    <div class="prow" style="top:72px;">
+      <div class="idx-chip">09</div>
+      <div class="plabel"><div class="cn">测量内容</div><div class="rng">MEASURE · 7 MODES</div></div>
+      <div class="pfield"><span class="val sel live-only">边缘-TOP模式</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 10 工件距离 -->
+    <div class="prow" style="top:136px;">
+      <div class="idx-chip">10</div>
+      <div class="plabel"><div class="cn">工件距离</div><div class="rng">1 – 500</div></div>
+      <div class="pfield"><span class="val live-only">120</span><span class="val off-only">未读取</span><span class="unit live-only">mm</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 11 传感器距离 -->
+    <div class="prow" style="top:200px;">
+      <div class="idx-chip">11</div>
+      <div class="plabel"><div class="cn">传感器距离</div><div class="rng">1 – 500</div></div>
+      <div class="pfield"><span class="val live-only">85</span><span class="val off-only">未读取</span><span class="unit live-only">mm</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 12 通信波特率 -->
+    <div class="prow" style="top:264px;">
+      <div class="idx-chip">12</div>
+      <div class="plabel"><div class="cn">通信波特率</div><div class="rng">BAUD · 13 RATES</div></div>
+      <div class="pfield"><span class="val sel live-only">9 600</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 13 LED显示模式 -->
+    <div class="prow" style="top:328px;">
+      <div class="idx-chip">13</div>
+      <div class="plabel"><div class="cn">LED 显示模式</div><div class="rng">LED · 4 MODES</div></div>
+      <div class="pfield"><span class="val sel live-only">1P受光灯-2P测量灯</span><span class="val sel off-only">未读取</span><span class="caret"></span></div>
+      <div class="astat live-only"><span class="a1">即时</span><span class="a2">AUTO</span></div>
+      <div class="astat idle off-only"><span class="a1">未连接</span><span class="a2">OFFLINE</span></div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 14 边缘值1 -->
+    <div class="prow" style="top:392px;">
+      <div class="idx-chip">14</div>
+      <div class="plabel"><div class="cn">边缘值 1</div><div class="rng">−100 – −1</div></div>
+      <div class="pfield"><span class="val live-only">−12</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 15 边缘值2 -->
+    <div class="prow" style="top:456px;">
+      <div class="idx-chip">15</div>
+      <div class="plabel"><div class="cn">边缘值 2</div><div class="rng">1 – 100</div></div>
+      <div class="pfield"><span class="val live-only">34</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 16 TOP端量程屏蔽 -->
+    <div class="prow" style="top:520px;">
+      <div class="idx-chip">16</div>
+      <div class="plabel"><div class="cn">TOP 端量程屏蔽</div><div class="rng">0 – FULL − 1</div></div>
+      <div class="pfield"><span class="val live-only">0</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <!-- 17 BTM端量程屏蔽 -->
+    <div class="prow" style="top:584px;">
+      <div class="idx-chip">17</div>
+      <div class="plabel"><div class="cn">BTM 端量程屏蔽</div><div class="rng">0 – FULL − 1</div></div>
+      <div class="pfield"><span class="val live-only">0</span><span class="val off-only">未读取</span></div>
+      <div class="wbtn">写入</div>
+      <div class="row-hair"></div>
+    </div>
+
+    <div class="card-note">
+      <span class="nkey">MEASURE · 09–17</span>
+      <span class="ntext">TOP / BTM 屏蔽量之和须小于全量程；通信波特率写入后需复位生效。</span>
+    </div>
+  </div>
+
+  <!-- ================= 状态条 ================= -->
+  <div class="statusbar">
+    <div class="sb-left">提示：下拉选中即写入，输入项修改后按“写入”保存；每次写入均回读确认</div>
+    <div class="sb-center">LG · OPTICAL METROLOGY</div>
+    <div class="sb-right">PARAM BUS · 0x4005 – 0x4100</div>
+  </div>
+</div>
+
+<style>
+[data-conn="off"] .fullrange .fru{color:#4E6472;}
+[data-conn="off"] .link-pill{color:#8DA0AD;}
+</style>
+<script>
+  const mode = (location.hash || '#live').replace('#','');
+  const isIdle = (mode === 'idle');
+  document.body.dataset.conn = isIdle ? 'off' : 'live';
+  // 状态稿只保留当前状态对应的元素，避免两种状态叠加
+  document.querySelectorAll(isIdle ? '.live-only' : '.off-only').forEach(el => el.remove());
+  if (isIdle) {
+    document.querySelectorAll('.prow .focus, .prow .dirty, .prow .done, .prow .busy, .prow .state-dot')
+      .forEach(el => el.classList.remove('focus', 'dirty', 'done', 'busy'));
+  }
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-22 | v3.2 | 迁入 LG_Production_System 项目资料到 `projects/lg-production-system/`：`CODE_STYLE.md`（v2.7）+ `Docs/UI设计规范/`（12 份规范 + 111 张视觉稿 + 22 个 HTML/CSS 源稿）+ `Docs/协议文档/IAP升级协议实测结论.md` + `Docs/README.md`，新增资料库 README；项目档案 `projects/lg-production-system.md` 目录结构 / 参考资料改为档案内路径，`projects/README.md` 增资料库入口；项目仓库（本地 commit，未推送）删除原文件并改 README 指向档案 |
 | 2026-12-22 | v3.1 | 合并本地未推送的 8 条回写（LG_Production_System 设计器系列、波形交互闪烁、参数全量程原始值、LMS 单曲线拟合查重、Qt / C++ 类比讲解偏好）：LG 经验并入 `projects/lg-production-system.md` 经验与踩坑与反馈记录；03 增 Qt / C++ 类比讲解偏好；lms-host-app 同步单曲线查重状态 |
 | 2026-12-22 | v3.0 | 按社区最佳实践整理档案：① README 定稿「3 条硬性要求」供已读回执复述，新增维护约定（单一事实源 / 按层归位 / 精简优先）；② 更新记录迁出到本文件；③ 03 瘦身：文字排版规范移入 05，删去与 02 重复的验收条目；④ 05 去项目化：LG 专属经验移入 `projects/lg-production-system.md`，补目录；⑤ 04 去重：只留摘要 + 指针；⑥ 项目档案统一分节，模板新增「经验与踩坑」「已否决方案」 |
 | 2026-12-22 | v2.8 | 回写 LG_Production_System v1.3.0 发布（`3e43651`，tag `v1.3.0` 已 push，`Publish\LG_Production_System.exe` 单文件产物）：项目档案更新版本 / 状态 / 遗留 / 验收 / 反馈；04 同步近况与待办；05 新增「版本发布收口与最小窗口单位标签」经验 |
