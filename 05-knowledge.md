@@ -2,7 +2,7 @@
 type: knowledge
 title: 可复用经验
 description: 调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 05 · 可复用经验
@@ -39,6 +39,12 @@ updated: 2026-12-21
 - [ ] 自绘侧栏导航在最小窗口被省略号截断（「CMOS 波形」「波特率复位」）：降一档字号（10 → 9pt Caption）**同时**收窄胶囊左右留白（6 → 2.5 px×scale）加宽胶囊；只放大文字 rect 不够（GDI+ MeasureString 9pt 约 67.3px 仍大于 64.4px 可用宽）
 - [ ] 卡片副标题不要重复卡片标题：改成「内容 · 维度」式语义副标题（如「采集参数 · 读取与同步」「阶段 · 进度 · 校验」）；页头元信息同理，不重复页面标题
 - [ ] 批测关闭子窗体：子窗成为前台时 `Process.MainWindowHandle` 会指向子窗，按句柄关窗须在启动时保存主窗 hwnd，或点自绘关闭钮；重新编译前先杀 `LG_Production_System.exe`（否则 MSB3027 文件占用）
+
+## 版本发布收口与最小窗口单位标签（LG_Production_System 2026-12-22）
+
+- [ ] 发布顺序：`dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）→ `pwsh Tools/ui-audit.ps1`（20/20 PASS）→ 真实 exe 实机截图（每窗体原生 + 最小窗口）→ `git add`（排除临时 `shot.png`）→ commit → `git tag vX.Y.Z` → `git push origin master` + `git push origin vX.Y.Z` → `dotnet publish LG_Production_System\LG_Production_System.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o Publish` → 启动 `Publish\LG_Production_System.exe` 复跑截图核对
+- [ ] VS 再次重写 Designer 后会整批丢失颜色令牌注释（v1.3.0 为 1288 处）：按「同文件 HEAD 旧注释（控件.属性）+ 默认色板 RGB→令牌映射」批量补回；`DesignerSurfaceBinder` 同步改名后的控件（Up `segmentedItem3/4` → `segmentedItem1/2`），阶梯外字号吸附回合法档（Master 周期单位 `12F` → `11F`），再跑 `ui-audit.ps1` 确认 20/20
+- [ ] 96 DPI 最小窗口（minScale 0.85）下 24px 宽的 `mm` 单位标签（9pt，`LabelSensorAUnit` / `LabelSensorBUnit`）会把 `m m` 折成两行；加宽到 26px（与 `LabelSensorCUnit` 一致）修复，最小窗口回归要同时覆盖 96 DPI 与 125% DPI
 
 ## 项目目录重组（分类）注意
 
