@@ -20,6 +20,7 @@ updated: 2026-12-22
 - 已搭建 Qt 6.11.1 与 VS Code 调试环境；v1.0.0 首发 2026-05-15（update_history）
 - 排查同一产品重复拟合生成多条数据库档案的问题，增加拟合波形重复写入判断，保证拟合记录不重复
 - **单条曲线拟合查重（2026-12-22 代码已完成，待上机实测）**：新增 `code/app/sql/app_sql_calibration.h/.cpp`（`AppSqlCalibration::saveRecord / mergeCurveRecord / mergeFittingResultText`），`AuiPageCalibration::AppSqlDataSave()` 改调 `saveRecord(temp, isAllandAlone==false, CurrentFittingCurveNumber, this)`：单曲线按 serial_number_T/R → hard_id_T/R 依次查已有记录，命中则替换该曲线的 `sampling_data`（第 2*idx、2*idx+1 组）/ `test_data`（第 idx 组）/ `fitting_result`（`曲线:N` 行）后按 ID `updateData`，未命中 / 全部拟合 / 标识全空直接 `saveData`；`sync` 保留原值（远程同步只 insert）
+- **感测头信息无显示修复（2026-12-22，未提交）**：`ElementCalibrationInfo::slotsUpdateInfoTrans()` 解析 `TR_ModleCode` 的字节序反了（原按低字节=系列、高字节=型号），改成**高字节=系列代码、低字节=型号代码**，并同步修正 `onPacketReceived` 里产品校验用的 `TempSeriesCode`；实机（EB03）验证「曲线校准」「精度测试」两页感测头信息均正常显示
 
 ## 下一步
 
@@ -30,6 +31,10 @@ updated: 2026-12-22
 ## 偏好与约束
 
 - UI 逻辑与功能代码分离；高端工业仪器科技感；改动后必须实际运行核对界面；数据写入做幂等判断
+
+## 经验与踩坑
+
+- 感测头型号代号 `TR_ModleCode`（`uint16_t[2]`，[0] 发射 / [1] 接收）：**高字节 = 系列代码，低字节 = 型号代码**。实测 EB03 上报 `0x4303`（系列 0x43 / 型号 0x03）；字节序取反会匹配不到型号库，表现为「感测头信息」整块空白且无报错日志。排查这类"无显示"先在 `onPacketReceived` 临时打印一次各 `data.name / type / value` 实测值，再对照型号库「系列代码 / 型号代码」字段
 
 ## 已否决方案（不要再提）
 
@@ -43,3 +48,4 @@ updated: 2026-12-22
 ## 反馈记录
 
 - 同一产品重复拟合生成多条数据库档案 → 增加拟合波形重复写入判断；保存前按序列号 / 硬件 ID 查重、存在则追加，不新建重复记录（2026-12-22 第 2 条单曲线落地：同曲线重复拟合覆盖原记录该曲线槽位，其余曲线与原 `sync` 不动）
+- 感测头信息无显示 → `TR_ModleCode` 字节序解析反了（高字节为系列代码），对调后实机两页恢复显示（2026-12-22）
