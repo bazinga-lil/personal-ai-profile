@@ -21,7 +21,7 @@
 2. **LMS v1.1 按页面选择器写出的按钮缺 `:pressed`**：41 个 QSS 只有 15 个写过 `:pressed`（36 条规则），`bui_custom_plot_view_toolbar` / `bui_settings_item` / `bui_settings_widget` / `bui_info_list_item` / `bui_tool_bar` 为 0；`page_motor_control.qss` 的方向 / 回零 / 复位 / 舵机微调按钮用 `[objectName*="..."]` 属性选择器（特异性高于页面通用的 `AuiPageMotorControl QPushButton:pressed`），没有同前缀 `:pressed`，按下无变化；数据库头部类别导航、数据库详情预览 / 导出按钮、报告弹窗 `startButton/returnButton`、`ImageCtrlDailog QRadioButton`、`AuiPageDataModify QRadioButton`、设备信息 `.cancelBtn` 同样缺 pressed。
 3. **校准页 `#buttonMotorEN` 用 widget 级 `setStyleSheet` 上三态色**（`aui_page_calibration.cpp:2544-2573` 的 `ERROR_STYLE / WARNING_STYLE / ENABLED_STYLE`）：widget 级样式表优先级高于全局 QSS，`:hover` / `:pressed` 全部失效——按下去完全没反应。
 
-**v2.1 做法**：新增 §2.8「按键按下反馈规范」（原则 P1–P6 + 24 类按钮 / 可点控件 pressed 值表），并在 §4.2 / §4.3 / §4.4 / §5 逐页补 pressed 落点、§7.1 补 pressed 截图、§7.2 加门禁 G9 / G10、§7.3 补运行期核对、§8 补风险、§9 补待确认。**不新增令牌**：按下色全部复用现有 43 个令牌（`@accent-pressed@`、`@selection@`、`@*-bg@` 等）。**§9 第 8 条已确认（2026-12-24）：同意按 §2.8 在 LDS 之上统一增强。**
+**v2.1 做法**：新增 §2.8「按键按下反馈规范」（原则 P1–P6 + 24 类按钮 / 可点控件 pressed 值表），并在 §4.2 / §4.3 / §4.4 / §5 逐页补 pressed 落点、§7.1 补 pressed 截图、§7.2 加门禁 G9 / G10、§7.3 补运行期核对、§8 补风险、§9 补待确认。**不新增令牌**：按下色全部复用现有 43 个令牌（`@accent-pressed@`、`@selection@`、`@*-bg@` 等）。**§9 全部 8 项已确认（2026-12-24）：第 8 条按 §2.8 在 LDS 之上统一增强，第 1–7 项按推荐拍板。**
 
 | v2.1 变更点 | 位置 |
 | --- | --- |
@@ -892,19 +892,16 @@ QSS 按 LDS 写 `ElementCalibrationInfo #buttonMotorEN[motorState="enabled|warni
 - 不新增 pressed 专属令牌（按下色复用现有 43 个令牌，§2.8 P3）。
 - 不再以 LG 五级字号 / 对比度门禁 / 「每页唯一主按钮」作为硬约束（保留 3 个 `*-text` 可读性扩展为底线）。
 
-**已确认（2026-12-24）**
+**已确认（2026-12-24，用户同意 / 第 1–7 项按推荐拍板）**
 
-- **按下反馈 vs LDS 原样（v2.1）**：同意按 §2.8 在 LDS 之上统一增强。LDS 自身 5 类按钮 `:pressed` 与常态 / hover 同色（使能三态、`#logoutButton`、关闭按钮、侧栏 `BuiToolButton`、图表工具条），照搬会「按下没反应」；按下色只用现有 43 个令牌，观感仍是 LDS 一系。
-
-**待确认（开始实施前拍板）**
-
-1. **回正范围**：v1.1 已落地 8 个 commit（阶段 0 + 第 1–7 页，最新 `db0e77b`）是按 v2.0 / v2.1 逐页回正（推荐，工作量已含在 8–12.5 天），还是只保留现有实现、仅把剩余第 8–9 页按 LDS 做？（若选后者，全站风格会「半 LDS 半扁平」，不推荐）
-2. **令牌收敛**：是否同意删除 16 个 LMS 独有旧令牌（§4.1.3）并做全量改名（约 1200 处 `@token@` 引用，脚本 + 门禁可查）？推荐做；如担心风险可保留旧名为过渡别名，但不进入最终交付。
-3. **保留扩展令牌**：`chart-1..6`（LDS MATLAB 六色）、`shadow`、`success-text/warning-text/error-text`（浅色可读性）共 10 个，是否符合预期？（推荐保留；其余 9 个扩展删完）
-4. **LDS 的页间不一致**：连接块 / 状态条在校准页是「淡底描边 20px」，测试页是「实底 20px」——是否接受 LMS 逐页照 LDS 对应页（推荐）？还是全站统一取校准页淡底描边一种？
-5. **主操作按钮同色**：校准 / 测试页「启动 / 停止」照 LDS 同为 accent 实底（推荐，与 LDS 一致）；如需区分，仅把停止改为 `btnType=secondary`（4px 圆角次按钮），但会偏离 LDS 一档。
-6. 数据库页头部按 LDS 由「工具条卡 + 分段胶囊 + 类别色条」回正为「`bg-elevated` 头部条 + 文字导航 + 10px accent 左条」，是否同意？
-7. 第 8 / 9 页实机基线补拍与「异常退出」复现（§7.3，0.5 天，含在第 8 页预估内），是否继续按 v1.1 前置要求执行？
+1. **回正范围**：v1.1 已落地 8 个 commit（阶段 0 + 第 1–7 页，最新 `db0e77b`）**全部按 v2.1 逐页回正**（工作量已含在 8–12.5 天），不保留「半 LDS 半扁平」的中间态。
+2. **令牌收敛**：**删除 16 个 LMS 独有旧令牌**（§4.1.3）并全量改名（约 1200 处 `@token@` 引用，脚本 + 门禁可查）；不保留过渡别名。
+3. **保留扩展令牌**：保留 `chart-1..6`（LDS MATLAB 六色）、`shadow`、`success-text/warning-text/error-text`（浅色可读性）共 10 个；其余 9 个扩展删完。
+4. **LDS 的页间不一致**：**LMS 逐页照 LDS 对应页**（校准页连接块 / 状态条淡底描边 20px、测试页实底 20px），不在全站强行统一。
+5. **主操作按钮同色**：校准 / 测试页「启动 / 停止」**照 LDS 同为 accent 实底**，不把停止改次按钮。
+6. **数据库页头部**：按 LDS 回正为「`bg-elevated` 头部条 + 文字导航 + 10px accent 左条」。
+7. **第 8 / 9 页实机基线**：按 §7.3 补拍基线并复现「异常退出」（0.5 天，含在第 8 页预估内）。
+8. **按下反馈 vs LDS 原样（v2.1）**：同意按 §2.8 在 LDS 之上统一增强。LDS 自身 5 类按钮 `:pressed` 与常态 / hover 同色（使能三态、`#logoutButton`、关闭按钮、侧栏 `BuiToolButton`、图表工具条），照搬会「按下没反应」；按下色只用现有 43 个令牌，观感仍是 LDS 一系。
 
 ---
 
