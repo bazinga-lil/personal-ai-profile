@@ -27,7 +27,7 @@ updated: 2026-12-24
 
 - **UI 美化设计方案 v2.1 + 可行性分析 v2.0（2026-12-24，已确认 §9-8）**：用户反馈「按键按下要有显示反应，有的按键按下都不知道」，v2.1 在 v2.0 正文上新增 §2.8「按键按下反馈规范」——实测三类根因（① LDS 自身 5 类按钮 `:pressed` 与常态/hover 同色；② LMS 41 个 QSS 仅 15 个有 `:pressed`/36 条，页面 `#id` 属性选择器特异性压掉 `bui_common.qss` 通用 `:pressed`；③ 校准页 `#buttonMotorEN` 内联 `setStyleSheet` 屏蔽 `:hover/:pressed`）+ 硬规则 P1–P6（可点即反馈 / 反色序 / 只用 43 令牌 / 1px 下沉（固定尺寸不做）/ 禁状态按钮内联 setStyleSheet / 同前缀同特异性）+ 24 类可点控件 pressed 值表 + `#buttonMotorEN` 最小改法（`motorState` 动态属性 + unpolish/polish）；同步逐节 pressed 落点、§7.1 每页拍 pressed 截图 ≥3 张、§7.2 门禁 G9/G10、§7.3 实按核对、§8 风险 4 条、工作量 7.5–12 → **8–12.5 人天**；可行性分析重写 v2.0（261 行：S1–S10 结论、§4 LMS 独有功能清单、T0–T9 技术方案、8.5–13 人天）；**2026-12-24 用户确认：§9 全部 8 项已拍板**——第 1–7 项按推荐（① v1.1 已落地 8 commit 全部回正；② 删 16 个 LMS 旧令牌并全量改名；③ 保留 10 个扩展令牌；④ LDS 页间不一致逐页照对应页；⑤ 启动/停止同为 accent 实底；⑥ 数据库页头部按 LDS 回正；⑦ 第 8/9 页基线补拍 + 异常退出复现），第 8 条按 §2.8 在 LDS 之上统一增强按下反馈；尚未改 LMS 工程代码
 
-- **代码规范 v1.0（2026-12-24，已落盘工程根 `CODE_STYLE.md`，未提交）**：参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写（10 章 + 附录 A/B/C）——文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志（`DrvLogQ` → glog）/ 界面（43 令牌、`:pressed` P1–P6、G1–G10、信息暴露边界）/ 自动校验；含实测基线（`f803163`：235 个手写源文件、43 令牌、41 个 QSS、`NULL` 43 处、`SIGNAL/SLOT` 0 处）与存量整改清单
+- **代码规范 v1.0（2026-12-24，仅归档 AI 档案 `projects/lms-host-app/CODE_STYLE.md`，不入项目仓库）**：参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写（10 章 + 附录 A/B/C）——文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志（`DrvLogQ` → glog）/ 界面（43 令牌、`:pressed` P1–P6、G1–G10、信息暴露边界）/ 自动校验；含实测基线（`f803163`：235 个手写源文件、43 令牌、41 个 QSS、`NULL` 43 处、`SIGNAL/SLOT` 0 处）与存量整改清单
 
 ## 下一步
 
@@ -58,7 +58,7 @@ updated: 2026-12-24
 - 2026 年度述职报告（第 3 条成绩）；2026 全年工作日报（邮件）
 - 工程内 `README.md`、`update_history.md`、`待修改.md`、`doc/架构与安全评估报告.md`、`doc/页面.drawio`、`doc/帮助文档/开发者文档/设置系统/设置系统说明.md`
 - UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.1 对齐 LDS 同风格 + 按键按下反馈 + 可行性分析 v2.0 + 现状基线截图 `视觉稿/现状基线_20261224/`）
-- 代码规范：`projects/lms-host-app/CODE_STYLE.md`（v1.0，2026-12-24；与工程根 `CODE_STYLE.md` 同源）
+- 代码规范：`projects/lms-host-app/CODE_STYLE.md`（v1.0，2026-12-24；仅归档 AI 档案，不入项目仓库）
 
 ## 反馈记录
 

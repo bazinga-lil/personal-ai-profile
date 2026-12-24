@@ -1,6 +1,6 @@
 # LMS 上位机 · 项目资料库
 
-> 项目状态、经验与反馈见 [../lms-host-app.md](../lms-host-app.md)。`CODE_STYLE.md` 与项目仓库根同名文件同源；UI 设计规范归档于本资料库 `Docs/UI设计规范/`。
+> 项目状态、经验与反馈见 [../lms-host-app.md](../lms-host-app.md)。本资料库仅归档在个人 AI 档案：`CODE_STYLE.md` 为 LMS 代码规范 v1.0（2026-12-24，不入项目仓库）；UI 设计规范归档于 `Docs/UI设计规范/`。
 
 ## 目录
 
@@ -11,5 +11,5 @@
 
 ## 路径约定
 
-- 目录结构保持项目仓库原样（`CODE_STYLE.md` + `Docs/UI设计规范/...`）；规范文档内以 `Docs/...` 开头的路径，均以本目录（`projects/lms-host-app/`）为根解析。
+- `CODE_STYLE.md` 只存个人 AI 档案、不入项目仓库；规范文档内以 `Docs/...` 开头的路径，均以本目录（`projects/lms-host-app/`）为根解析。
 - 资料修改后同步更新对应 `README.md` 与本索引；项目代码的状态、踩坑写回 [../lms-host-app.md](../lms-host-app.md)。
