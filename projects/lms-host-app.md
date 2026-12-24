@@ -25,9 +25,11 @@ updated: 2026-12-24
 
 - **UI 美化设计方案 v2.0（2026-12-24 重写，取代 v1.1）**：要求「跟 LDS 上位机同一个风格」，改为以 LDS v1.3.1「工业风 · 令牌化」为唯一风格基准——令牌收敛 LDS 33 + 10 扩展 = 43 个（§4.1）、`bui_common.qss`/外壳/弹窗照 LDS、9 页逐页对照 LDS 对应页 QSS；v1.1 已落地 8 个 commit（阶段 0 + 第 1–7 页：曲线校准、图像显示、精度测试、数据库、更改数据、电机控制、用户登录）全部列入回正清单，第 8–9 页（设备信息、设置）按 LDS 重做；10 个 commit、7.5–12 人天；可行性分析 v1.0 加归档说明；资料库 `projects/lms-host-app/Docs/UI设计规范/README.md` 已更新
 
+- **UI 美化设计方案 v2.1 + 可行性分析 v2.0（2026-12-24，已确认 §9-8）**：用户反馈「按键按下要有显示反应，有的按键按下都不知道」，v2.1 在 v2.0 正文上新增 §2.8「按键按下反馈规范」——实测三类根因（① LDS 自身 5 类按钮 `:pressed` 与常态/hover 同色；② LMS 41 个 QSS 仅 15 个有 `:pressed`/36 条，页面 `#id` 属性选择器特异性压掉 `bui_common.qss` 通用 `:pressed`；③ 校准页 `#buttonMotorEN` 内联 `setStyleSheet` 屏蔽 `:hover/:pressed`）+ 硬规则 P1–P6（可点即反馈 / 反色序 / 只用 43 令牌 / 1px 下沉（固定尺寸不做）/ 禁状态按钮内联 setStyleSheet / 同前缀同特异性）+ 24 类可点控件 pressed 值表 + `#buttonMotorEN` 最小改法（`motorState` 动态属性 + unpolish/polish）；同步逐节 pressed 落点、§7.1 每页拍 pressed 截图 ≥3 张、§7.2 门禁 G9/G10、§7.3 实按核对、§8 风险 4 条、工作量 7.5–12 → **8–12.5 人天**；可行性分析重写 v2.0（261 行：S1–S10 结论、§4 LMS 独有功能清单、T0–T9 技术方案、8.5–13 人天）；**2026-12-24 用户同意：§9 第 8 条（按 §2.8 在 LDS 之上统一增强按下反馈）已确认**，其余 7 项待拍板；尚未改 LMS 工程代码
+
 ## 下一步
 
-- 按《LMS 上位机 UI 美化设计方案》v2.0 落地：先确认方案 §9 的 7 个待确认项（回正范围、令牌收敛、保留 10 个扩展令牌、LDS 页间不一致逐页照、启动/停止同色、数据库头部回正、第 8/9 页基线补拍）→ 阶段 0R 令牌 43 个 + `bui_common.qss` + 外壳 + 弹窗 → 第 1R–7R 页按 §5 回正（保留 `addThemeListener`、`applyThemeTokens()`、空态与布局改善）→ 第 8 页设备信息 → 第 9 页设置 + 公共弹窗收尾；每页独立 commit、深浅主题 + LDS 并排截图验收
+- 按《LMS 上位机 UI 美化设计方案》v2.1 落地：先确认方案 §9 其余 7 个待确认项（第 8 条按下反馈已确认，按 §2.8 在 LDS 之上统一增强）→ 阶段 0R 令牌 43 个 + `bui_common.qss` + 外壳 + 弹窗 → 第 1R–7R 页按 §5 回正（保留 `addThemeListener`、`applyThemeTokens()`、空态与布局改善；逐页补 `:pressed`、删 `#buttonMotorEN` 内联样式改 `motorState` 动态属性）→ 第 8 页设备信息 → 第 9 页设置 + 公共弹窗收尾；每页独立 commit、深浅主题 + LDS 并排截图 + 每页 ≥3 张 pressed 截图 + 实按核对（G9/G10 门禁）验收
 - 上机实测单曲线拟合入库并勾掉 `待修改.md` 第 2 条（改动未 commit，分支 `faeture/LZL-重构UI`）
 - `待修改.md` 余项：3 多曲线同类需求（注释中）；4 拟合完成后型号保存与免断电显示（需上机验证）；1 电机控制已完成
 - 2027：数据库一致性优化与拟合数据追溯，配合生产系统的数据导出需求
@@ -43,6 +45,7 @@ updated: 2026-12-24
 - QSS 已全量令牌化（40 个 QSS / 1114 处令牌 / 0 处硬编码 hex），但页面层仍有裸选择器（`AuiPageCalibration *`、页面级 `QWidget {}` / `QLabel {}`）与 cpp 内硬编码色（设备信息 HTML、数据库迷你图与 8 色表、精度测试 MATLAB 曲线色与纯黄行高亮 `#FFFF00`）——改某页 QSS 前先查选择器作用域与 cpp 内联色，否则颜色改了不生效或污染整页
 - 主题是实时切换的：`BuiStyleFile::initFromSettings` 订阅 `DrvSettings::signalSettingsChanged` → `setTheme()`（`bui_style_file.cpp:393/523`），但 `setTheme()` 只重载已登记控件的 QSS、无页面回调，C++ 里的 `QPen/QColor`、内联 `setStyleSheet` 常量与设备信息页 HTML 不会跟着变（`resolveTokens` 只是解析器）；`loadStyleFile` 的 `m_stylefileNames` 是 `QMap<QWidget*,QString>` 单值，主窗体已登记 `bui_title_bar.qss`，公共 QSS 不能挂主窗体，落点是未登记 QSS 的 `BuiToolPage`（centralWidget）。UI 美化落地前先看方案 v2.0 的 §3.4 与 §1.2 边界
 - 「跟 LDS 同风格」≠ 换 LDS 色板：v1.1 用 LG 方法（五级字号、去实底横幅、每页唯一主按钮、统一 4px/32px）落地到第 1–7 页后被判定不像 LDS（浅底左色条横幅、13px 连接胶囊、描边次按钮）；v2.0 回正时保留 Stage 0 基础设施（`addThemeListener`、`applyThemeTokens`、`bui_common.qss` 落点）与空态/布局改善，只把视觉层改回 LDS 形态（实底 26px 横幅、20px 状态块、accent 实底按钮、QGroupBox 6px + 14px bold 标题、LDS 三套字体栈）
+- 按键「按下没反应」三类根因（v2.1 §2.8，改/查 QSS 前先核对）：① 基准 LDS 自身就有 5 类按钮 `:pressed` 与常态/hover 同色（使能三态、`#logoutButton`、关闭按钮、侧栏 `BuiToolButton`、图表工具条），不能盲目照抄，按下必须与 hover 拉开；② LMS 41 个 QSS 仅 15 个有 `:pressed`（36 条），且页面 `#id[prop=...]` 属性选择器特异性高于 `bui_common.qss` 的 `QPushButton:pressed`，把通用按下态压掉，同前缀控件需同特异性补 `[prop=...]:pressed`；③ 校准页 `slotsUpdateButtonStates` 对 `#buttonMotorEN` 内联 `setStyleSheet` 会整个屏蔽 QSS 的 `:hover/:pressed`，状态色改用动态属性 `motorState`（改属性后 `unpolish/polish`）。规范：可点即有按下反馈、按下色反色序（primary 常态 accent-pressed → 按下 accent；默认态 → `@bg-active@` / accent 类 `@accent-pressed@`）、只用 43 令牌、禁状态按钮内联 setStyleSheet、固定尺寸控件不做 1px 下沉
 
 ## 已否决方案（不要再提）
 
@@ -52,10 +55,11 @@ updated: 2026-12-24
 
 - 2026 年度述职报告（第 3 条成绩）；2026 全年工作日报（邮件）
 - 工程内 `README.md`、`update_history.md`、`待修改.md`、`doc/架构与安全评估报告.md`、`doc/页面.drawio`、`doc/帮助文档/开发者文档/设置系统/设置系统说明.md`
-- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.0 对齐 LDS 同风格 + 可行性分析历史归档 + 现状基线截图 `视觉稿/现状基线_20261224/`）
+- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.1 对齐 LDS 同风格 + 按键按下反馈 + 可行性分析 v2.0 + 现状基线截图 `视觉稿/现状基线_20261224/`）
 
 ## 反馈记录
 
 - 同一产品重复拟合生成多条数据库档案 → 增加拟合波形重复写入判断；保存前按序列号 / 硬件 ID 查重、存在则追加，不新建重复记录（2026-12-22 第 2 条单曲线落地：同曲线重复拟合覆盖原记录该曲线槽位，其余曲线与原 `sync` 不动）
 - 感测头信息无显示 → `TR_ModleCode` 字节序解析反了（高字节为系列代码），对调后实机两页恢复显示（2026-12-22）
 - UI 美化落地后观感「不像 LDS」（只取配色 + LG 方法论做成扁平卡片）→ 方案重写 v2.0，以 LDS 源码为唯一风格基准逐页复刻，v1.1 已落地页按回正清单改回（2026-12-24）
+- 按键按下无显示反馈（「有的按键按下都不知道」）→ 方案 v2.1 新增 §2.8 按下反馈规范 + 24 类控件 pressed 值表 + 门禁 G9/G10 + 每页 pressed 截图验收；用户 2026-12-24 同意按 §2.8 在 LDS 之上统一增强（§9-8 已确认）

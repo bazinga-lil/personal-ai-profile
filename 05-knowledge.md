@@ -112,6 +112,12 @@ updated: 2026-12-24
 - [ ] 目标系统自身页间不一致（如校准页淡底描边状态块 vs 测试页实底）时逐页照对应页、不在全站强行统一；目标没有而自研必需的扩展（图表六色、浅色可读性文字色）单列「扩展令牌」，不混入基础集
 - [ ] 旧方案已落地的页面逐页列「回正清单」（基准值 → 当前值 → 改法），保留基础设施（主题监听、QSS 落点、空态与布局改善），只回正视觉层，不推倒重来
 
+## Qt QSS 按键按下反馈（`:pressed`）
+
+- [ ] `:pressed` 必须当独立状态逐类定义并验收，不能假设「有 hover 就有 pressed」：照抄目标系统 QSS 时先查它的 `:pressed` 是否与常态 / hover 同色（同色等于没反馈）；按下色与 hover 拉开（反色序：accent 实底常态 `accent-pressed` → 按下 `accent`，默认态按下 `bg-active` / `selection`），只用现有令牌、不新增 pressed 专属令牌
+- [ ] 三类「按下没反应」根因：① 基准自身 `:pressed` 同色；② 页面 `#id[prop=...]` 属性选择器特异性压掉通用 `QPushButton:pressed`（同前缀控件要同特异性补 `:pressed`）；③ 控件级 `setStyleSheet` 内联样式会整个屏蔽 QSS 的 `:hover/:pressed`（状态色改走动态属性 + `unpolish/polish`）
+- [ ] 验收：静态门禁统计可点控件 QSS 的 `:pressed` 覆盖（0 条即缺口），运行期每页实按截图 ≥3 张（主按钮 / 次按钮 / 图标或开关）
+
 ## 自绘控件整图缓存：视图变化必须清缓存（WinForms / Qt 通用）
 
 - [ ] 自绘波形 / 图表控件若用了整图缓存（缓存 `Bitmap` + `IsCacheValid`，`OnPaint` 有有效缓存就直接贴图），滚轮缩放 / 拖动平移 / 双击复位改完可见窗口只调 `Invalidate()` 不够：`OnPaint → EnsureChartCache` 见缓存有效仍贴旧图，画面不重画

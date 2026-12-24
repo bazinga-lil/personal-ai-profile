@@ -3,7 +3,7 @@
 > 适用范围：`LMS_Production_System`（Qt 6.11.1 / C++17 / CMake / QSS 令牌化双主题样式系统）
 > 风格基准：**LDS 上位机 v1.3.1 的「工业风 · 令牌化」视觉体系**——同一套令牌（名 + 值）、同一套组件形态、同一套字体字号与圆角阶；LDS 有对应页面的，逐页照 LDS 对应页的 QSS 复刻；LMS 独有页面（图像显示、更改数据）按同一语言补齐
 > 硬约束：只改 UI 层（QSS / 令牌 / 控件样式、字体、间距、圆角、布局常数与纯展示文案），**不改业务逻辑、不改信号槽与交互流程、不改数据结构、不引入新依赖**
-> 状态：**v2.0 重写版（2026-12-24）——取代 v1.1**；v1.1 的 LG 方法论路线不再执行
+> 状态：**v2.1（2026-12-24）——在 v2.0 基础上补 §2.8「按键按下反馈规范」**；v2.0 重写版取代 v1.1，v1.1 的 LG 方法论路线不再执行
 > 代码基线：`faeture/LZL-重构UI` @ `db0e77b`（2026-12-24 14:04）。该分支已含 v1.1 路线的阶段 0 与第 1–7 页提交（`348d831`、`057296b`、`ab8e8e4`、`0c4328a`、`afc8326`、`9cfa8cf`、`6984ab4`、`db0e77b`）；工作区另有未提交改动（`aui_select_*dialog.cpp`、`aui_status_bar.*`、`app_communication.*`、`global_settings.json` 等，含业务改动与 UI 侧残留）→ 这些已落地样式均已列入本方案 §3、§5 的「回正」对象
 > 参考基线：LDS v1.3.1 @ `56d7c65`（detached HEAD；登录页最新重构 `528a109`，2026-11-02）
 > 配套文档：《LMS 上位机 UI 美化设计方案 可行性分析》v1.0 对应 v1.1，作历史归档；其中仍有效的技术结论（主题切换边界、QSS 落点、Qt 6 属性限制）已并入 §3.4 / §7 / §8
@@ -11,7 +11,29 @@
 
 ---
 
-## 修订记录（v2.0 · 2026-12-24）
+## 修订记录
+
+### v2.1（2026-12-24）· 按键按下反馈补充
+
+**为什么补**：实测反馈「按键按下要有显示反应，有的按键按下不知道」。核查（LMS `db0e77b` / LDS `56d7c65` 源码）确认不是个别样式，而是三类系统性缺口：
+
+1. **LDS 基准自身就没把「按下」当独立状态**：电机页使能三态 `:pressed` 色值 = 常态色值；登录页 `#logoutButton:pressed` = `@error@`（= 常态）；标题栏关闭按钮 hover / pressed 同为 `@close-hover@`；侧栏 `bui_tool_button.qss`、图表工具条 `bui_custom_plot_view_toolbar.qss` 无 `:pressed`。v2.0 逐值照搬会把「按下没反应」原样带进 LMS。
+2. **LMS v1.1 按页面选择器写出的按钮缺 `:pressed`**：41 个 QSS 只有 15 个写过 `:pressed`（36 条规则），`bui_custom_plot_view_toolbar` / `bui_settings_item` / `bui_settings_widget` / `bui_info_list_item` / `bui_tool_bar` 为 0；`page_motor_control.qss` 的方向 / 回零 / 复位 / 舵机微调按钮用 `[objectName*="..."]` 属性选择器（特异性高于页面通用的 `AuiPageMotorControl QPushButton:pressed`），没有同前缀 `:pressed`，按下无变化；数据库头部类别导航、数据库详情预览 / 导出按钮、报告弹窗 `startButton/returnButton`、`ImageCtrlDailog QRadioButton`、`AuiPageDataModify QRadioButton`、设备信息 `.cancelBtn` 同样缺 pressed。
+3. **校准页 `#buttonMotorEN` 用 widget 级 `setStyleSheet` 上三态色**（`aui_page_calibration.cpp:2544-2573` 的 `ERROR_STYLE / WARNING_STYLE / ENABLED_STYLE`）：widget 级样式表优先级高于全局 QSS，`:hover` / `:pressed` 全部失效——按下去完全没反应。
+
+**v2.1 做法**：新增 §2.8「按键按下反馈规范」（原则 P1–P6 + 24 类按钮 / 可点控件 pressed 值表），并在 §4.2 / §4.3 / §4.4 / §5 逐页补 pressed 落点、§7.1 补 pressed 截图、§7.2 加门禁 G9 / G10、§7.3 补运行期核对、§8 补风险、§9 补待确认。**不新增令牌**：按下色全部复用现有 43 个令牌（`@accent-pressed@`、`@selection@`、`@*-bg@` 等）。**§9 第 8 条已确认（2026-12-24）：同意按 §2.8 在 LDS 之上统一增强。**
+
+| v2.1 变更点 | 位置 |
+| --- | --- |
+| 新增 §2.8 按键按下反馈规范（P1–P6 + 24 类可点控件 pressed 值表） | §2.8 |
+| `bui_common.qss` 四类按钮 pressed + 1px 下沉；复选框 / 单选框 / 下拉箭头 / 表头按下态 | §4.2 |
+| 标题栏窗口按钮 / 关闭按钮 / 侧栏 `BuiToolButton` pressed 值（修正 LDS 按下同色） | §4.3 |
+| 弹窗 / 图表工具条 / 设置项 / 信息列表的 pressed 值 | §4.4、§5 第 9 页 |
+| 第 1–8 页逐页 pressed 落点（含 motor 属性选择器、数据库导航 / 导出 / 报告、登录页、设备信息） | §5 |
+| 禁用状态按钮内联 `setStyleSheet`（改动态属性 + QSS）；加 G9 / G10 门禁与 pressed 截图 | §1.2、§7.1–7.3、§8、§9 |
+| 工作量：0R 1.5–2 → 2–2.5 天，合计 7.5–12 → 8–12.5 人天 | §0、§6 |
+
+### v2.0（2026-12-24）· 重写
 
 **为什么重写**：v1.1 只取了 LDS 的**调色板**，方法体系用的是 LG（五级字号阶梯、对比度门禁、「每页唯一主按钮」、去实底横幅、统一 4px 圆角 / 32px 控件 / bg-elevated 卡片）。按 v1.1 落地的阶段 0 与第 1–7 页（`348d831`…`db0e77b`）实际观感多数是「现代扁平卡片」，已明显偏离 LDS 的「工业风 · 令牌化」：型号名横幅从 LDS 的 26px 实底大横幅变成了浅底左色条卡片；连接状态从 20px 块变成 13px 胶囊；启动/停止从同为 accent 实底变成「主 + 描边次」32px 小按钮；分组标题统一成 16px/600；数据字号整体变小；圆角、字重、控件高度全部走 LG 五级体系。**v2.0 以 LDS 源码为唯一风格基准重写**：回到「同一套令牌 + 同一套组件形态 + 同一套字体字号圆角」。
 
@@ -40,14 +62,16 @@
 **结论：LMS 不缺色板，缺的是「LDS 那套组件形态 + 字体字号 + 圆角」的同风格复刻。**
 
 - LMS 与 LDS 代码同源、令牌机制相同、色值大半同值；v1.1 用 LG 方法论「改良」出来的现代扁平样式，恰恰是与 LDS 风格相差最远的部分（§3）。
-- v2.0 分三步（共 10 个 commit，**7.5–12 人天**）：
+- v2.0 / v2.1 分三步（共 10 个 commit，**8–12.5 人天**；含 v2.1 按键按下反馈补齐）：
   1. **阶段 0R｜令牌与公共样式回正**：令牌收敛到 LDS 33 + 10 扩展 = 43 个；重写 `bui_common.qss` 为 LDS 默认（主按钮 accent、输入 14px / `bg-input` / 4px、表格 `bg-panel` / 13px / radius 6）；外壳（标题栏 / 侧栏 / 状态栏）、弹窗 / 菜单 / 输入框 / 图表预览照 LDS 值。
   2. **第 1R–4R 页｜已落地页回正**：曲线校准、图像显示、精度测试、数据库按 LDS 对应页恢复实底横幅、20px 连接块、LDS 字号 / 字体 / 圆角 / 按钮；保留空态、布局与图表主题刷新设施。
   3. **第 5R–7R 页｜已落地页回正 + 第 8–9 页｜未动页按 LDS 做**：更改数据、电机控制、用户登录按 LDS 对应页回正；设备信息、设置按 LDS 重做（+ 公共弹窗收尾）。
 
+- **v2.1 补充｜按键按下反馈**：所有可点按钮（主 / 次 / ghost / danger / 语义实底 / 淡底三态 / 侧栏 / 标题栏 / 图表工具条 / 分段 / 复选框）必须有肉眼可辨的 `:pressed` 反馈（§2.8，原则 P1–P6）；LDS 自身「按下同色」的按钮（使能三态、`#logoutButton`、关闭按钮、侧栏、工具条）按 §2.8 统一增强；`#buttonMotorEN` 等状态按钮禁用 widget 级 `setStyleSheet`，改用动态属性 + QSS（否则 `:hover/:pressed` 永久失效）。
+
 | 阶段 | 页面 | LDS 基准 | 预估 |
 | --- | --- | --- | --- |
-| 0R | 令牌收敛 + 公共 QSS + 外壳 + 弹窗 / 图表控件 | `bui_style_file.cpp`、`page_data_modify.qss`、`aui_page_calibration/test/motor_control`、`bui/title_bar`、`bui/tool_bar`、`bui/message`、`aui/status_bar`、`bui/plot` | 1.5–2 天 |
+| 0R | 令牌收敛 + 公共 QSS + 外壳 + 弹窗 / 图表控件 + 按下反馈（§2.8） | `bui_style_file.cpp`、`page_data_modify.qss`、`aui_page_calibration/test/motor_control`、`bui/title_bar`、`bui/tool_bar`、`bui/message`、`aui/status_bar`、`bui/plot` | 2–2.5 天 |
 | 1R | 曲线校准 `AuiPageCalibration` | `aui/page/page_calibration/aui_page_calibration.qss` | 0.5–1 天 |
 | 2R | 图像显示 `AuiPageImage` | `aui/page/page_image/aui_page_image.qss`（LDS 已登记未加载，作风格参考） | 0.5 天 |
 | 3R | 精度测试 `AuiPageTest` | `aui/page/page_accuracy_test/aui_page_test.qss` + `aui_page_test_table.qss` | 0.5–1 天 |
@@ -57,7 +81,7 @@
 | 7R | 用户登录 `AuiPageUserLogin` | `aui/page/page_user_login/aui_page_user_login.qss`（LDS 最新版） | 0.5 天 |
 | 8 | 设备信息 `AuiPageDeviceInfo` | `aui/page/page_device_info/aui_page_device_info.qss` | 1–1.5 天（含补基线） |
 | 9 | 设置 `AuiPageGlobalSettings` + 公共弹窗收尾 | `bui/settings/*.qss` + `bui/message/*.qss` | 0.5–1 天 |
-| 合计 | | | **7.5–12 人天** |
+| 合计 | | | **8–12.5 人天** |
 
 ---
 
@@ -78,7 +102,7 @@
 | --- | --- | --- |
 | QSS | `code/ui/meteral/qss/**/*.qss` 全部可改（含 v1.1 新加的 `bui/common/bui_common.qss`）；合并选择器、删除 v1.1 自建规则（`role` / `btnSize` 死规则） | 不改 `objectName` 里的业务对象名；不删控件 |
 | 令牌 | `code/ui/base_ui/style_cfg/bui_style_file.cpp` 的 `s_darkPalette / s_lightPalette`：按 §4.1 改名 / 删除 / 调整值 / 新增 LDS 图标令牌；保留 Stage 0 已加的 `addThemeListener` / `notifyThemeChanged` | 不改 `resolveTokens` / `loadStyleFile` 原有语义与 `refreshStyleFile` 链路；不新增通知机制（复用现有） |
-| UI 控件代码 | `code/ui/app_ui/**`、`code/ui/base_ui/**` 中仅限：颜色（`QColor`/`QPen`/`QBrush`）、字体、尺寸 / 间距 / 圆角 / 拉伸常数、`btnType` / `stateColor` / `isEnabled` / `isReady` / `motorState` 等动态属性、纯展示文案与空态 `QLabel`、新增纯展示容器（如 `#loginCard`）；复用现有 `BuiCustomPlot::applyThemeTokens()`（Stage 0 已加，`bui_custom_plot.cpp:929`） | **不改** `code/app/**`、`code/drv/**`、`code/cfg/**`、`code/lib/**`；不改信号槽连接、业务判断、数据结构、数据库与通信；不改 `code/app/main.cpp` |
+| UI 控件代码 | `code/ui/app_ui/**`、`code/ui/base_ui/**` 中仅限：颜色（`QColor`/`QPen`/`QBrush`）、字体、尺寸 / 间距 / 圆角 / 拉伸常数、`btnType` / `stateColor` / `isEnabled` / `isReady` / `motorState` 等动态属性、纯展示文案与空态 `QLabel`、新增纯展示容器（如 `#loginCard`）；复用现有 `BuiCustomPlot::applyThemeTokens()`（Stage 0 已加，`bui_custom_plot.cpp:929`） | **不改** `code/app/**`、`code/drv/**`、`code/cfg/**`、`code/lib/**`；不改信号槽连接、业务判断、数据结构、数据库与通信；不改 `code/app/main.cpp`；**不得用 widget 级 `setStyleSheet` 给按钮 / 状态控件上色**（优先级高于全局 QSS，会屏蔽 `:hover/:pressed`；状态色改用动态属性 + `unpolish/polish`，纯展示 `QLabel` 例外，§2.8 P5） |
 | 布局 | 允许页内新增仅作展示的容器、调整控件父子归属、`stretch` / `setSpacing` / `setContentsMargins` / 列宽上下限等常数与纯展示文案；**优先复用现有容器 objectName**，确需新增容器时在「实施记录」写明新增容器与父级 | **不删控件 / 功能按钮**、不改交互流程、不改变页面入口位置 |
 | 运行期属性 | 动态属性赋值变化后必须 `style()->unpolish(q)` + `style()->polish(q)`（现有写法：`aui_page_motor_control.cpp`、`aui_status_bar.cpp`）；仅状态变化时触发 | 不在 20Hz 刷新槽内 `setStyleSheet` / `resolveTokens` / repolish |
 | 依赖 | 无 | 不新增第三方库、不改 CMake 依赖 |
@@ -95,6 +119,7 @@
 6. **性能回归**：改动页的周期刷新（曲线 / 精度测试页 20Hz）间隔与 CPU 占用对比改动前无明显劣化；刷新槽内无 `setStyleSheet` / `resolveTokens` / repolish。
 7. 按 §7 验收清单逐条勾选，截图归档 `视觉稿/验收/<页面>_<日期>/`。
 8. 每页一个 commit，message：`style(ui): <页面名>页面对齐 LDS 风格（不改业务逻辑）`；回正页写 `style(ui): <页面名>页面回正为 LDS 风格`。
+9. **按键反馈**：该页每个可见可点按钮在「常态 → hover → 按住 pressed → 松开」下都有可辨变化（§2.8）；重点按钮按住截图归档，**不允许任何按钮「按下无反应」**。
 
 ---
 
@@ -199,6 +224,8 @@
 | **图表**（`bui_custom_plot_preview.qss` + `aui_page_database_info` 等） | `qproperty-BGColor: transparent`；轴 / 刻度 `@border-strong@`；刻度标签 `@fg-secondary@`；网格 `@grid-line@` 实线；零线 `@border@` 实线；图例 `@fg-secondary@` 无边框 |
 | **滚动条**（`page_data_modify.qss` 等） | 轨道透明、宽 / 高 8px；滑块 `@scrollbar@` radius 4px，`min-width/min-height:20px`；hover `@scrollbar-hover@`；无箭头按钮 |
 
+> **v2.1 说明**：上表是 LDS 原样值。LDS 自身有一批按钮 `:pressed` 与常态 / hover 同色（语义实底三态、`#logoutButton`、标题栏关闭按钮、侧栏 `BuiToolButton`、图表工具条按钮），照搬会「按下没反应」；**v2.1 在 §2.8 对按下反馈做统一增强**，除 §2.8 明确列出的偏离外，其余值仍照 LDS。
+
 ### 2.4 字体与字号（LDS 档位）
 
 **字体栈（3 套，全项目只许这 3 套）**
@@ -269,6 +296,97 @@
 | 异常 / 高亮行 | `@warning-bg@` 底 + `@fg@` 文字（废除纯黄 `#FFFF00`）；选中行 `@selection@` + `@fg@` |
 | 空态 | 居中 13px `@fg-secondary@`，如「暂无数据，点击右侧「读取图像」」 |
 | 落点 | 轴 / 刻度 / 网格 / 图例统一由 `BuiCustomPlot::applyThemeTokens()`（Stage 0 已加）设置；页面只负责数据曲线 / 柱 / 阈值线的 `QColor`（从 `chart-*` / `error` 用 `BuiStyleFile::resolveTokens` 取色，注册 `BuiStyleFile::addThemeListener` 在主题切换时重设） |
+
+### 2.8 按键按下反馈规范（v2.1 新增，LDS 之上的统一补充）
+
+**问题实测**（LMS `db0e77b` / LDS `56d7c65`）：
+
+- **LDS 基准自身**没有把「按下」当独立状态：`aui_page_motor_control.qss` 的 `Enable` 三态 `:pressed` 色值 = 常态色值；`aui_page_user_login.qss` 的 `#logoutButton:pressed` = `@error@`（= 常态）；`bui_title_bar.qss` 关闭按钮 hover / pressed 同为 `@close-hover@`；`bui/tool_bar/bui_tool_button.qss`、`bui/plot/bui_custom_plot_view_toolbar.qss` 无 `:pressed`。
+- **LMS v1.1 现状**：41 个 QSS 只有 15 个写过 `:pressed`（36 条规则）；`bui_custom_plot_view_toolbar` / `bui_settings_item` / `bui_settings_widget` / `bui_info_list_item` / `bui_tool_bar` 为 0。`page_motor_control.qss` 的方向 / 回零 / 复位 / 舵机微调按钮用 `[objectName*="..."]` 属性选择器（特异性高于页面通用 `AuiPageMotorControl QPushButton:pressed`）而没有同前缀 `:pressed` → 按下无变化；`page_database_head` 类别导航、`page_database_info` 预览 / 导出按钮、`page_database_report` 的 `startButton / returnButton`、`ImageCtrlDailog QRadioButton`、`AuiPageDataModify QRadioButton`、设备信息 `.cancelBtn` 同样缺 pressed；`bui_common.qss` 的 `primary` 常态 `accent-pressed` → hover `accent-hover` → pressed `accent`（按下反而变亮，反色序）、`danger` pressed `error-hover` 比 hover `error` 更亮。
+- **最隐蔽的一类**：`aui_page_calibration.cpp:2544-2573` 用 `setStyleSheet(ERROR_STYLE / WARNING_STYLE / ENABLED_STYLE)` 给 `#buttonMotorEN` 上三态色。widget 级样式表优先级高于全局 QSS，`:hover` / `:pressed` 全部失效 → 按下完全没反应。
+
+**硬规则（P1–P6）**
+
+- **P1 可点即反馈**：凡可点击控件（`QPushButton`、`QToolButton`、`BuiToolButton`、`QCheckBox / QRadioButton` 及其 `::indicator`、分段按钮、`QComboBox::drop-down`、`QHeaderView::section`、图表工具条按钮）都必须有 `:pressed` 规则。`pressed` 相对**常态**必须有可见变化（背景 / 边框 / 文字色至少一项），相对 **hover** 必须再有变化（色阶 / 填充形态 / 1px 下沉至少一项）。
+- **P2 反色序**：按下只能「更暗 / 更实 / 凹下去」；禁止按下比 hover 更亮，禁止 pressed 与 hover 或常态同色。
+- **P3 只用现有 43 个令牌**：按下色只允许 §2.2 + §4.1.2 的令牌，**不新增 pressed 专属令牌**——accent 实底用 `@accent-pressed@`；浅底 / 透明按钮用 `@selection@`；语义实底按下复用 `@*-bg@` 淡底描边三件套（§2.6 C7 ①）。
+- **P4 1px 下沉**：尺寸由 padding 自然撑开的按钮，`pressed` 时 `padding-top +1px、padding-bottom -1px`（如 `padding:8px 16px` → `padding:9px 16px 7px 16px`），总高不变、内容下移 1px、不推动布局。**固定尺寸按钮不做位移**（标题栏窗口按钮 40×30、图表工具条 25×25、侧栏项、`#BuiSettingsWidget_returnButton` 80×25、报告 / 选择型号弹窗 25 高按钮）——只做颜色变化。
+- **P5 状态按钮禁止内联 `setStyleSheet`**：随状态变色的按钮（使能三态、相对 / 绝对、`motorState`、danger 等）一律用**动态属性 + QSS 选择器**（现有 `isEnabled` / `isReady` / `isRelative` 写法即标准；`#buttonMotorEN` 改用 LDS 的 `motorState`），属性变化后 `style()->unpolish(q)` + `style()->polish(q)`。`setStyleSheet` 只允许用于纯展示 `QLabel`（如拟合状态 `#fittingInfoShowStatus`）。
+- **P6 特异性对齐**：`:pressed` 必须与常态 / hover 规则**同前缀、同特异性**（常态写 `AuiPageMotorControl QPushButton[objectName*="Back"]`，pressed 也要写同前缀 `:pressed`；只写页面级 `QPushButton:pressed` 会被属性选择器压掉），且放在同文件 hover 规则**之后**。
+
+**按按钮家族的 pressed 值（24 类；下沉 = P4 的 1px 下沉）**
+
+| # | 按钮家族 | 常态 | hover | pressed（v2.1 目标值） | 下沉 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 默认 `QPushButton` / `btnType="primary"`（accent 实底：§4.2、校准 / 测试 `#buttonStart/#buttonStop`、图像页按钮、数据库刷新 / 导入 / 导出、报告按钮、登录 `#loginButton` / `#userInfoButton/#saveInfoButton/#changePasswordButton`、设置返回按钮、弹窗按钮） | `@accent@` 实底 + `@accent-fg@` | `@accent-hover@` | **`@accent-pressed@` + 同色边 + `@accent-fg@`** | 是 |
+| 2 | `btnType="secondary"`（含 `.cancelBtn`、保留为次按钮的方向 / 回零 / 复位 / 舵机按钮） | `@bg-elevated@` + 1px `@border@` + `@fg@` | `@bg-hover@` + `@accent@` 边 | **`@selection@` + `@accent@` 边 + `@fg@`** | 是 |
+| 3 | `btnType="ghost"` / 侧栏底部调试按钮 / `#showPasswordButton`（透明文字按钮） | 透明 + `@fg-secondary@` | `@bg-hover@` + `@fg@` | **`@selection@` + `@fg@`** | 是 |
+| 4 | `btnType="danger"` / 登录 `#logoutButton` / 消息框 critical 按钮（`@error@` 实底） | `@error@` + `@accent-fg@` | 保持 `@error@`（LDS） | **`@error-bg@` + `@error@` 字 + 1px `@error@` 边**（淡底描边回弹） | 是 |
+| 5 | 语义实底 `warning`（电机使能「未使能但就绪」、`RelativeAbsolute` 相对态） | `@warning@` + `@warning-fg@` | 保持原色（LDS） | **`@warning-bg@` + `@warning@` 字 + 1px `@warning@` 边** | 是 |
+| 6 | 语义实底 `success`（电机使能「已使能」、`RelativeAbsolute` 绝对态） | `@success@` + `@accent-fg@` | 保持原色（LDS） | **`@success-bg@` + `@success@` 字 + 1px `@success@` 边** | 是 |
+| 7 | 语义实底 `error`（电机使能「未就绪」） | `@error@` + `@accent-fg@` | 保持原色（LDS） | **`@error-bg@` + `@error@` 字 + 1px `@error@` 边** | 是 |
+| 8 | 淡底描边三态 `#buttonMotorEN[motorState=...]`（校准页，LDS 写法） | `@success-bg@` / `@warning-bg@` / `@error-bg@` + 语义字 + 1px 语义边 | 语义实底 + `@fg-inverse@` / `@warning-fg@` / `@accent-fg@`（LDS） | **保持 hover 的实底与文字色**（颜色不再变，靠 1px 下沉）；`[motorState="error"]` 兼作未连接禁用态，特写 `[motorState="error"]:disabled` 同值 | 是 |
+| 9 | 标题栏窗口按钮（最小化 / 最大化） | 透明 + `@fg-secondary@` | `@bg-hover@` + `@fg@` | **`@border-strong@` + `@fg@`**（LDS 原值 `@border@` 与 `@bg-hover@` 只差 4 阶，肉眼难辨，提亮一阶） | 否 |
+| 10 | 标题栏关闭按钮 `#closeBtn` | 透明 | `@close-hover@` + `@accent-fg@` | **`@error@` + `@accent-fg@`**（LDS 原值 pressed = hover 同色 → 无反应） | 否 |
+| 11 | 侧栏 `BuiToolButton`（未选中） | 透明 + `@fg-secondary@` | `@bg-hover@` + 左 3px `@border-strong@` + `@fg@` | **`@selection@` + 左 3px `@accent@` + `@fg@`** | 否 |
+| 12 | 侧栏 `BuiToolButton:checked`（当前页被按住） | `@selection@` + 左 3px `@accent@` + `@fg@` | 同常态 | **`@accent-pressed@` + 左 3px `@accent-fg@` + `@accent-fg@`** | 否 |
+| 13 | 图表工具条按钮（`#BuiCustomPlotViewToolBar_*` 13 个可点控件，未选中） | `@bg-elevated@` radius 5px 25×25 | `@bg-hover@` | **`@selection@`** | 否 |
+| 14 | 图表工具条按钮 `:checked` | `@accent@` + `@accent-fg@` | 同常态 | **`@accent-pressed@` + `@accent-fg@`** | 否 |
+| 15 | `QCheckBox::indicator` / `QRadioButton::indicator`（公共 QSS、设置项、信息列表、数据库头部、`MotorControlDialog`、`ImageCtrlDailog`、`AuiPageDataModify` 分段） | 未选 `@bg-input@` + `@border-strong@`；选中 `@accent@` 实底 | `border-color:@accent@` | 未选：**`@selection@` 底 + `@accent@` 边**；选中：**`@accent-pressed@` 底 + `@accent-pressed@` 边** | 否 |
+| 16 | 登录页开关 `#rememberCheck` / `#showPasswordSwitch` indicator | 40×22 径向渐变（LDS） | 边 `@accent@` | 照 LDS `::indicator:pressed` / `:checked:pressed` 径向渐变（未选钮 `@fg@` + 槽 `@bg-hover@`；选中钮 `@accent-fg@` + 槽 `@accent@`） | 否 |
+| 17 | 数据库头部类别导航（`#AuiPageDatabaseHead_button_*`） | 透明 + `@fg-secondary@` | `@fg@` + 左 10px `@accent@` | **`@selection@` + 左 10px `@accent@` + `@fg@`** | 否 |
+| 18 | 数据库预览文字按钮 `#buttonXLSX/#buttonPDF` | 透明 + `@fg@` + 下划线 | `@accent@` | **`@selection@` + `@fg@`** | 是 |
+| 19 | `QComboBox::drop-down` | 透明 | — | **`@selection@`** | 否 |
+| 20 | 可排序表头 `QHeaderView::section`（数据库 / 更改数据 / 测试表格） | `@bg-elevated@` | `@bg-hover@` | **`@selection@`** | 否 |
+| 21 | 登录页默认胶囊按钮（`#registerButton` 等） | `@bg-elevated@` + `@border@` | `@bg-hover@` + `@border-strong@` | **`@bg-panel@` + `@border@`**（LDS 原值）+ 下沉 | 是 |
+| 22 | 设置项内按钮 `BuiSettingsItem QPushButton` | `@accent@` + `@accent-fg@` radius 4 | `@accent-hover@` | **`@accent-pressed@`**（LDS 原值；v1.1 LMS 缺 hover / pressed） | 是 |
+| 23 | 设备信息 `.deviceImageButton` | 透明 | `@bg-hover@` radius 8 | **`@selection@`**（LDS 原值） | 否 |
+| 24 | 菜单项 `QMenu::item` | 透明 | `:selected` = `@accent@` + `@accent-fg@` | 按住即触发，沿用 `:selected`（**G9 豁免**） | 否 |
+
+**落地示例（QSS 片段，值全部是 43 令牌）**
+
+```css
+/* 主按钮：色阶下压 + 1px 下沉 */
+QPushButton:pressed {
+    background-color: @accent-pressed@;
+    border-color: @accent-pressed@;
+    padding: 9px 16px 7px 16px;   /* 常态 padding:8px 16px，总高不变 */
+}
+/* 次按钮 / ghost */
+QPushButton[btnType="secondary"]:pressed {
+    background-color: @selection@;
+    border-color: @accent@;
+    padding: 7px 16px 5px 16px;   /* 常态 6px 16px */
+}
+QPushButton[btnType="ghost"]:pressed {
+    background-color: @selection@;
+    color: @fg@;
+    padding: 7px 12px 5px 12px;
+}
+/* 语义实底：按下切淡底描边（§2.6 C7 ①） */
+QPushButton[objectName*="Enable"][isEnabled="true"][isReady="true"]:pressed {
+    background-color: @success-bg@;
+    color: @success@;
+    border: 1px solid @success@;
+    padding: 9px 16px 7px 16px;
+}
+/* 侧栏 */
+BuiToolButton:pressed { background: @selection@; color: @fg@; border-left: 3px solid @accent@; }
+BuiToolButton:checked:pressed { background: @accent-pressed@; color: @accent-fg@; border-left: 3px solid @accent-fg@; }
+```
+
+**校准页 `#buttonMotorEN` 的最小改法（P5）**：删 `aui_page_calibration.cpp:2544-2547` 的 4 条内联样式与 3 处 `setStyleSheet(...)`，改：
+
+```cpp
+QString state = !isConnected ? "error" : (!isEnabled ? "warning" : "enabled");
+if (buttonMotorEN->property("motorState").toString() != state) {
+    buttonMotorEN->setProperty("motorState", state);
+    buttonMotorEN->style()->unpolish(buttonMotorEN);
+    buttonMotorEN->style()->polish(buttonMotorEN);
+}
+```
+
+QSS 按 LDS 写 `ElementCalibrationInfo #buttonMotorEN[motorState="enabled|warning|error"]` 的常态 / `:hover` / `:pressed` 三组规则（值见第 8 行），`setEnabled(...)` / `setChecked(...)` 保留不动。
 
 ---
 
@@ -394,10 +512,11 @@
 | --- | --- |
 | `BuiToolPage` | `background:@bg-base@; color:@fg@; font-family:"Microsoft YaHei","Segoe UI",sans-serif; font-size:14px;` |
 | `QLabel` | 默认 `color:@fg@; background:transparent;`；无 `role` 规则（删除 4 处死规则） |
-| `QPushButton`（默认） | `background:@accent@; color:@accent-fg@; border:1px solid @accent@; border-radius:6px; padding:8px 16px; min-height:24px; font-size:14px; font-family:"Microsoft YaHei","Segoe UI",sans-serif;` hover `@accent-hover@`+同色边；pressed `@accent-pressed@`+同色边；disabled `@bg-hover@` + `@fg-disabled@` + `@border@` |
-| `QPushButton[btnType="secondary"]` | `background:@bg-elevated@; color:@fg@; border:1px solid @border@; border-radius:4px; padding:6px 16px; min-height:24px; font-weight:500;` hover `bg-hover` + `border-color:@accent@`；pressed `@selection@`；disabled 同上 |
-| `QPushButton[btnType="danger"]` | `@error@` 实底 + `@accent-fg@` + 1px `@error@` 边（参照 LDS 登录页 `#logoutButton` / 消息框 critical 按钮）；hover/pressed 保持 `@error@`；radius 6px |
-| `QPushButton[btnType="ghost"]` | 透明底、`@fg-secondary@`、无边框；hover `@bg-hover@` + `@fg@`（参照 LDS 数据库头部透明文字按钮 / 工具条按钮）；用小号 padding 保留工具条用途即可 |
+| `QPushButton`（默认） | `background:@accent@; color:@accent-fg@; border:1px solid @accent@; border-radius:6px; padding:8px 16px; min-height:24px; font-size:14px; font-family:"Microsoft YaHei","Segoe UI",sans-serif;` hover `@accent-hover@`+同色边；pressed `@accent-pressed@`+同色边 + `padding:9px 16px 7px 16px`（1px 下沉，§2.8）；disabled `@bg-hover@` + `@fg-disabled@` + `@border@` |
+| `QPushButton[btnType="secondary"]` | `background:@bg-elevated@; color:@fg@; border:1px solid @border@; border-radius:4px; padding:6px 16px; min-height:24px; font-weight:500;` hover `bg-hover` + `border-color:@accent@`；pressed `@selection@` + 保持 `@accent@` 边 + `padding:7px 16px 5px 16px`；disabled 同上 |
+| `QPushButton[btnType="danger"]` | `@error@` 实底 + `@accent-fg@` + 1px `@error@` 边（参照 LDS 登录页 `#logoutButton` / 消息框 critical 按钮）；hover 保持 `@error@`（LDS）；pressed `@error-bg@` + `@error@` 字 + 1px `@error@` 边 + `padding:9px 16px 7px 16px`（§2.8 第 4 行）；radius 6px |
+| `QPushButton[btnType="ghost"]` | 透明底、`@fg-secondary@`、无边框；hover `@bg-hover@` + `@fg@`（参照 LDS 数据库头部透明文字按钮 / 工具条按钮）；pressed `@selection@` + `@fg@` + `padding:7px 12px 5px 12px`；用小号 padding 保留工具条用途即可 |
+| 其余可点控件 pressed（v2.1 补，§2.8） | `QCheckBox::indicator` / `QRadioButton::indicator`：hover `border-color:@accent@`；`:pressed` 未选 `@selection@` 底 + `@accent@` 边，选中 `@accent-pressed@` 底 + 同色边；`QComboBox::drop-down:pressed` `@selection@`；`QHeaderView::section:hover` `@bg-hover@`、`:pressed` `@selection@`（§2.8 第 15 / 19 / 20 行） |
 | 删除 | `btnSize`（sm/lg 6 处规则）与 `role`（4 处规则）——零 cpp 使用；各页需要的大按钮（校准 / 测试）在页面 QSS 内按 LDS 写 |
 | 输入类（`QLineEdit/QComboBox/QSpinBox/QDoubleSpinBox/QDateEdit/QDateTimeEdit`） | `background:@bg-input@; color:@fg@; border:1px solid @border@; border-radius:4px; padding:6px 12px; min-height:24px; font-size:14px; font-family:"Microsoft YaHei","Segoe UI",sans-serif; selection-background-color:@selection@; selection-color:@fg@;` placeholder `@fg-disabled@`；hover `bg-hover` + `border-color:@accent@`；focus `border-color:@accent@`；disabled `bg-hover` + `fg-disabled@`；下拉列表 `bg-elevated` + border + radius 4，item hover `bg-hover`，selected `selection@` |
 | `QCheckBox/QRadioButton` | indicator 16px；未选 `bg-input` + 2px `border-strong`（radio 圆形 radius 8）；选中 `@accent@` 实底 / `accent` 边；hover `border-color:@accent@`；disabled `border` + `bg-hover`（参照 `MotorControlDialog QRadioButton`） |
@@ -407,24 +526,24 @@
 | `QToolTip` | `background:@bg-elevated@; color:@fg@; border:1px solid @border@; padding:5px;`（LDS plot toolbar 已用） |
 | `QMenu` | 见 §4.4（拷贝 LDS `bui_menu.qss`） |
 
-> 页面级 QSS 特异性更高，可覆盖公共默认；公共 QSS 只负责「LDS 默认长相」。**页面内禁止再写 `QPushButton { background:@success@ }` 这类泛规则**；`QMessageBox` 覆盖删掉，交公共 / LDS 消息框。
+> 页面级 QSS 特异性更高，可覆盖公共默认；公共 QSS 只负责「LDS 默认长相」。**页面内禁止再写 `QPushButton { background:@success@ }` 这类泛规则**；`QMessageBox` 覆盖删掉，交公共 / LDS 消息框。**页面一旦用自己的选择器改了按钮的背景 / 边框 / 文字色，就必须在同文件补同前缀的 `:hover` 与 `:pressed`（§2.8 P1/P6）——否则公共 `QPushButton:pressed` 被页面规则压掉，按下无反应。**
 
 ### 4.3 外壳对齐 LDS
 
-- **标题栏** `bui_title_bar.qss`：背景 `@bg-titlebar@`；`border-bottom:1px solid @border@`；标题 `13px/600`（LDS `BuiTitleBar_title`）；窗口按钮 `QToolButton` 透明、`@fg-secondary@`、`border-radius:4px`、hover `@bg-hover@` + `@fg@`、pressed `@border@` + `@fg@`；关闭按钮 hover/pressed `@close-hover@` + `@accent-fg@`。LMS 现有 `#closeBtn`/`QPushButton` 写法按 `bui_title_bar.qss` 的值改（不必改名 objectName）。
-- **侧栏** `bui_mtool_bar.qss` + `bui_tool_button.qss`：拷贝 LDS 值（`@bg-panel@` 底；`BuiToolButton` 常态 `@fg-secondary@`，hover `@bg-hover@` + 左 3px `@border-strong@`，checked `@selection@` + 左 3px `@accent@`，disabled `@fg-disabled@`；图标 `qproperty-*IconColor` 四色令牌）。
+- **标题栏** `bui_title_bar.qss`：背景 `@bg-titlebar@`；`border-bottom:1px solid @border@`；标题 `13px/600`（LDS `BuiTitleBar_title`）；窗口按钮 `QToolButton` 透明、`@fg-secondary@`、`border-radius:4px`、hover `@bg-hover@` + `@fg@`、pressed `@border-strong@` + `@fg@`（§2.8 第 9 行，比 LDS 原值 `@border@` 提亮一阶）；关闭按钮 hover `@close-hover@` + `@accent-fg@`，pressed `@error@` + `@accent-fg@`（§2.8 第 10 行）。LMS 现有 `#closeBtn`/`QPushButton` 写法按 `bui_title_bar.qss` 的值改（不必改名 objectName）。
+- **侧栏** `bui_mtool_bar.qss` + `bui_tool_button.qss`：拷贝 LDS 值（`@bg-panel@` 底；`BuiToolButton` 常态 `@fg-secondary@`，hover `@bg-hover@` + 左 3px `@border-strong@`，checked `@selection@` + 左 3px `@accent@`，disabled `@fg-disabled@`；图标 `qproperty-*IconColor` 四色令牌）。**v2.1 补 pressed（LDS 缺）**：未选中按下 `@selection@` + 左 3px `@accent@` + `@fg@`；`:checked:pressed` `@accent-pressed@` + 左 3px `@accent-fg@` + `@accent-fg@`（替换 v1.1 的 `@bg-active@`，该令牌 v2.0 已删，不补会掉样式）。
 - **状态栏** `aui_status_bar.qss`：`@bg-titlebar@`、上边 1px `@border@`、文字 `@fg-secondary@`；保留 LMS 的 12px / 24px 高；`stateColor` 状态色用 `@success-text@` / `@warning-text@` / `@error-text@` / `@accent@`（info 类 → accent）；`default` → `@fg-secondary@`。
 
 ### 4.4 弹窗 / 菜单 / 输入对话框 / 图表控件（照 LDS 值）
 
 | 文件 | 目标 |
 | --- | --- |
-| `bui/message/bui_message_box.qss` | 拷贝 LDS 值：`@bg-elevated@` + 1px `@border@` + radius 8px；label 14px、`margin:30px 20px 10px 15px`；按钮 `@accent@` 实底 + `@accent-fg@` + radius 5px + `padding:8px 16px` + 12px + `min-width:60px`，hover `accent-hover`，pressed `accent-pressed`；`[level="critical"]` 2px `@error@` 边 + label `@error@` bold；阴影 `qproperty-BGColor:@shadow@`（值 `#000000`/`#C4C9CE` 与 LDS `rgb(14,14,14)` 观感一致；保留 `shadow` 扩展） |
-| `bui/message/bui_input_dialog.qss` | 对齐 LDS：卡片 `@bg-elevated@` + border + radius 8；输入下划线式 `border:none; border-bottom:1px solid @border-strong@`（或 LDS 对话框输入 6px 圆角，保持 LDS 写法）；按钮 accent 实底 |
+| `bui/message/bui_message_box.qss` | 拷贝 LDS 值：`@bg-elevated@` + 1px `@border@` + radius 8px；label 14px、`margin:30px 20px 10px 15px`；按钮 `@accent@` 实底 + `@accent-fg@` + radius 5px + `padding:8px 16px` + 12px + `min-width:60px`，hover `accent-hover`，pressed `accent-pressed`；`[level="critical"]` 2px `@error@` 边 + label `@error@` bold；阴影 `qproperty-BGColor:@shadow@`（值 `#000000`/`#C4C9CE` 与 LDS `rgb(14,14,14)` 观感一致；保留 `shadow` 扩展）；critical 级别按钮按 §2.8 第 4 行（pressed `@error-bg@` + `@error@` 字 + 1px `@error@` 边） |
+| `bui/message/bui_input_dialog.qss` | 对齐 LDS：卡片 `@bg-elevated@` + border + radius 8；输入下划线式 `border:none; border-bottom:1px solid @border-strong@`（或 LDS 对话框输入 6px 圆角，保持 LDS 写法）；按钮 accent 实底，hover `@accent-hover@`、pressed `@accent-pressed@` + 1px 下沉（§2.8 第 1 行） |
 | `bui/message/bui_menu.qss` | 容器 `@bg-elevated@` + 1px `@border@` + radius 6px；项 radius 4px、hover `bg-hover`（或 `hover-row`）、选中 `@accent@` + `@accent-fg@` |
-| `bui/plot/bui_custom_plot_preview.qss` | 拷贝 LDS qproperties：`BGColor transparent`、`axisColor_x/y @border-strong@`、`tickColor_x/y @border-strong@`、`tickLabelColor_x/y @fg-secondary@`、`showTick true`、`showTickLabels true`、`showSubTick false`、`gridPen` 见 LDS 文件（`@grid-line@` 实线）、`zeroLinePen @border@`、`legendColor @fg-secondary@` 无边框；`BuiCustomPlotViewToolbar` 拷 LDS：按钮 `bg-elevated` radius 5px 25×25，hover `bg-hover`，checked `accent` + `accent-fg` |
+| `bui/plot/bui_custom_plot_preview.qss` | 拷贝 LDS qproperties：`BGColor transparent`、`axisColor_x/y @border-strong@`、`tickColor_x/y @border-strong@`、`tickLabelColor_x/y @fg-secondary@`、`showTick true`、`showTickLabels true`、`showSubTick false`、`gridPen` 见 LDS 文件（`@grid-line@` 实线）、`zeroLinePen @border@`、`legendColor @fg-secondary@` 无边框；`BuiCustomPlotViewToolbar` 拷 LDS：按钮 `bg-elevated` radius 5px 25×25，hover `bg-hover`，checked `accent` + `accent-fg`；**v2.1 补 pressed**：未选中 `@selection@`，`:checked:pressed` `@accent-pressed@` + `@accent-fg@`（固定 25×25 不做位移，§2.8 第 13 / 14 行） |
 | 选择型号弹窗 `aui_select_model_dialog.cpp` / `aui_select_test_model_dialog.cpp` | 若已有独立 QSS（v1.1 在页面 QSS 内写的 `AuiSelectModelDialog` / `AuiSelectTestModelDialog` 规则）按 LDS `select_model_dialog.qss` 值（表格 `bg-base` / 斑马 `bg-panel` / 13px Consolas 选中 `accent` 白字加粗 / 表头 `bg-elevated` 13 bold、`border-bottom:2px solid @accent@` / 按钮 `16px bold` radius 4 `min-height:40px` accent 实底 / `QMessageBox QPushButton` 用 `@error@` 实底）**或**直接改回统一 QSS 引用；LDS 该文件在 qrc 中已登记 |
-| `bui/file/bui_file_tree.qss`、`bui/info_list/*.qss` | 按 LDS 同名文件对齐令牌名（删旧名后跑 `fg-muted`→`fg-secondary`、`hover-tint`→`hover-row` 等替换即可，不重设计） |
+| `bui/file/bui_file_tree.qss`、`bui/info_list/*.qss` | 按 LDS 同名文件对齐令牌名（删旧名后跑 `fg-muted`→`fg-secondary`、`hover-tint`→`hover-row` 等替换即可，不重设计）；`bui_info_list_item.qss` 的 `QCheckBox::indicator` 补 hover `border-color:@accent@` 与 `:pressed`（未选 `@selection@` 底 + `@accent@` 边 / 选中 `@accent-pressed@`，§2.8 第 15 行）；顺带修 `QCheckBox:indicator:checked` 少一个冒号导致永不适配的写法（应为 `::indicator:checked`） |
 
 ### 4.5 提交
 
@@ -449,8 +568,8 @@
 - 连接状态块 `#modelInfoShowConnect`：**20px、`border-radius:10px`、`AlignCenter`**；默认 `bg-elevated` + `fg-secondary` + 1px `border-strong`；`[connected="true"]` = `success-bg` + `success` + 1px `success`；`[connected="false"]` = `error-bg` + `error` + 1px `error`；`partial`（T/R 只连一侧）按 LDS 无此态 → 用 `warning-bg` + `warning` + `warning` 边（或沿用当前逻辑但用 LDS 警告三件套）。
 - 感测头信息：分区标题 16px `fg-secondary`；序列号 / 型号显示框 `bg-input` + 1px border + 6px 圆角；`#modelInfoShowSerialNumberR` 18px `@accent@`；`#modelInfoShowModelName` 18px `@success@`；序列号 title 14px；录入框 13px `bg-input` 6px 圆角。
 - 拟合信息：瓦片 `#fittingStatTile` = `bg-input` + 1px `border` + **8px 圆角**；`#fittingStatTitle` 12px `fg-secondary`、`letter-spacing:2px`、居中；数值 20px/600 居中（LDS 的 `#fittingInfoShowNowDistance` 等 20px/600）；`#fittingInfoShowResult` 13px/600 `bg-input` + border + 8px 圆角 + `padding:6px 10px` 居中；`#fittingInfoShowStatus` **22px/600、Consolas、`border-radius:4px`、`padding:4px 12px`、`min-height:42px`、居中**（四色由 `resolveTokens` 内联，保留现有逻辑）。
-- 操作区：`#buttonStart/#buttonStop` = **同为 `@accent@` 实底**、1px accent 边、**8px 圆角**、14px/600、`min-height:32px`、`padding:8px 20px`、`min-width:80px`；hover `accent-hover`、pressed `accent-pressed`、disabled `bg-hover` + `fg-disabled` + `border`。电机控制 / 使能 / 报警复位：**12px/800、`min-height:25px`、radius 8px、`@accent@` 实底**；`#buttonMotorEN` 三态按 LDS `motorState`：`enabled` = `success-bg` + `success` + 1px success 边；`warning` = `warning-bg` + `warning` + 1px warning 边；`error` = `error-bg` + `error` + 1px error 边；hover → 语义实底 + `accent-fg` / `warning-fg`（保留现有 `resolveTokens` 内联状态样式写法并改令牌名）。
-- `MotorControlDialog` / `AuiSelectModelDialog`（本页内已有规则）：按 LDS `MotorControlDialog`（无边框窗口 radius 0、`bg-elevated`、输入 4px 圆角 15px、按钮 4px 圆角 16px accent、radio 16px 2px 边）与 LDS `select_model_dialog.qss` 改写；`QMessageBox` 页面覆盖删除（公共 QSS 负责）。
+- 操作区：`#buttonStart/#buttonStop` = **同为 `@accent@` 实底**、1px accent 边、**8px 圆角**、14px/600、`min-height:32px`、`padding:8px 20px`、`min-width:80px`；hover `accent-hover`、pressed `accent-pressed` + 同色边 + 1px 下沉（`padding:9px 20px 7px 20px`）、disabled `bg-hover` + `fg-disabled` + `border`。电机控制 / 使能 / 报警复位：**12px/800、`min-height:25px`、radius 8px、`@accent@` 实底**，pressed `@accent-pressed@` + 同色边 + 同高 padding 下沉；`#buttonMotorEN` 三态按 LDS `motorState`：`enabled` = `success-bg` + `success` + 1px success 边；`warning` = `warning-bg` + `warning` + 1px warning 边；`error` = `error-bg` + `error` + 1px error 边（`[motorState="error"]:disabled` 同值）；hover → 语义实底 + `fg-inverse` / `warning-fg` / `accent-fg`（LDS 原值）；**pressed → 保持 hover 的实底与文字色 + 1px 下沉（§2.8 第 8 行）**。**v2.1 必改**：删 `aui_page_calibration.cpp:2544-2573` 的内联 `setStyleSheet(ERROR_STYLE / WARNING_STYLE / ENABLED_STYLE)`，改 `setProperty("motorState", ...)` + `unpolish/polish`（§2.8 P5 示例）——内联样式优先级高于全局 QSS，会把 hover / pressed 全部屏蔽。
+- `MotorControlDialog` / `AuiSelectModelDialog`（本页内已有规则）：按 LDS `MotorControlDialog`（无边框窗口 radius 0、`bg-elevated`、输入 4px 圆角 15px、按钮 4px 圆角 16px accent、radio 16px 2px 边）与 LDS `select_model_dialog.qss` 改写；`QMessageBox` 页面覆盖删除（公共 QSS 负责）。pressed：`MotorControlDialog QPushButton` / `AuiSelectModelDialog QPushButton` 均 `@accent-pressed@`（LDS 原值）；`MotorControlDialog QRadioButton::indicator:pressed` `@accent-pressed@`（LDS 原值）。
 
 **回正清单（相对当前 `057296b` 实现）**
 1. 浅底左色条横幅 → 实底 26px/700 10px 圆角横幅（含未连接态）。
@@ -460,9 +579,9 @@
 5. `#buttonStart` 44px / radius 8 primary + `#buttonStop` 32px secondary → 同为 8px 圆角 32px accent 实底 14px/600；电机按钮 32px 高 13px → 12px/800 min-height 25px radius 8px。
 6. 字体：`Microsoft YaHei UI` / `Bahnschrift` → LDS 三栈；中文标签不用 Consolas。
 7. 圆角：4px 控件 → LDS 4/6/8/10（按选择器）；删除 `border-focus` / `fg-muted` / `*-tint` 旧令牌名。
-8. **保留**：空态、右侧三卡布局、`applyThemeTokens`、theme listener、`resolveTokens` 状态样式。
+8. **保留**：空态、右侧三卡布局、`applyThemeTokens`、theme listener；`resolveTokens` 内联状态样式**只保留纯展示控件**（`#fittingInfoShowStatus` 状态读数），`#buttonMotorEN` 三态改 `motorState` 动态属性 + QSS（v2.1，§2.8 P5）。
 
-**验收**：已连接 / 未连接 / 单侧连接三态；启动 / 停止 / 使能三态 / 报警复位；`MotorControlDialog` 与选择型号弹窗；`QMessageBox(level=critical)`；深浅主题；不重启切主题后曲线与状态块同步换色；与 LDS 校准页并排对照（横幅 / 连接块 / 按钮 / 字体）。
+**验收**：已连接 / 未连接 / 单侧连接三态；启动 / 停止 / 使能三态 / 报警复位；`MotorControlDialog` 与选择型号弹窗；`QMessageBox(level=critical)`；深浅主题；不重启切主题后曲线与状态块同步换色；与 LDS 校准页并排对照（横幅 / 连接块 / 按钮 / 字体）；**按下态：启动 / 停止 / 电机控制 / 使能三态 / 报警复位 / 弹窗按钮逐一按住截图**（使能三态按下应切对应 `@*-bg@` 淡底描边，不能无变化）。
 
 ---
 
@@ -473,16 +592,16 @@
 **目标形态（照 LDS）**
 - 页面 `bg-base`（无全局 `QWidget {}` 裸规则）。
 - 图表容器：LDS `#ImageElementCalibrationPlots` = `@bg-panel@` + 1px `@border@` + **radius 8px** + `padding:10px`；图区透明底 + LDS qproperty；空态 13px `fg-secondary` 居中（保留）。
-- 右侧操作列（180–200px，保留 v1.1 收敛）：LDS image 页的按钮 = **`@accent@` 实底、6px 圆角、13px/500、`padding:8px 16px`**；hover `accent-hover`，pressed `accent-pressed`，disabled `bg-hover` + `fg-disabled`。四个按钮（读取图像 / 一键对准 / 保存图像 / 图像设置）在 LDS 原 QSS 里同为 accent —— 可按 LDS 原样全用默认按钮；若需区分，仅「读取图像」可保留 `btnType=primary`（等价）其余 `secondary`（4px 圆角），**默认按 LDS 原样**。
+- 右侧操作列（180–200px，保留 v1.1 收敛）：LDS image 页的按钮 = **`@accent@` 实底、6px 圆角、13px/500、`padding:8px 16px`**；hover `accent-hover`，pressed `accent-pressed` + 同色边 + 1px 下沉（`padding:9px 16px 7px 16px`），disabled `bg-hover` + `fg-disabled`。四个按钮（读取图像 / 一键对准 / 保存图像 / 图像设置）在 LDS 原 QSS 里同为 accent —— 可按 LDS 原样全用默认按钮；若需区分，仅「读取图像」可保留 `btnType=primary`（等价）其余 `secondary`（4px 圆角，pressed 改 `@selection@` + accent 边），**默认按 LDS 原样**。
 - 信息区：恢复 **`QGroupBox#infoGroup`**：`bg-panel` + 1px border + **6px 圆角** + `padding:15px` + `margin-top:10px`；`#infoGroup { border-left:3px solid @accent@; }`；`QGroupBox::title` 14px bold、`padding:0 15px`、`background-color:@bg-panel@`、`border-radius:4px 4px 0 0`（删除 v1.1 的 `#infoTitle` 独立卡片标题样式或保留标题 label 但走 title 样式）。
 - 键值行：`QLabel` 13px；`#infoValue` = `@bg-input@` + 1px `@border@` + **4px 圆角** + `padding:6px 12px` + 13px；`:hover` `bg-hover` + `border-color:@accent@`；`#statusValue`：13px bold、`padding:6px 12px`、**6px 圆角**、`bg-input` + 1px border + `@success@` 文字（成功）/ `@warning@` / `@error@`（按 `state` 属性）。
-- `ImageCtrlDailog`：按 LDS 的对话框写法（`bg-elevated`、6px 圆角输入 / 按钮、14px）。
+- `ImageCtrlDailog`：按 LDS 的对话框写法（`bg-elevated`、6px 圆角输入 / 按钮、14px）；`ImageCtrlDailog QPushButton` pressed `@accent-pressed@` + 1px 下沉，`ImageCtrlDailog QRadioButton::indicator` 补 hover `border-color:@accent@` 与 `:pressed`（未选 `@selection@` 底 + `@accent@` 边 / 选中 `@accent-pressed@`，§2.8 第 1 / 15 行）。
 - 曲线颜色（`aur_page_image.cpp` 1 处 `QColor(217,83,25)` 等）：→ `chart-1` / `error`，走 theme listener（保留）。
 - 删除 v1.1 的 `AuiPageImage QLabel` 泛规则与 `role` 相关样式；`infoTitle` / `infoRow` 等 objectName 可保留，但样式改 LDS `QGroupBox` 形态。
 
 **回正清单（相对当前 `ab8e8e4`）**：信息卡从「无边框卡片 + 16px/600 标题 + 13px 胶囊」→ LDS `QGroupBox` 6px + 键值盒 4px + 6px 状态块；按钮 14px 4px 描边次按钮 → LDS 13px 6px accent 实底（按 LDS 原样）；图表容器 `bg-elevated` → `bg-panel` + 8px + padding 10。
 
-**验收**：无图空态 / 有图态 / 禁用态 / 信息卡 hover；深浅主题；切主题后曲线色刷新；与 LDS image QSS 关键值对照。
+**验收**：无图空态 / 有图态 / 禁用态 / 信息卡 hover；深浅主题；切主题后曲线色刷新；与 LDS image QSS 关键值对照；**按下态**：四个操作按钮 + `ImageCtrlDailog` 按钮 / 单选项按住截图（pressed 应为 `@accent-pressed@` 变深 + 1px 下沉）。
 
 ---
 
@@ -495,16 +614,16 @@
 - 型号横幅 `#modelInfoShowName_T/_R`：**26px/700、radius 10px、`min-height:44px`、`AlignCenter`、实底**；`[connected="true"]`：T = `@accent@`；R = `@success@`（或按 LDS 单横幅统一 accent——LMS 双横幅保留蓝/绿语义，均 `accent-fg` 白字）；`[connected="false"]` = `@error@`（LDS 测试页原样）；默认 `@border-strong@`。
 - 连接块 `#modelInfoShowConnect`：**20px bold、radius 8px、`bg-elevated` + `accent-fg`（未连接默认）→ `[connected="true"]` `@success@` 实底 → `[connected="false"]` `@error@` 实底**（照 LDS 测试页实底口径）。
 - `#modelInfoDescriptionTitle` 16px `fg-secondary`；`#modelInfoShowDescription` / `#modelInfoShowIdentity` 13px `fg`；`#modelInfoIdentityTitle` 16px `fg-secondary`；`#modelInfoSerialNumberTitle` 14px；`#modelInfoShowSerialNumber` 20px `@success@` + `bg-input`；`#modelInfoShowWorkpieceDistance` 13px `@accent@` + `bg-input` radius 6；`#modelInfoShowSensorDistance` 13px `@success@` + `bg-input` radius 6；`#CollectionPosBox/#DynamicStaticAccBox` 12px radius 4 + `bg-input` + 1px border（或 LDS 的 4px 下拉，见 LDS `aui_page_test.qss`）。
-- 操作按钮：`#buttonStart/#buttonStop` 照 LDS 测试页 = 14px/600、`min-height:32px`、radius 8px、`padding:8px 20px`、同为 `@accent@` 实底；`#buttonMotorControl` = 12px/800、`min-height:25px`、radius 8px accent 实底；`#buttonOneKeyAlignment` 等同理（LDS 校验页按钮参数一致）；disabled `bg-hover` + `fg-disabled`。
+- 操作按钮：`#buttonStart/#buttonStop` 照 LDS 测试页 = 14px/600、`min-height:32px`、radius 8px、`padding:8px 20px`、同为 `@accent@` 实底，hover `accent-hover`、pressed `accent-pressed` + 同色边 + 1px 下沉（`padding:9px 20px 7px 20px`）；`#buttonMotorControl` = 12px/800、`min-height:25px`、radius 8px accent 实底，pressed `accent-pressed` + 同高 padding 下沉；`#buttonOneKeyAlignment` 等同理（LDS 校验页按钮参数一致），pressed 同值；`#buttonSelectModel` / `#buttonDistanceShortcut` pressed `@accent-pressed@`（LDS 原值）；disabled `bg-hover` + `fg-disabled`。
 - 结果 / 读数区：回 LDS 的大字号 bold 读数 → `#testInfoShowNowProductDistance` 类主读数 **28px/700 `@accent@`**；`#testInfoShowNowDistance` 类 20px/600；`#qlIntercept` / `#qlTestResult` 22px/700（`#qlTestResult[pass=true] @success@` / `[pass=false] @error@`）；`#qlMeasureRange` 16px/700；`#fittingStatTile`→`#testStatTile` 形态：`bg-input` + border + radius 8，`#testStatTitle` 12px/500 `fg-secondary`。KPI 栅格布局可保留（LDS 是同一组控件，视觉达标即可），但字号 / 颜色回 LDS。
 - `#testInfoShowStatus`：14px/600、`bg-input`、radius 8、`padding:6px 10px`、min-height 20；`[status="true"]` `@accent@` 实底 + `accent-fg`；`[status="false"]` `@error@` 实底 + `accent-fg`（LDS 原样；也可换 `success/error` 淡底，但默认照 LDS）。
 - 表格 `tableWidgetRunInfo`（`aui_page_test_table.qss`）：`border:1px solid @border@; background:@bg-panel@; gridline-color:@grid-line@; color:@fg@; font-size:10pt`（本方案统一为 **13px**，不用 pt）；alternate `bg-base`；item `padding:5px`、右 / 下 1px `grid-line`、`min-width:100px; max-width:200px`；表头 `bg-elevated` bold 12px `padding:5px` + 1px border；selected `selection` + `fg`；滚动条 12px 圆角 6（或统一全局 8px 圆角 4）；**纯黄 `#FFFF00` 行高亮 → `@warning-bg@` 底 + `@fg@` 文字**。
 - 图表 6 条曲线：`chart-1..6`（正好是 LDS 的 MATLAB 六色）；图例 / 轴 / 网格按 §2.7。
-- `AuiSelectTestModelDialog` 弹窗按 LDS `select_model_dialog.qss`（同第 1 页）；删除页内 `QMessageBox` 覆盖。
+- `AuiSelectTestModelDialog` 弹窗按 LDS `select_model_dialog.qss`（同第 1 页）；删除页内 `QMessageBox` 覆盖；弹窗按钮 pressed `@accent-pressed@` + 1px 下沉（§2.8 第 1 行）。
 
 **回正清单（相对 `0c4328a`）**：浅底横幅 / 胶囊连接 → LDS 实底横幅 26px + 实底 20px 连接块（radius 8）；KPI 18px 数值 → LDS 20/22/28px 读数；按钮 44/32 主次 → LDS 同款 accent 8px 圆角 14px/600；表格 12px 表头/固定行高 → LDS test_table 值（13px，padding 5/8）；`#testInfoShowStatus` 胶囊 → LDS 14px/600 radius 8 实底条；`chart-*` 已改保持；`QMessageBox` 页内规则删除。
 
-**验收**：有数据 / 无数据、表格选中行 + 高亮行（warning 淡底）、6 条曲线区分度、下拉展开、报告相关按钮不变、深浅主题、切主题 6 条曲线 + 坐标轴同步换色、与 LDS 测试页并排。
+**验收**：有数据 / 无数据、表格选中行 + 高亮行（warning 淡底）、6 条曲线区分度、下拉展开、报告相关按钮不变、深浅主题、切主题 6 条曲线 + 坐标轴同步换色、与 LDS 测试页并排；**按下态**：启动 / 停止 / 电机控制 / 一键对准 / 距离快捷键 / 选择型号逐一按住截图（pressed 均为 `@accent-pressed@` 变深 + 1px 下沉）。
 
 ---
 
@@ -514,16 +633,16 @@
 
 **目标形态（照 LDS）**
 - 页面 `bg-base`。
-- 头部 `ElementDatabaseHead` → LMS `AuiPageDatabaseHead`：`background:@bg-elevated@; color:@fg@;` 内部 `QLabel` 透明 + `fg`；`QLineEdit/QComboBox/QDateEdit` = `bg-input` + 1px border + **4px 圆角** + `padding:2px 6px`（或统一 6px 12px，取 LDS database head 的值 4px/2px 6px）；类别导航 `#buttonCalibarion/#buttonModule/#buttonTest`（LMS 对应 `AuiPageDatabaseHead_page_calibration` 等）= 透明底 + `fg-secondary`；`:hover { color:@fg@; border-left:10px solid @accent@; }`；`:checked { color:@fg@; background:@bg-hover@; border-left:10px solid @accent@; }`；`#buttonRefresh` / 导入 = `@accent@` 实底 + radius 5 + `accent-fg`，hover `accent-hover`——**删除 v1.1 的分段胶囊与 `cat-*` 色条**。
-- 详情 `ElementDatabaseInfo`：`#modelInfoShowName` → LMS `AuiPDIC_infoShow_name`：`background:transparent; color:@fg@; font-size:20px; font-weight:bold; border-left:10px solid @accent@; padding-left:10px;`（即 LDS 的 20px 模型名 + 10px 左条，不再用实底横幅 / 16px）；`#productInfoDescriptionTitle/#modelInfoDescriptionTitle` 14px `fg`；描述 13px `fg-secondary`；`#adjInfoShowResultVal` 13px `fg-secondary`；`#adjInfoShowResult` = `border-radius:6px; color:@accent-fg@; background:@success@; AlignCenter`（合格 = 成功实底）；`#adjInfo { background:@bg-panel@; }`（三块信息面板 `bg-panel`）；`#labelSelect` 右 1px `border`；预览按钮 `#buttonXLSX/#buttonPDF` 透明 + `fg` + 下划线，hover `accent`；导出按钮 `#buttonOutXLSX/#buttonOutPDF` accent 实底 radius 5 + `accent-fg`，hover `accent-hover`。
+- 头部 `ElementDatabaseHead` → LMS `AuiPageDatabaseHead`：`background:@bg-elevated@; color:@fg@;` 内部 `QLabel` 透明 + `fg`；`QLineEdit/QComboBox/QDateEdit` = `bg-input` + 1px border + **4px 圆角** + `padding:2px 6px`（或统一 6px 12px，取 LDS database head 的值 4px/2px 6px）；类别导航 `#buttonCalibarion/#buttonModule/#buttonTest`（LMS 对应 `AuiPageDatabaseHead_page_calibration` 等）= 透明底 + `fg-secondary`；`:hover { color:@fg@; border-left:10px solid @accent@; }`；`:checked { color:@fg@; background:@bg-hover@; border-left:10px solid @accent@; }`；`#buttonRefresh` / 导入 = `@accent@` 实底 + radius 5 + `accent-fg`，hover `accent-hover`——**删除 v1.1 的分段胶囊与 `cat-*` 色条**。**v2.1 补 pressed**：类别导航 `:pressed { color:@fg@; background:@selection@; border-left:10px solid @accent@; }`（未选中 / 选中都适用，§2.8 第 17 行）；`#buttonRefresh` / 导入 pressed `@accent-pressed@` + 1px 下沉；头部 `QCheckBox::indicator` / `QComboBox::drop-down` 按 §2.8 第 15 / 19 行。
+- 详情 `ElementDatabaseInfo`：`#modelInfoShowName` → LMS `AuiPDIC_infoShow_name`：`background:transparent; color:@fg@; font-size:20px; font-weight:bold; border-left:10px solid @accent@; padding-left:10px;`（即 LDS 的 20px 模型名 + 10px 左条，不再用实底横幅 / 16px）；`#productInfoDescriptionTitle/#modelInfoDescriptionTitle` 14px `fg`；描述 13px `fg-secondary`；`#adjInfoShowResultVal` 13px `fg-secondary`；`#adjInfoShowResult` = `border-radius:6px; color:@accent-fg@; background:@success@; AlignCenter`（合格 = 成功实底）；`#adjInfo { background:@bg-panel@; }`（三块信息面板 `bg-panel`）；`#labelSelect` 右 1px `border`；预览按钮 `#buttonXLSX/#buttonPDF` 透明 + `fg` + 下划线，hover `accent`，pressed `@selection@` + `@fg@` + 1px 下沉；导出按钮 `#buttonOutXLSX/#buttonOutPDF` accent 实底 radius 5 + `accent-fg`，hover `accent-hover`，pressed `@accent-pressed@` + 1px 下沉（§2.8 第 1 / 18 行）。
 - 表格 `AuiPageDatabaseView`：LDS `aui_page_database_view.qss`：`QTableView` `bg-panel`、alternate `bg-base`、gridline `grid-line`、selection `selection` + `fg`、item hover `hover-row`；表头 `bg-elevated`、`padding:4px`、右 / 下 1px `border`、hover `bg-hover`、checked `selection`；滚动条 10px radius 5（可统一全局 8px）；保留空态。
 - 迷你图（6 个）：容器背景 `bg-transparent` / 卡片 `bg-panel`；轴 / 刻度 / 网格走 `applyThemeTokens`；柱 `chart-1`（`#0072BD` 或 LDS database 的 `QColor(0,125,253)` 观感）、底槽 `bg-hover`（替换 `QColor(100,100,100)`）；分类色表 `g_baseColor` 8 色（含 `#30FF00` 霓虹）→ 删除，柱统一 `chart-1` 或 `chart-1..6` 循环但**不用霓虹**；Y 轴刻度不裁切（保留 v1.1 最小图高 / 左边距改善，`axis tick 数≤4` 可保留）。
-- 导出 / 报告弹窗 `AuiPageDatabaseReport`：`baseBox` = `bg-panel` + radius 8；`title` 18px bold；字段 / 值 12px（`fg` / `fg-secondary`）；进度条 `bg-input` radius 5 + chunk `success`；`startButton` / `returnButton` = accent 实底 radius 5 `min-height:25px` `max-width:80px`（LDS 原样），hover `accent-hover`。
+- 导出 / 报告弹窗 `AuiPageDatabaseReport`：`baseBox` = `bg-panel` + radius 8；`title` 18px bold；字段 / 值 12px（`fg` / `fg-secondary`）；进度条 `bg-input` radius 5 + chunk `success`；`startButton` / `returnButton` = accent 实底 radius 5 `min-height:25px` `max-width:80px`（LDS 原样），hover `accent-hover`，pressed `@accent-pressed@`（固定 25 高，不做位移，§2.8 第 1 行）。
 - 头部工具条卡片（v1.1 新加）→ 按 LDS database head 是**平铺头部条**（`bg-elevated`），不需要外圈卡片边框 + padding；可保留内部间距，但外框 / 圆角 / 类别色条要回 LDS。
 
 **回正清单（相对 `afc8326`）**：类别分段胶囊 + `cat-*` 色条 → LDS 文字导航 + 10px accent 左条；详情模型名 16px/600 → LDS 20px bold + 10px 左条；`bg-elevated` 卡片三段 → LDS `bg-panel` 信息块（`ElementDatabaseInfo` 结构）；导出按钮 14px 4px → LDS radius 5 accent；表格 / 头部控件改 4px；迷你图柱色改 chart-1；保留 v1.1 的迷你图不裁切与空态。
 
-**验收**：两个库切换、筛选、选中行加载详情、迷你图无裁切、导出按钮禁用 / 可用、报告弹窗、深浅主题、切主题迷你图换色、与 LDS 数据库页并排。
+**验收**：两个库切换、筛选、选中行加载详情、迷你图无裁切、导出按钮禁用 / 可用、报告弹窗、深浅主题、切主题迷你图换色、与 LDS 数据库页并排；**按下态**：类别导航（未选 / 已选各一）、刷新 / 导入、导出、预览文字按钮、报告弹窗按钮逐一按住截图。
 
 ---
 
@@ -535,14 +654,14 @@
 - 页面 `bg-base`；`QWidget` 规则限 `AuiPageDataModify` 前缀（不要裸 `QWidget {}` 污染全局）。
 - 标签 `QLabel`：14px、`fg-secondary`、`font-weight:500`、微软雅黑 / Arial 栈。
 - 输入 / 下拉：14px、`bg-input`、1px `border`、**radius 4px**、`padding:6px 12px`、`min-height:24px`；hover `bg-hover` + `border-color:@accent@`；focus `border-color:@accent@`；placeholder `fg-disabled`；下拉列表 `bg-elevated` + border + radius 4，selected `selection`。
-- 按钮：14px/500、**radius 4px**、`padding:6px 16px`、`min-height:24px`；primary = accent 实底（LDS），secondary = `bg-elevated` + 1px `border@` + `fg`，hover `bg-hover` + accent 边，pressed `selection`；disabled `bg-hover` + `fg-disabled`。
+- 按钮：14px/500、**radius 4px**、`padding:6px 16px`、`min-height:24px`；primary = accent 实底（LDS），hover `@accent-hover@`、pressed `@accent-pressed@` + 同色边 + 1px 下沉（`padding:7px 16px 5px 16px`）；secondary = `bg-elevated` + 1px `border@` + `fg`，hover `bg-hover` + accent 边，pressed `selection` + 保持 accent 边 + 同上 1px 下沉；disabled `bg-hover` + `fg-disabled`；`QComboBox::drop-down:pressed` `@selection@`（§2.8 第 1 / 2 / 19 行）。
 - 表格：13px、`bg-panel` + 1px border + **radius 6px**、alternate `bg-base`、gridline `grid-line`；表头 `bg-elevated` 13px/500 `padding:8px`；item `padding:8px`，hover `hover-row`，selected `selection` + `fg`；补空态「暂无数据」。
-- 布局：保留 v1.1 的两卡结构 / 输入列最大宽 360 / 分段选择（数据表切换用 LDS 风格的分段或 secondary 按钮组，不要原生 radio 圆点）——若 v1.1 的分段胶囊已做，按 LDS 圆角 4 / accent 实底选中态保留；「更新数据」按钮位置保留在表格上方右侧，按 LDS primary 样式。
+- 布局：保留 v1.1 的两卡结构 / 输入列最大宽 360 / 分段选择（数据表切换用 LDS 风格的分段或 secondary 按钮组，不要原生 radio 圆点）——若 v1.1 的分段胶囊已做，按 LDS 圆角 4 / accent 实底选中态保留；「更新数据」按钮位置保留在表格上方右侧，按 LDS primary 样式。**v2.1 按下反馈**：分段若保留原生 `QRadioButton`，`::indicator` 补 hover `border-color:@accent@` 与 `:pressed`（未选 `@selection@` 底 + `@accent@` 边 / 选中 `@accent-pressed@`，§2.8 第 15 行）；若用分段胶囊（accent 实底选中态），未选 pressed `@selection@` + `@fg@`（同 secondary），选中 pressed `@accent-pressed@`。
 - 删除 `QWidget` 裸选择器，改 `AuiPageDataModify` 前缀。
 
 **说明**：LDS 页面类不在当前 LDS 源码中，但有完整 `page_data_modify.qss`（qrc 登记），故按该文件逐值实现。
 
-**验收**：库切换、搜索、无数据 / 有数据、更新按钮 disabled / enabled、下拉展开、深浅主题、与 LDS data-modify QSS 数值对照。
+**验收**：库切换、搜索、无数据 / 有数据、更新按钮 disabled / enabled、下拉展开、深浅主题、与 LDS data-modify QSS 数值对照；**按下态**：primary / secondary（更新按钮、取消等）、分段选项、下拉箭头逐一按住截图。
 
 ---
 
@@ -552,19 +671,19 @@
 
 **目标形态（照 LDS）**
 - 页面 `bg-base`；去掉页面外框（LDS `AuiPageMotorControl` 只设 `background:@bg-base@`）。
-- 按钮 `QPushButton`：14px、`padding:8px 16px`、radius 6px、**`@accent@` 实底** + `accent-fg`；hover `accent-hover`；pressed `accent-pressed`；disabled `bg-hover` + `fg-disabled`（LDS motor 页默认就是 accent，方向键 / 回零 / 复位等不再区分 secondary 描边——如保留方向键为 secondary 则须统一 4px 次按钮，但默认照 LDS 全部 accent）。
+- 按钮 `QPushButton`：14px、`padding:8px 16px`、radius 6px、**`@accent@` 实底** + `accent-fg`；hover `accent-hover`；pressed `accent-pressed` + 同色边 + 1px 下沉（`padding:9px 16px 7px 16px`）；disabled `bg-hover` + `fg-disabled`（LDS motor 页默认就是 accent，方向键 / 回零 / 复位等不再区分 secondary 描边——如保留方向键为 secondary 则须统一 4px 次按钮，但默认照 LDS 全部 accent）。**v2.1**：v1.1 用 `[objectName*="Back"]` 等属性选择器单独写了常态 / hover，若回正后仍保留任何属性组常态覆盖，必须在同前缀补 `:pressed`（次按钮 `@selection@` + accent 边 / accent 实底 `@accent-pressed@`）——否则其特异性压掉页面通用 `QPushButton:pressed`，按下无反应（§2.8 P6）。
 - 输入 `QLineEdit`：radius 6px、`padding:10px 12px`、14px、`bg-input` + 1px border + focus `@accent@`；`QComboBox`：radius 6px、`padding:8px`、14px、`min-width:180px`；`QProgressBar`：radius 6px、`bg-input`、chunk `accent` radius 5。
 - 标签 `QLabel`：13px、无 padding、透明底。
 - 模块容器：`#BottomModule` 等大模块 `bg-panel` + 1px border + radius 8px；`#leftTopModule5` / `#rightTopModule3` 等子模块 `bg-elevated` + radius 8px（hover border `accent` 或 bg 不变）；**取消多色左边框**（v1.1 改法保留：统一 accent 或白板）——LDS 本身无彩色左条，按 LDS 的 `bg-panel` / `bg-elevated` 层级即可。
-- 使能按钮三态（LDS 实底口径，保留现有 `objectName*="Enable"` + `isEnabled`/`isReady` 属性选择器与 `unpolish/polish`）：`[isEnabled=false][isReady=true]` → `@warning@` 实底 + `@warning-fg@`；`[isEnabled=true][isReady=true]` → `@success@` 实底 + `@accent-fg@`；`[isReady=false]` → `@error@` 实底 + `@accent-fg@`；hover / pressed 保持原色。
-- `RelativeAbsolute`：`isRelative=true` → `@warning@` 实底（`@warning-fg@`）；`isRelative=false` → `@success@` 实底（`@accent-fg@`）。
+- 使能按钮三态（LDS 实底口径，保留现有 `objectName*="Enable"` + `isEnabled`/`isReady` 属性选择器与 `unpolish/polish`）：`[isEnabled=false][isReady=true]` → `@warning@` 实底 + `@warning-fg@`；`[isEnabled=true][isReady=true]` → `@success@` 实底 + `@accent-fg@`；`[isReady=false]` → `@error@` 实底 + `@accent-fg@`；hover 保持原色（LDS）；**pressed 按 §2.8 第 5–7 行切淡底描边**：warning → `@warning-bg@` + `@warning@` 字 + 1px `@warning@` 边；success → `@success-bg@` + `@success@` 字 + 1px `@success@` 边；error → `@error-bg@` + `@error@` 字 + 1px `@error@` 边，三者都 + 1px 下沉；`:pressed` 选择器必须重复 `[objectName*="Enable"]` 全部属性条件（P6）。
+- `RelativeAbsolute`：`isRelative=true` → `@warning@` 实底（`@warning-fg@`）；`isRelative=false` → `@success@` 实底（`@accent-fg@`）；pressed → 对应 `@warning-bg@` / `@success-bg@` + 语义字 + 1px 语义边 + 1px 下沉（§2.8 第 5 / 6 行），选择器重复属性条件。
 - 状态输入 `StepValue` / `Position` / `ErrorCode`：`bg-input` + 1px border；限位指示 `QLabel[objectName*="Image"]`：20×20、radius 10px、`@border-strong@`；`[enabled=true]` → `@error@`；`[enabled=false]` → `@border-strong@`。
-- 底部调试按钮「测试按钮1-4」：保留功能与位置，按 v1.1 已降级为 ghost（透明、`fg-secondary`、hover `bg-hover`）——LDS 无此区，按 LDS 的透明工具按钮语言即可；不删除。
+- 底部调试按钮「测试按钮1-4」：保留功能与位置，按 v1.1 已降级为 ghost（透明、`fg-secondary`、hover `bg-hover`）——LDS 无此区，按 LDS 的透明工具按钮语言即可；不删除；pressed `@selection@` + `@fg@` + 1px 下沉（§2.8 第 3 行）。
 - 6 轴标题 / 状态读数：按 LDS 的 14px bold 标题、13px 标签、20px 状态读数。
 
-**回正清单（相对 `6984ab4`）**：默认按钮从 secondary 描边 / 32px / 4px → LDS accent 实底 6px / padding 8 16；使能三态从「淡底描边」→ LDS motor 页实底 warning/success/error（hover 不变色）；模块容器统一 `bg-panel` / `bg-elevated` + radius 8；输入回到 6px 圆角（LDS motor 页的值）；去掉 v1.1 加的彩色边框/分类色；保留属性选择器与状态逻辑。
+**回正清单（相对 `6984ab4`）**：默认按钮从 secondary 描边 / 32px / 4px → LDS accent 实底 6px / padding 8 16；使能三态从「淡底描边」→ LDS motor 页实底 warning/success/error（hover 不变色；**pressed 切 `@*-bg@` 淡底描边**，§2.8）；模块容器统一 `bg-panel` / `bg-elevated` + radius 8；输入回到 6px 圆角（LDS motor 页的值）；去掉 v1.1 加的彩色边框/分类色；保留属性选择器与状态逻辑；**所有 `[objectName*=...]` 属性组按钮补同前缀 `:pressed`（P6）**。
 
-**验收**：6 轴卡 + 5 状态卡；运行 / 停止 / 限位 / 报警、使能三态、相对 / 绝对；调试按钮弱化不误触；深浅主题；与 LDS motor 页并排。
+**验收**：6 轴卡 + 5 状态卡；运行 / 停止 / 限位 / 报警、使能三态、相对 / 绝对；调试按钮弱化不误触；深浅主题；与 LDS motor 页并排；**按下态**：使能三态（各按一次，应切 `@warning-bg@` / `@success-bg@` / `@error-bg@` 淡底）、相对 / 绝对、方向 / 回零 / 复位、舵机微调、测试按钮 1–4 逐一按住截图。
 
 ---
 
@@ -577,14 +696,14 @@
 - 在 `aui_page_user_login.cpp` 用一层纯布局容器 `#loginCard`（透明，宽 420px）包住现有表单控件（**不删改控件与信号槽**；新增展示容器按 §1.2 布局边界）。
 - `#titleLabel` 26px bold、`letter-spacing:3px`、微软雅黑、居中、`margin-bottom:8px`；`QLabel` 15px `fg`。
 - `QLineEdit`：胶囊 radius 22px、`padding:11px 20px`、15px、`bg-input`、1px `border`、`min-height:22px`、`selection-background-color:@accent@` + `accent-fg`；focus 1px `@accent@` 边。
-- `QPushButton`（默认 / 注册）：胶囊 radius 22px、`bg-elevated` + 1px `border`、`padding:10px 20px`、15px；hover `bg-hover` + `border-strong`；pressed `bg-panel`；disabled `bg-panel` + `fg-disabled`。
-- `#loginButton`：横向渐变 `@accent@ → @accent-hover@`、`border:none`、radius 22px、`accent-fg`、bold、`letter-spacing:8px`、17px、`min-height:24px`；hover 渐变反向；pressed `accent-pressed`；disabled `bg-hover` + `fg-disabled`。
-- `#logoutButton`：`@error@` 实底、radius 22px、15px；hover/pressed 保持 `@error@`。
-- `#userInfoButton/#saveInfoButton/#changePasswordButton`：`@accent@` 实底、radius 22px、15px；hover `accent-hover`；pressed `accent-pressed`；`#changePasswordButton:disabled` `bg-hover` + `fg-disabled` + border。
+- `QPushButton`（默认 / 注册）：胶囊 radius 22px、`bg-elevated` + 1px `border`、`padding:10px 20px`、15px；hover `bg-hover` + `border-strong`；pressed `bg-panel` + 1px 下沉（`padding:11px 20px 9px 20px`，§2.8 第 21 行）；disabled `bg-panel` + `fg-disabled`。
+- `#loginButton`：横向渐变 `@accent@ → @accent-hover@`、`border:none`、radius 22px、`accent-fg`、bold、`letter-spacing:8px`、17px、`min-height:24px`；hover 渐变反向；pressed `accent-pressed` + `padding:12px 20px 10px 20px`（1px 下沉）；disabled `bg-hover` + `fg-disabled`。
+- `#logoutButton`：`@error@` 实底、radius 22px、15px；hover 保持 `@error@`（LDS）；**pressed `@error-bg@` + `@error@` 字 + 1px `@error@` 边 + 1px 下沉（§2.8 第 4 行）**。
+- `#userInfoButton/#saveInfoButton/#changePasswordButton`：`@accent@` 实底、radius 22px、15px；hover `accent-hover`；pressed `accent-pressed` + 1px 下沉；`#changePasswordButton:disabled` `bg-hover` + `fg-disabled` + border。
 - `#userInfoLabel`：24px bold、`letter-spacing:4px` 居中。
 - `#statusLabel`：13px、`padding:9px 14px`、**radius 10px**、`bg-input` + 1px `border` + `fg-secondary`、居中、`margin-top:4px`；**状态色复用 `AuiStatusBar::updateStateColor` 写入的 `stateColor` 属性**（`ok/err/warn/info/default`）：QSS 写 `#statusLabel[stateColor="ok"] { color:@success-text@; border-color:@success@; background:@success-bg@; }` 等；`err` → error 系列；`warn` → warning 系列；`info`/`default` → `fg-secondary`（无需新增 setText 改动）。
-- `#showPasswordButton` / `#rememberCheck`：按 LDS `#showPasswordSwitch, #rememberCheck` 开关形态（若 LMS 控件是 `QPushButton` 显示密码，可按 LDS 默认胶囊按钮样式或开关；选项：显示密码按钮 = 透明文字按钮 `fg-secondary` 13px；记住密码 checkbox 用 LDS 的 40×22 径向渐变 indicator，QSS 选择器按 LMS 实际类名适配）。
-- `QDialog`（注册 / 修改密码）：`bg-elevated` + 1px `border@` + radius 8px；`QLabel` 14px；`QLineEdit` 1px border + radius 6px + `padding:8px 12px` + 14px + `bg-input`（focus accent 边）；`QPushButton` `padding:8px 16px`、14px、`min-height:36px`、radius 6px（primary accent / secondary bg-elevated）。
+- `#showPasswordButton` / `#rememberCheck`：按 LDS `#showPasswordSwitch, #rememberCheck` 开关形态（若 LMS 控件是 `QPushButton` 显示密码，可按 LDS 默认胶囊按钮样式或开关；选项：显示密码按钮 = 透明文字按钮 `fg-secondary` 13px，hover `bg-hover` + `fg`，pressed `@selection@` + `@fg@` + 1px 下沉（§2.8 第 3 行）；记住密码 checkbox 用 LDS 的 40×22 径向渐变 indicator，含 LDS 的 `::indicator:pressed` / `:checked:pressed` 径向渐变（§2.8 第 16 行），QSS 选择器按 LMS 实际类名适配）。
+- `QDialog`（注册 / 修改密码）：`bg-elevated` + 1px `border@` + radius 8px；`QLabel` 14px；`QLineEdit` 1px border + radius 6px + `padding:8px 12px` + 14px + `bg-input`（focus accent 边）；`QPushButton` `padding:8px 16px`、14px、`min-height:36px`、radius 6px（primary accent / secondary bg-elevated，pressed 分别为 `@accent-pressed@` / `@selection@` + 1px 下沉）。
 - 密码要求提示 已统一为 `#passwordHint`（主页面 + 注册对话框）→ 12px `fg-secondary` 斜体（已符合，改令牌名时保留）。
 - 注册按钮按 LDS：默认 `QPushButton` 胶囊样式（不是绿色实底）。
 
@@ -594,13 +713,13 @@
 3. `QLineEdit`：去掉 `min-height:44px; max-height:44px; padding:0 18px` → `padding:11px 20px; min-height:22px`；focus `border-focus` → `@accent@`；disabled `bg-disabled` → `@bg-panel@` + `@fg-disabled@`。
 4. `QPushButton`（默认 / `#registerButton`）：去掉固定 40 / 44px 高度与 `font-weight:600` → `padding:10px 20px`、15px、radius 22px、`border` 1px；hover `bg-hover` + `border-strong`；pressed `bg-panel`；disabled `bg-panel` + `fg-disabled`。`#registerButton` 与默认一致（非强调）。
 5. `#loginButton`：`border:none`（当前 1px accent 边）、`letter-spacing:8px`（当前 4px）、`min-height:24px; padding:11px 20px`（当前固定 44px）。
-6. `#saveInfoButton` 保持 accent 实底；`#userInfoButton` / `#changePasswordButton` 描边次按钮 → **accent 实底胶囊**（hover `accent-hover`，pressed `accent-pressed`，disabled `bg-hover` + `fg-disabled` + border）；`#logoutButton` 透明描边 + 红字 → **`@error@` 实底 + `@accent-fg@`**（hover/pressed 保持 `@error@`）。
+6. `#saveInfoButton` 保持 accent 实底；`#userInfoButton` / `#changePasswordButton` 描边次按钮 → **accent 实底胶囊**（hover `accent-hover`，pressed `accent-pressed` + 1px 下沉，disabled `bg-hover` + `fg-disabled` + border）；`#logoutButton` 透明描边 + 红字 → **`@error@` 实底 + `@accent-fg@`**（hover 保持 `@error@`；press 切 `@error-bg@` 淡底红字 + 1px 下沉，§2.8 第 4 行）。
 7. `#statusLabel`：固定 32px 高 + radius 16 + `padding:0 16px` → `padding:9px 14px`、radius 10px、`bg-input@` + 1px `@border@`；`[stateColor="ok"]` → `success-bg` + `success` 边 + `fg`（或 `success-text`）；`err` / `warn` 同理换 `error-bg/error`、`warning-bg/warning`；`info` 按 §2.6 C5 归并到 `accent` 或 `fg-secondary`（LDS 无 info 态）；`default` → `fg-secondary`。
-8. `#showPasswordButton` 保留透明文字按钮（`fg-secondary` 13px，hover `bg-hover` + `fg`，去掉边框 / 固定 44px 高）；`#rememberCheck` indicator 16px 方形 → 照 LDS `#showPasswordSwitch, #rememberCheck` 原 QSS：40×22、radius 11px、1px `border-strong` 槽 + 径向渐变旋钮（未选 `bg-input` 槽 + `fg` 钮；checked `accent` 槽 + `accent-fg` 钮；hover 边 `accent`；disabled 灰槽灰钮），标签 13px `fg-secondary`、`spacing:8px`。
+8. `#showPasswordButton` 保留透明文字按钮（`fg-secondary` 13px，hover `bg-hover` + `fg`，pressed `@selection@` + `@fg@` + 1px 下沉，去掉边框 / 固定 44px 高）；`#rememberCheck` indicator 16px 方形 → 照 LDS `#showPasswordSwitch, #rememberCheck` 原 QSS：40×22、radius 11px、1px `border-strong` 槽 + 径向渐变旋钮（未选 `bg-input` 槽 + `fg` 钮；checked `accent` 槽 + `accent-fg` 钮；hover 边 `accent`；`:pressed` / `:checked:pressed` 径向渐变照 LDS 原值；disabled 灰槽灰钮），标签 13px `fg-secondary`、`spacing:8px`。
 9. `QDialog`：输入 `border-radius:22px; min-height:40px` → radius 6px、`padding:8px 12px`、`min-height:24px`；按钮 `border-radius:20px; min-height:36px` → radius 6px、`padding:8px 16px`（primary accent 实底 / secondary `bg-elevated` + border）；`QDialog` 本身保留 `bg-elevated` + 补 1px border + radius 8px。
 10. 可选：在 `aui_page_user_login.cpp` 增加透明容器 `#loginCard`（宽 420px）包住表单，对齐 LDS 结构；不改控件与信号槽。
 
-**验收**：登录页 / 登录后个人中心 / 注册对话框 / 修改密码对话框 4 态；错误提示态（`stateColor=err`）；Tab 顺序 & 回车登录不变；深浅主题；不重启切主题后渐变底、胶囊、状态条正常；与 LDS 登录页并排。
+**验收**：登录页 / 登录后个人中心 / 注册对话框 / 修改密码对话框 4 态；错误提示态（`stateColor=err`）；Tab 顺序 & 回车登录不变；深浅主题；不重启切主题后渐变底、胶囊、状态条正常；与 LDS 登录页并排；**按下态**：登录按钮 / 注册 / 退出登录（应切 `@error-bg@` 淡底红字）/ 个人信息三按钮 / 开关 / 显示密码 / 对话框按钮逐一按住截图。
 
 ---
 
@@ -616,13 +735,13 @@
 - `.statusValue`：bold、`padding:6px 12px`、**radius 6px**、`min-width:80px`、居中、1px border（成功 / 警告 / 错误用对应三件套）。
 - `.deviceImage`：radius 8px、`bg-elevated` + 1px border + `padding:15px`；hover `border-color:@accent@`；`.defaultDeviceImage`：`fg-secondary` 14px、1px dashed `border-strong`、radius 8px、`padding:40px`、`bg-input`；`.deviceImageButton` 透明无边框，hover `bg-hover` radius 8，pressed `selection`。
 - `.updateHint`：`@success@` 12px `padding-left:8px`；`.historyValue`：12px `fg`、`bg-input` + 1px border + **radius 8px** + `padding:15px`；`span`（日期）`@accent@` bold；hover `bg-hover` + border-strong。
-- `QProgressDialog`：`bg-elevated` + 1px border + radius 0（无边框窗口）；label 14px；progress bar `bg-input` + border radius 4 + 12px + height 18；chunk `@accent@` radius 3；按钮 accent 实底 radius 4 `padding:6px 20px` min-width 72 14px。
-- 版本选择对话框：`.VersionSelectorDialog` `bg-elevated` + 1px border + **radius 0**（无边框自绘标题栏去圆角）；label 13px；`.infoLabel` 14px bold；`QListWidget` `bg-input` + border + radius 6 + 13px + selection `selection`；item `padding:8px 12px` + 底 1px `border`，hover `bg-hover`；`.changelogArea` `bg-input` + border + radius 6 + padding 12 + 13px `fg-secondary`；按钮 radius 6 `padding:8px 20px` 13px/500：`:default` accent 实底、`.cancelBtn` `bg-hover` + border；标签 `.versionTag/.latestTag` → `success-text`（或 `@success@`，按 LDS）；`.typeTag` → `warning-text`；`.currentTag` → `accent`。
+- `QProgressDialog`：`bg-elevated` + 1px border + radius 0（无边框窗口）；label 14px；progress bar `bg-input` + border radius 4 + 12px + height 18；chunk `@accent@` radius 3；按钮 accent 实底 radius 4 `padding:6px 20px` min-width 72 14px，hover `@accent-hover@`、pressed `@accent-pressed@` + 1px 下沉（`padding:7px 20px 5px 20px`）。
+- 版本选择对话框：`.VersionSelectorDialog` `bg-elevated` + 1px border + **radius 0**（无边框自绘标题栏去圆角）；label 13px；`.infoLabel` 14px bold；`QListWidget` `bg-input` + border + radius 6 + 13px + selection `selection`；item `padding:8px 12px` + 底 1px `border`，hover `bg-hover`；`.changelogArea` `bg-input` + border + radius 6 + padding 12 + 13px `fg-secondary`；按钮 radius 6 `padding:8px 20px` 13px/500：`:default` accent 实底、pressed `@accent-pressed@`（LDS 原值）；`.cancelBtn` `bg-hover` + border，hover `@accent@` 边、**pressed `@selection@` + `@accent@` 边 + 1px 下沉（`padding:9px 20px 7px 20px`）**（v1.1 无 pressed，§2.8 第 2 行）；`.deviceImageButton` pressed `@selection@`（LDS 原值，§2.8 第 23 行）；标签 `.versionTag/.latestTag` → `success-text`（或 `@success@`，按 LDS）；`.typeTag` → `warning-text`；`.currentTag` → `accent`。
 - 令牌化 HTML / `QColor`：`aui_device_info.cpp` 23 处硬编码色（`#4CAF50 #2196F3 #e0e0e0 #1a3a5c #8BC34A` + `text-shadow`）→ 用 `BuiStyleFile::resolveTokens` 取 §4.1 令牌并注册 `addThemeListener` 在主题切换时重生成 HTML / 列表项；**去掉 `text-shadow` 发光**。
 
 **当前状态**：未动（原始基线），无实机截图 → 阶段 0R 后按 §7.3 补拍基线（浅色主题下历史 HTML 可读性重点检查）。
 
-**验收**：三卡 + 版本对话框 + 滚动条；设备图加载 / 默认图两态；浅色主题历史文本可读；不重启切主题后历史 HTML / 列表色同步换色；与 LDS 设备信息页并排。
+**验收**：三卡 + 版本对话框 + 滚动条；设备图加载 / 默认图两态；浅色主题历史文本可读；不重启切主题后历史 HTML / 列表色同步换色；与 LDS 设备信息页并排；**按下态**：设备图按钮、版本选择「确定 / 取消」、进度对话框取消按钮逐一按住截图。
 
 ---
 
@@ -631,14 +750,14 @@
 **LDS 基准**：`bui/settings/bui_settings_item.qss`（94）`bui_settings_items.qss`（10）`bui_settings_list.qss`（53）`bui_settings_widget.qss`（23）`bui_settings_dialog.qss`（7）+ `bui_file/bui_file_tree.qss`（如需）
 
 **目标形态（照 LDS）**
-- 先比对 LMS 与 LDS 的 `bui/settings/*.qss` 差异（v1.1 之前两者同源、后 LMS 改过令牌名）：按 LDS 原值恢复——列表容器透明；`BuiSettingsWidget` `bg-panel`；设置项 `BuiSettingsItem`：标题 12px bold、描述 12px `fg-secondary`、`padding:10px` + `padding-right:20px`、hover `bg-hover`（LDS 是 `@bg-hover@`，不是 `hover-row`）；项内 `QWidget` 背景 `bg-elevated`、`QLineEdit` 下划线式 `border-bottom:1px solid @border-strong@`；`QCheckBox` indicator 选中 `@success@` / 未选 `@border-strong@`；返回按钮照 LDS（`bui_settings_widget.qss` 中定义：`#BuiSettingsWidget_returnButton` accent 实底、80×25、5px 圆角、`margin-right:30px`，hover `accent-hover`、pressed `accent-pressed`——按 LDS 原样，不改成 32px secondary）。
+- 先比对 LMS 与 LDS 的 `bui/settings/*.qss` 差异（v1.1 之前两者同源、后 LMS 改过令牌名）：按 LDS 原值恢复——列表容器透明；`BuiSettingsWidget` `bg-panel`；设置项 `BuiSettingsItem`：标题 12px bold、描述 12px `fg-secondary`、`padding:10px` + `padding-right:20px`、hover `bg-hover`（LDS 是 `@bg-hover@`，不是 `hover-row`）；项内 `QWidget` 背景 `bg-elevated`、`QLineEdit` 下划线式 `border-bottom:1px solid @border-strong@`；`QCheckBox` indicator 选中 `@success@` / 未选 `@border-strong@`；返回按钮照 LDS（`bui_settings_widget.qss` 中定义：`#BuiSettingsWidget_returnButton` accent 实底、80×25、5px 圆角、`margin-right:30px`，hover `accent-hover`、pressed `accent-pressed`——按 LDS 原样，不改成 32px secondary）。**v2.1 补 pressed**：设置项内 `BuiSettingsItem QPushButton` 按 LDS 补齐 hover `@accent-hover@`、pressed `@accent-pressed@` + 1px 下沉（v1.1 LMS 两个状态都缺，§2.8 第 22 行）；`BuiSettingsItem QCheckBox::indicator` 补 hover `border-color:@accent@` 与 `:pressed`（§2.8 第 15 行）；`QComboBox::drop-down:pressed` `@selection@`；返回按钮 80×25 为固定尺寸，pressed 只变色不位移。
 - `BuiSettingsDialog`：`bg-elevated` + `padding-top:10px` + **radius 10px** + `min-width:500px; min-height:400px`（LDS 原值）。
 - 不改 `BuiSettingsItem` / `BuiSettingsWidget` 的取值、保存逻辑；如调间距只加 `setSpacing` / `setContentsMargins` 常数。
 - 设置页是主题切换入口：切主题经 `DrvSettings::signalSettingsChanged` → `BuiStyleFile::setTheme()` 实时生效（无需重启）；验收时停留 1 秒截图再切回。
 
 **当前状态**：未动（原始基线）→ 阶段 0R 后按 §7.3 补拍基线。
 
-**验收**：设置列表（下拉展开 / 输入聚焦 / 返回按钮 hover）；深浅主题实时切换；只读点开确认保存行为无异常；与 LDS 设置页对照。
+**验收**：设置列表（下拉展开 / 输入聚焦 / 返回按钮 hover）；深浅主题实时切换；只读点开确认保存行为无异常；与 LDS 设置页对照；**按下态**：返回按钮、设置项内按钮、复选框、下拉箭头逐一按住截图。
 
 ---
 
@@ -646,6 +765,7 @@
 
 - `bui_message_box.qss`、`bui_input_dialog.qss`、`bui_menu.qss`、`bui_file_tree.qss`、`bui_info_list*.qss`、`bui_custom_plot_view_toolbar.qss`、`bui_custom_plot_preview*.qss` 已在 §4.4 对齐 LDS；本阶段再核对一次（删页面级 `QMessageBox` 覆盖残留、`QDialog` 覆盖统一）。
 - 删除 LMS 自定义且 LDS 没有的 QSS 规则：`role=`、`btnSize`、QSS 里的 `#passwordHint` 等按新 objectName 统一。
+- v2.1：按 §2.8 的 24 类逐项复核 pressed 覆盖与 G9 / G10 0 违例；`bui_tool_bar.qss` 只有背景 / 内边距、没有可点控件，不算 pressed 缺口。
 
 ---
 
@@ -653,7 +773,7 @@
 
 | 阶段 | 内容 | 交付物 | 预估 |
 | --- | --- | --- | --- |
-| 0R | 令牌收敛 43 个（§4.1）+ `bui_common.qss` 重写 + 外壳 + 弹窗 / 菜单 / 输入 / 图表控件 + 全量改名替换 | 1 commit + 深浅主题壳层截图 + 不重启切主题验证 | 1.5–2 天 |
+| 0R | 令牌收敛 43 个（§4.1）+ `bui_common.qss` 重写 + 外壳 + 弹窗 / 菜单 / 输入 / 图表控件 + **按下反馈（§2.8，含 G9 / G10）** + 全量改名替换 | 1 commit + 深浅主题壳层截图 + 不重启切主题验证 + pressed 截图 | 2–2.5 天 |
 | 1R | 曲线校准回正（体量最大，定调页） | 1 commit + 截图 | 0.5–1 天 |
 | 2R | 图像显示回正 | 1 commit + 截图 | 0.5 天 |
 | 3R | 精度测试回正 | 1 commit + 截图 | 0.5–1 天 |
@@ -663,14 +783,14 @@
 | 7R | 用户登录回正（按 LDS 登录页） | 1 commit + 截图 | 0.5 天 |
 | 8 | 设备信息（含补拍基线 0.5 天） | 1 commit + 截图 | 1–1.5 天 |
 | 9 | 设置 + 公共弹窗收尾 | 1 commit + 截图 | 0.5–1 天 |
-| 合计 | | 10 个 commit | **7.5–12 人天** |
+| 合计 | | 10 个 commit | **8–12.5 人天** |
 
 **每页实施循环（固定 6 步）**
 
 1. 读该页 QSS + cpp 中样式相关代码，对照 §5 本页「目标形态 / 回正清单」列出差异。
 2. 只改本页 UI 文件（QSS 为主，cpp 仅样式 / 属性 / 布局常数）。
 3. `cmake --build build-qt -j 16` → 0 错。
-4. 启动 `bin\LMS_Production_System.exe`，逐状态实机截图（深色 + 浅色，2560×1600 @125% DPI）。
+4. 启动 `bin\LMS_Production_System.exe`，逐状态实机截图（深色 + 浅色，2560×1600 @125% DPI）；**逐页把每个可点按钮从 hover 按住到松开过一遍，确认 pressed 有可见变化（§2.8 P1/P2）并留存重点按钮 pressed 截图**。
 5. 对照 §7 清单 + LDS 对应页并排核对（必要时修一轮）。
 6. 只 `git add` 本页文件 → commit（`style(ui): <页面名>页面回正为 LDS 风格（不改业务逻辑）`）→ 截图归档 `视觉稿/验收/<页面>_<日期>/`。
 
@@ -682,23 +802,25 @@
 
 | 页面 | 必拍状态 |
 | --- | --- |
-| 外壳（0R） | 主窗体默认、侧栏 hover / 选中、标题栏按钮 hover / 关闭 hover、状态栏（含 stateColor 4 态） |
-| 曲线校准 | 已连接、未连接、单侧连接（partial）、启动 hover、停止 disabled / enabled、使能三态、`MotorControlDialog`、选择型号弹窗、`QMessageBox(critical)` |
-| 图像显示 | 无图空态、有图态、按钮禁用态、信息卡 hover、图像设置弹窗 |
-| 精度测试 | 有数据、无数据、表格选中行、高亮行（warning 淡底）、下拉展开、选择测试型号弹窗 |
-| 数据库 | 两个库切换、筛选聚焦、类别导航 checked / hover、选中行、迷你图无裁切、导出按钮禁用 / 可用、报告弹窗 |
-| 更改数据 | 库切换、无数据空态、有数据、更新按钮 disabled / enabled |
-| 电机控制 | 使能三态、运行 / 停止 / 限位 / 报警、相对 / 绝对、调试区 |
-| 用户登录 | 登录页、错误提示态、登录后个人中心、注册对话框、修改密码对话框 |
-| 设备信息 | 三卡、设备图默认态、版本选择对话框、滚动条 |
-| 设置 | 列表、下拉展开、输入聚焦、返回按钮 hover |
-| 公共弹窗 | `BuiMessageBox` 信息 / 警告 / 错误（critical）、`BuiInputDialog`、`BuiMenu` |
+| 外壳（0R） | 主窗体默认、侧栏 hover / 选中、标题栏按钮 hover / 关闭 hover、状态栏（含 stateColor 4 态）；**v2.1 加拍**：侧栏 pressed（未选 / 已选各一）、标题栏最小化 / 最大化 pressed、关闭按钮 pressed、图表工具条按钮 pressed / checked+pressed |
+| 曲线校准 | 已连接、未连接、单侧连接（partial）、启动 hover、停止 disabled / enabled、使能三态、`MotorControlDialog`、选择型号弹窗、`QMessageBox(critical)`；**v2.1 加拍**：启动 / 停止 / 电机控制 / 报警复位 pressed、使能三态 pressed（各一，应为对应 `*-bg@` 淡底描边）、`MotorControlDialog` 按钮 / 单选项 pressed、`QMessageBox` 按钮 pressed |
+| 图像显示 | 无图空态、有图态、按钮禁用态、信息卡 hover、图像设置弹窗；**v2.1 加拍**：四个操作按钮 pressed、`ImageCtrlDailog` 按钮 / 单选项 pressed |
+| 精度测试 | 有数据、无数据、表格选中行、高亮行（warning 淡底）、下拉展开、选择测试型号弹窗；**v2.1 加拍**：启动 / 停止 / 电机控制 / 一键对准 / 距离快捷键 / 选择型号 pressed、表头 pressed、弹窗按钮 pressed |
+| 数据库 | 两个库切换、筛选聚焦、类别导航 checked / hover、选中行、迷你图无裁切、导出按钮禁用 / 可用、报告弹窗；**v2.1 加拍**：类别导航（未选 / 已选）pressed、刷新 / 导入 / 导出 / 预览文字按钮 pressed、表头 pressed、报告弹窗 start / return pressed、头部复选 / 下拉箭头 pressed |
+| 更改数据 | 库切换、无数据空态、有数据、更新按钮 disabled / enabled；**v2.1 加拍**：更新 / 取消 pressed（primary / secondary）、分段选项 pressed、下拉箭头 pressed |
+| 电机控制 | 使能三态、运行 / 停止 / 限位 / 报警、相对 / 绝对、调试区；**v2.1 加拍**：使能三态 pressed（各一，应切对应 `*-bg@` 淡底）、相对 / 绝对 pressed、方向 / 回零 / 复位 pressed、舵机微调 pressed、测试按钮 1–4 pressed |
+| 用户登录 | 登录页、错误提示态、登录后个人中心、注册对话框、修改密码对话框；**v2.1 加拍**：登录 / 注册 / 退出登录（应切 `@error-bg@` 淡底红字）/ 个人信息三按钮 pressed、记住密码 / 显示密码开关 pressed、显示密码文字按钮 pressed、对话框按钮 pressed |
+| 设备信息 | 三卡、设备图默认态、版本选择对话框、滚动条；**v2.1 加拍**：设备图按钮 pressed、版本对话框确定 / 取消 pressed、进度对话框按钮 pressed |
+| 设置 | 列表、下拉展开、输入聚焦、返回按钮 hover；**v2.1 加拍**：返回按钮 pressed、设置项按钮 pressed、复选框 pressed、下拉箭头 pressed |
+| 公共弹窗 | `BuiMessageBox` 信息 / 警告 / 错误（critical）、`BuiInputDialog`、`BuiMenu`；**v2.1 加拍**：消息框按钮 pressed（含 critical 按钮 `@error-bg@` 回弹）、输入框按钮 pressed |
+
+**v2.1 追加（每页必拍）**：每页至少 3 张 pressed 截图——① 该页主按钮 / 语义实底按钮；② 侧栏或图表工具条按钮；③ 分段 / 复选框 / 下拉箭头；并与该按钮常态并排对比，**看不出差异即不通过**。
 
 归档路径：`视觉稿/验收/<页面>_<YYYYMMDD>/<状态>_<dark|light>.png`。
 
 ### 7.2 静态门禁（可机检，P1 可选）
 
-对 `code/ui/meteral/qss/**/*.qss` 运行检查脚本（PowerShell / Python 一次脚本）：
+对 `code/ui/meteral/qss/**/*.qss` 与 `code/ui/app_ui/**`（G7 / G10）运行检查脚本（PowerShell / Python 一次脚本）：
 
 | 门禁 | 规则 |
 | --- | --- |
@@ -710,13 +832,16 @@
 | G6 裸选择器 | 页面级 QSS 不得出现顶层无前缀 `QWidget/QLabel/QPushButton/QLineEdit/QMessageBox {` 与 `AuiPage* *` 选择器（`AuiPageCalibration/Test` 保留根节点设色即可）；不得出现页内 `QMessageBox` 覆盖（LDS 风格统一走公共 `BuiMessageBox`/`QMessageBox` 规则） |
 | G7 硬编码色扫描 | 页面相关 cpp 硬编码色清零（v1.1 实测 6 文件 50 处：`aui_device_info.cpp` 23、`aui_page_database_info.cpp` 10、`aui_page_database.cpp` 8、`aui_page_test.cpp` 8、`aui_page_image.cpp` 1，另 `aui_page_database_report.cpp` 1 处阴影可留可改）；基础层 170 处白名单豁免（`bui_style_file.cpp`、`bui_base_color.h`、`bui_device_schematic_p1.cpp`、`bui_custom_plot*.cpp` 等） |
 | G8 旧令牌清零 | 已删除的旧令牌名（`fg-muted` `status-bg` `*-tint` `border-focus` `bg-active` `bg-disabled` `info*` `glow` `*-hover`（语义悬停）`success-fg` `error-fg` `accent-tint` `hover-tint` `cat-*` `status-sep`）在 QSS / cpp 中出现 0 次 |
+| G9 按下反馈覆盖（v2.1） | 对每个设置了 `background-color` / `border-color` / `color` 的按钮类基选择器（`QPushButton` / `QToolButton` / `BuiToolButton` / `QRadioButton` / `QCheckBox` / `::indicator` / `::drop-down` / `QHeaderView::section` 以及 `#objectName` / `[attr]` 属性组），同文件（或公共 QSS）必须存在**同前缀** `:pressed` 规则；且 `:pressed` 的 `background-color` / `color` / `border-color` / `padding` 不得与常态规则全部同值（否则视为无反馈）。豁免：`QMenu::item`（用 `:selected`）、`QScrollBar`、纯展示控件。0 违例才进页面阶段 |
+| G10 禁内联状态样式（v2.1） | `code/ui/app_ui/**` 不得对按钮 / 可点控件调用 `setStyleSheet(`（`#buttonMotorEN` 三态改 `motorState` 属性 + QSS）；白名单：纯展示 `QLabel` 状态读数（`#fittingInfoShowStatus`、`#testInfoShowNowProductDistance` 等）。grep `setStyleSheet` 在按钮变量上命中 0 |
 
-> 门禁基线由实施者在阶段 0R 脚本里先打印再清零；G1–G8 对在用 QSS 执行（未挂载遗留 `page_scope*` / `page_optical_module` 不纳入本轮）。G3/G4/G5/G8 允许 0 违例后再进入页面阶段。
+> 门禁基线由实施者在阶段 0R 脚本里先打印再清零；G1–G10 对在用 QSS 执行（未挂载遗留 `page_scope*` / `page_optical_module` 不纳入本轮）。G3 / G4 / G5 / G8 / G9 / G10 允许 0 违例后再进入页面阶段。
 
 ### 7.3 运行期验收
 
 - `cmake --build build-qt -j 16` 0 错；启动后无新增 `qCritical` 日志。
 - 实机截图查看（不只看构建）：无裁切、无重叠、无「现代扁平」v1.1 残留（浅底横幅 / 13px 胶囊 / 全站 4px / 32px 固定高）、无纯黄 / 霓虹色块、实底横幅 / 连接块 / 按钮与 LDS 对应页观感一致。
+- **按键按下核对（v2.1）**：逐页逐按钮实按（深色 + 浅色各一轮）——主按钮按下应比 hover 更深（`@accent-pressed@`）且内容下沉 1px；次按钮 / ghost 按下切 `@selection@`；语义实底（使能三态、相对 / 绝对、退出登录）按下切 `@*-bg@` 淡底描边；侧栏 / 标题栏 / 图表工具条按下换色；分段 / 复选框 / 下拉箭头按下有变化；松开后恢复常态。**任何按钮按下无变化即打回**。
 - 切浅色主题复查：无深色专用硬编码导致的低对比（设备信息历史记录、状态块、表格选中行重点）；**不重启切主题完成一次**，再重启复核一次。
 - **性能回归**：对比改动前后曲线 / 精度测试页 20Hz 刷新日志间隔与 CPU 占用无明显卡顿；刷新槽内无 `setStyleSheet` / `resolveTokens` / `unpolish/polish`。
 - 不回归业务：登录 / 退出、库切换、筛选、启动 / 停止按钮禁用逻辑、设置保存等只做只读点开核对（不改代码路径）。
@@ -747,6 +872,10 @@
 | 美化拖慢实时刷新 | 不在刷新槽内 `setStyleSheet` / `resolveTokens` / repolish；颜色构造 / 主题回调时缓存；验收对比刷新间隔与 CPU |
 | 登录页已按 v1.1 落地（`db0e77b`），与 LDS 登录页细节有偏差 | 以 LDS 登录页 QSS 为目标逐条回正（§5 第 7 页 10 条清单），保留其已做的渐变底 / 胶囊 / `#passwordHint` / `stateColor` 结构；只改 QSS 与纯展示容器，不碰业务 |
 | 第 8 / 9 页基线缺失、异常退出未证实 | 按 §7.3 复现清单补拍；若确为崩溃，只记录证据，不在美化 commit 修 |
+| v2.1 按下反馈：语义实底按钮按下切淡底描边后，与常态淡底块在浅色主题下观感接近 | 按下同时换语义字色 + 1px 语义边 + 1px 下沉，三项叠加；按 §2.8 表逐族核对；浅色主题 pressed 截图必拍（§7.1）；`@warning@` 字在 `@warning-bg@` 上沿用现有 `warning-text` 可读性验证 |
+| 1px 下沉在固定高度按钮上引起布局抖动 | §2.8 P4：只对 padding 自然撑开的按钮做位移；固定尺寸按钮（标题栏 40×30、图表工具条 25×25、返回按钮 80×25、报告 / 选择弹窗 25 高）只变色；验收时逐页看按下是否推动相邻控件 |
+| 页面属性选择器（`[objectName*="..."]`）压掉通用 `QPushButton:pressed`，补的 pressed 不生效 | §2.8 P6 同前缀同特异性；G9 门禁扫描同前缀 `:pressed`；实机按住核对（电机页方向 / 复位 / 舵机、使能三态、相对 / 绝对） |
+| 状态按钮仍用 widget 级 `setStyleSheet`（`#buttonMotorEN`）→ `:hover/:pressed` 永久失效 | §2.8 P5；G10 门禁；校准页按 §2.8 最小改法改 `motorState` 属性 + `unpolish/polish`；只允许纯展示 `QLabel` 用内联状态色 |
 | 回滚 | 每页独立 commit，`git revert <hash>` 单页回退；阶段 0R 的 token 重命名涉及全库，回滚需整体 revert 该 commit 及其后页面 commit（或先 `git branch` 备份）；改名前在分支上操作 |
 
 ---
@@ -760,11 +889,16 @@
 - 不换品牌 Logo / 图标资源（仅用 LDS 同名图标令牌；新增图标令牌只做 QSS 着色）。
 - 不做动画 / 阴影特效（弹窗阴影沿用 `BuiShadowEffect`）。
 - 不引入新主题体系（继续 `BuiStyleFile` dark / light 两套令牌）。
+- 不新增 pressed 专属令牌（按下色复用现有 43 个令牌，§2.8 P3）。
 - 不再以 LG 五级字号 / 对比度门禁 / 「每页唯一主按钮」作为硬约束（保留 3 个 `*-text` 可读性扩展为底线）。
+
+**已确认（2026-12-24）**
+
+- **按下反馈 vs LDS 原样（v2.1）**：同意按 §2.8 在 LDS 之上统一增强。LDS 自身 5 类按钮 `:pressed` 与常态 / hover 同色（使能三态、`#logoutButton`、关闭按钮、侧栏 `BuiToolButton`、图表工具条），照搬会「按下没反应」；按下色只用现有 43 个令牌，观感仍是 LDS 一系。
 
 **待确认（开始实施前拍板）**
 
-1. **回正范围**：v1.1 已落地 8 个 commit（阶段 0 + 第 1–7 页，最新 `db0e77b`）是按 v2.0 逐页回正（推荐，工作量已含在 7.5–12 天），还是只保留现有实现、仅把剩余第 8–9 页按 LDS 做？（若选后者，全站风格会「半 LDS 半扁平」，不推荐）
+1. **回正范围**：v1.1 已落地 8 个 commit（阶段 0 + 第 1–7 页，最新 `db0e77b`）是按 v2.0 / v2.1 逐页回正（推荐，工作量已含在 8–12.5 天），还是只保留现有实现、仅把剩余第 8–9 页按 LDS 做？（若选后者，全站风格会「半 LDS 半扁平」，不推荐）
 2. **令牌收敛**：是否同意删除 16 个 LMS 独有旧令牌（§4.1.3）并做全量改名（约 1200 处 `@token@` 引用，脚本 + 门禁可查）？推荐做；如担心风险可保留旧名为过渡别名，但不进入最终交付。
 3. **保留扩展令牌**：`chart-1..6`（LDS MATLAB 六色）、`shadow`、`success-text/warning-text/error-text`（浅色可读性）共 10 个，是否符合预期？（推荐保留；其余 9 个扩展删完）
 4. **LDS 的页间不一致**：连接块 / 状态条在校准页是「淡底描边 20px」，测试页是「实底 20px」——是否接受 LMS 逐页照 LDS 对应页（推荐）？还是全站统一取校准页淡底描边一种？
@@ -776,7 +910,7 @@
 
 ## 10. 关联文档
 
-- 历史版本：`LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System.md`（v1.0，对应 v1.1 的 LG 方法论路线；其中 F1–F16 事实核验、S1–S12 技术修订仍可查，结论并入 §3.4）
+- 配套文档：《LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System.md》v2.0（2026-12-24，对应方案 v2.0 / v2.1；含 S1–S10 可行性结论与 §4 LMS 独有功能清单）；v1.0 为 v1.1（LG 方法论路线）时代的归档
 - 资料库索引：`../README.md`
 - LDS 风格来源（逐文件数值出处）：
   - 令牌：`LDS_Production_System/code/ui/base_ui/style_cfg/bui_style_file.cpp`
