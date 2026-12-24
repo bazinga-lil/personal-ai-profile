@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-24 | v3.6 | 回写 LMS 上位机 UI 美化设计方案 v1.0：参考 LDS 配色（板岩底 + 钢青蓝 `#2F81D6` + 仪表青 `#2dd4bf`）与 LG UI 方法论，完成令牌/公共组件规范 + 9 页逐页方案并归档至 `projects/lms-host-app/Docs/UI设计规范/`（含 7 张实机现状基线截图）；项目档案补状态/下一步/约束/踩坑，04 与 projects 索引同步 |
 | 2026-12-24 | v3.5 | 回写 LG_Production_System：参数设置删「透明体示教方向」17→16 项；CMOS 波形读数去 LSB、二值化滑轨可拖动（10–90 / 400ms 防抖）、寄存回读叠加跟随主波形缩放；项目档案补状态 / 经验 / 反馈 |
 | 2026-12-22 | v3.3 | 回写 LG_Production_System：CMOS 实时轮廓 Y 轴固定 0~4095（关闭自动量程，刻度 0 / 1024 / 2048 / 3072 / 4095）；修复暂停态滚轮缩放 / 拖动 / 双击不重画（`DataWaveform` 整图缓存未失效，视图变更改调 `InvalidateChart()`）；05 新增「自绘控件整图缓存：视图变化必须清缓存」与截屏哈希复验法；项目档案补经验与反馈记录 |
 | 2026-12-22 | v3.2 | 迁入 LG_Production_System 项目资料到 `projects/lg-production-system/`：`CODE_STYLE.md`（v2.7）+ `Docs/UI设计规范/`（12 份规范 + 111 张视觉稿 + 22 个 HTML/CSS 源稿）+ `Docs/协议文档/IAP升级协议实测结论.md` + `Docs/README.md`，新增资料库 README；项目档案 `projects/lg-production-system.md` 目录结构 / 参考资料改为档案内路径，`projects/README.md` 增资料库入口；项目仓库（本地 commit，未推送）删除原文件并改 README 指向档案 |

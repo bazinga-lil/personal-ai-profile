@@ -2,7 +2,7 @@
 type: context
 title: 当前状态
 description: 正在做的项目、近期重点与长期目标；需要结合近况给建议时读
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # 04 · 当前状态
@@ -15,7 +15,7 @@ updated: 2026-12-22
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；拟合档案重复写入问题已修复 |
+| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化设计方案已归档（2026-12-24，待逐页落地） |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布（2026-12-22） |
 
@@ -28,6 +28,7 @@ updated: 2026-12-22
 
 ## 近期重点
 
+- **LMS 纠偏上位机 UI 美化**：设计方案 v1.0 已入档（`projects/lms-host-app/Docs/UI设计规范/`），待确认后按页面逐个实施（令牌/公共组件 → 9 页，不改业务逻辑，每页实机截图验收）
 - **LG_Production_System v1.3.0 已发布**（2026-12-22，细节见项目档案）；待办：四主题全矩阵与 150% DPI 截图，Theme / Warn 无真实入口仅走查
 - **2027 Q1 计划**
   - 测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）

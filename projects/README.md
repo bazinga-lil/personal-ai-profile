@@ -2,7 +2,7 @@
 type: projects-index
 title: 我的项目
 description: 项目索引与项目模板；涉及具体项目时按需读
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # 我的项目
@@ -18,6 +18,7 @@ updated: 2026-12-22
 ## 项目资料库
 
 - [LG 上位机（LG_Production_System）资料库](lg-production-system/README.md)：代码规范 `CODE_STYLE.md`、UI 设计规范（规范文档 + 视觉稿 + HTML 源稿）、IAP 协议实测结论（2026-12-22 从项目仓库迁入）
+- [LMS 上位机（LMS_Production_System）UI 设计规范资料库](lms-host-app/Docs/UI设计规范/README.md)：UI 美化设计方案 v1.0（参考 LDS 配色、9 页逐页方案）+ 现状基线截图（2026-12-24）
 
 ## 写法约定
 
