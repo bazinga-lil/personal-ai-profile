@@ -2,7 +2,7 @@
 type: knowledge
 title: 可复用经验
 description: 索引 + 跨项目通用经验：调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # 05 · 可复用经验
@@ -11,7 +11,7 @@ updated: 2026-12-22
 
 ## 目录
 
-- 上位机 UI：重构检查清单 / 文字与排版规范 / 自绘控件整图缓存
+- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / 自绘控件整图缓存
 - 装备交付与版本发布检查清单
 - 技术调试套路 / 硬件与嵌入式排错实例
 - 上位机已知缺陷实例（发布回归对照）
@@ -90,6 +90,13 @@ updated: 2026-12-22
 - [ ] 真重复的强特征：文件名日期相同 + 归一化正文相同 + Message-ID 相同，常带 ` (1)` 等复制后缀；保留无副本后缀 / 修改时间更早的原件
 - [ ] 跨日期、不同 Message-ID 但正文相同的短日报（如连续几天都写「安装控制箱」）是不同天的真实日报，不得删除，只列为「相似组」交用户决定
 - [ ] 删除前先干跑输出「保留 / 删除」清单；删除送回收站（`FileSystem.DeleteFile(path, 'OnlyErrorDialogs', 'SendToRecycleBin')`），不永久删除
+
+## 自定义主题的浅色分支与原生控件（WinForms / AntdUI）
+
+- [ ] 同一派生色在深浅底上会失效：深色下用 `Mix(X, Black, .8+)` 压暗做按钮底，切到浅色会变近黑/不可读（如归零按钮、危险按钮）；派生色表应按背景亮度 `IsLight` 分支，浅色用浅底 + 深字，自绘分段轨道同样别沿用深色橙棕混合
+- [ ] AntdUI 原生控件显式设了 `ColorScheme = Dark` 会压过全局浅色配置：`PageHeader`、`Switch`、`Segmented` 都要随主题切 `TAMode.Light/Dark`；`SegmentedItem.ForeColor` 常在设计器里写死白/浅灰字，还须在 Skin 里逐项重设，否则浅底上未选中项不可见
+- [ ] 主题持久化用用户级配置（`%LocalAppData%\<App>\theme.ini`）并临时文件 + `File.Move` 原子替换；启动时先 `ThemeManager.Initialize()` 再按 `IsLight` 调 `Application.SetColorMode(Classic/Dark)`，切换时立即写盘，非法/已删主题回退默认
+- [ ] 浅色主题必须逐窗体实机检查标题、按钮、开关、分段控件与状态小字；只跑深色主题无法暴露白字/白轨问题
 
 ## 自绘控件整图缓存：视图变化必须清缓存（WinForms / Qt 通用）
 

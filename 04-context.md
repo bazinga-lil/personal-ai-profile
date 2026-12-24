@@ -17,7 +17,7 @@ updated: 2026-12-24
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
 | [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化设计方案已归档（2026-12-24，待逐页落地） |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
-| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布（2026-12-22） |
+| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
 
 ### 其他在办工作（暂无独立档案）
 
@@ -29,7 +29,7 @@ updated: 2026-12-24
 ## 近期重点
 
 - **LMS 纠偏上位机 UI 美化**：设计方案 v1.0 已入档（`projects/lms-host-app/Docs/UI设计规范/`），待确认后按页面逐个实施（令牌/公共组件 → 9 页，不改业务逻辑，每页实机截图验收）
-- **LG_Production_System v1.3.0 已发布**（2026-12-22，细节见项目档案）；待办：四主题全矩阵与 150% DPI 截图，Theme / Warn 无真实入口仅走查
+- **LG_Production_System**：v1.3.0 已发布（2026-12-22）；2026-12-24 完成「主题配色」入口、晨光白浅色主题、自动保存与单文件 EXE 重发（工作区未提交，细节见项目档案）；待办：四主题全矩阵与 150% DPI 截图，Warn 浅色态实机复核
 - **2027 Q1 计划**
   - 测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）
   - LG 上位机发布检查单与关键流程测试用例
