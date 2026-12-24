@@ -3,9 +3,31 @@
 > 适用范围：`LMS_Production_System`（Qt 6.11.1 / C++17 / CMake / QSS 令牌化样式系统）
 > 目标：参考 **LDS 上位机 UI 设计配色**（蓝灰板岩底 + 钢青蓝 `#2F81D6` + 仪表青 `#2dd4bf`）与 **LG 上位机 UI 美化方法**（五级字号阶梯、对比度红线、实机截图验收），把 LMS 上位机**逐页面**美化到位
 > 硬约束：只改 UI 层（QSS / 样式令牌 / UI 控件代码里的颜色、字体、间距、圆角、布局常数与文案），**不改业务逻辑代码、不改信号槽连接与交互流程、不改数据结构、不引入新依赖**
-> 状态：**v1.0 设计方案，待确认后按「一页一版」逐页落地**
+> 状态：**v1.1 修订版（2026-12-24，已按可行性分析修订 S1–S12），待确认后按「一页一版」逐页落地**
 > 代码基线：`faeture/LZL-重构UI` @ `73b3d57`（2026-12-24 09:20）
-> 编制日期：2026-12-24　参考基线：LDS v1.3.1 @ `56d7c65`（detached HEAD）、LG UI 设计规范资料库
+> 编制日期：2026-12-24　修订日期：2026-12-24　参考基线：LDS v1.3.1 @ `56d7c65`（detached HEAD）、LG UI 设计规范资料库
+> 配套文档：`LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System.md`（逐条证据、复算数据与修订依据）
+
+---
+
+## 修订记录（v1.1 · 2026-12-24）
+
+> 依据《LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System》S1–S12 逐条修订，编号一一对应。
+
+| 编号 | 位置 | 修订内容 |
+| --- | --- | --- |
+| R1（S1） | §3.3 / §3.8 / §8 | 明确 `resolveTokens` 不是刷新机制：`BuiStyleFile::setTheme()` 实时切换时只重载已登记控件的 QSS，不会重算 C++ 里已建好的 `QPen/QColor/HTML`；新增 `themeChanged` 通知方案（UI 基础设施，只追加通知、不替代 `refreshStyleFile`），要求图表/HTML/内联色在主题回调里重设，验收加「不重启切主题」 |
+| R2（S2） | §1.2 / §4.2 / §6 | 补「全局公共 QSS」落点：`loadStyleFile` 对同一控件只能登记 1 份 QSS（`m_stylefileNames` 为单值 `QMap`，主窗体已登记 `bui_title_bar.qss`），改为把新增 `qss/bui/common/bui_common.qss` 挂到 centralWidget `BuiToolPage`（未登记 QSS）并加入 `meteral.qrc`；阶段 0 估算 0.5–1 天 → 1.5–2.5 天 |
+| R3（S3） | §1.2 / §5 | 把「不重排控件归属」改为可执行边界：允许页内新增纯展示容器、调整父子归属/布局常数与纯展示文案；不删控件、不改信号槽、不改业务判断；优先复用现有容器 objectName/动态属性走 QSS |
+| R4（S4） | §3.5 | `success-text` 浅色 `#1B7F35` 在 `bg-base #ECEFF2` 仅 4.40 → 改 `#197A33`（4.70 / 5.14 / 5.42）；小号强调文字改用 `accent-hover #4593E4`（深，bg-elevated 4.56）/ `accent-pressed #2568B0`（浅，white 5.70）；WCAG 大字口径改为「24px 常规或 18.66px 粗体」，16px/600 主按钮明文登记为 AA 例外（备选底 `#2A74C2` 白字 4.80） |
+| R5（S5） | §3.7 / §7.2 G4 | 圆角白名单与胶囊高度对齐：非胶囊仅 `0 / 4px / 8px`；胶囊按高度查表（20→10、22→11、26→13、32→16、40→20、44→22px）；`BuiMenu` 统一 4px |
+| R6（S6） | §7.2 | 静态门禁收紧：G3 字号白名单对齐阶梯并集并禁 `pt`；G4 见 R5；G5 改「字体栈白名单 + Consolas 选择器清单」；G6 纳入 `页面 *` 与页内 `QMessageBox` 覆盖；G7 改为「9 页相关 5 文件 50 处 → 0 + 基础层 170 处白名单」；G1/G2 跳过注释并校双主题键集合一致 |
+| R7（S7） | §3.8 / §4.7 / §5 | 补 QCustomPlot 样式落点：轴/刻度/网格笔在 `base_ui/plot/bui_custom_plot_style.cpp`，默认色表在 `BuiBaseColor`（`bui_base_color.h`）；在 `BuiCustomPlot` 加 `applyThemeTokens()` 公共 helper 并进主题回调，写进文件清单与允许改范围 |
+| R8（S8） | §5 第 7 页 | `#statusLabel` 复用现有 `AuiStatusBar::updateStateColor`（已设 `stateColor=ok/err/warn/info/default` 且自带 unpolish/polish，32 处 `setText` 无需改）；QSS 写 `#statusLabel[stateColor="ok"]` 等；密码提示 label 有两处（cpp:187 / :1195）；两个 `QDialog` 均 `new QDialog(this)`，页面 QSS 可级联 |
+| R9（S9） | §2.1 / §2.2 | 拆分在用/遗留 QSS：在用 9 页 34 文件 / 4873 行 / 1027 令牌 / 122 处字号；未挂载遗留 6 文件 / 557 行（不改、门禁排除）；各页 QSS 行数改为「总行 / 非空行」双口径（v1.0 的 764/624 等是「非空行」口径）；第 8/9 页未截图原因改为「未证实，实施前按 §7.3 复现清单补拍」 |
+| R10（S10） | §2.2 / §5 | 修正计数：calibration `resolveTokens` 6 处（非 3）；device_info 23 处（17 hex + 6 QColor，非 15）；database_info 10 处（非 9）；补 image `aui_page_image.cpp:492` 橙色曲线、database_report 阴影 1 处 |
+| R11（S11） | §4.6 | 明确弹窗阴影走 `BuiShadowEffect`（`QGraphicsDropShadowEffect`，bui_message_box.cpp:231 / bui_dialog.cpp:76），QSS 无 `box-shadow`；`letter-spacing` 已有 13 处 QSS 在用，登录页字距以截图核对 |
+| R12（S12） | §1.3 / §7.3 / §8 | 新增性能门禁：禁止在 20Hz 刷新槽内 `setStyleSheet` / `resolveTokens` / repolish，颜色在构造或主题回调时缓存；验收增加不重启双主题切换、第 8/9 页基线补拍与刷新耗时对比 |
 
 ---
 
@@ -13,26 +35,26 @@
 
 **结论：LMS 不缺色板，缺的是「统一用色规则 + 页面级组件形态」。**
 
-- LMS 的样式令牌与 LDS 的调色板**色值基本同源**：深色 `bg-base #14171B / bg-panel #1C2026 / bg-elevated #242931 / accent #2F81D6`，浅色 `bg-base #ECEFF2 / bg-panel #F7F9FB / accent #2E7DD1`。40 个 QSS、5434 行、1114 处令牌引用、**0 处硬编码十六进制色**——底子是好的。
-- 差距在页面层：语义色被当装饰色用（登录页 6 个按钮 4 种语义实底、曲线页停止/启动同为蓝色、页面级 `QPushButton` 默认绿色）；页面 CSS 用裸选择器互相污染；13 种字号、12 套字体栈混用（中文用 Consolas）；3px/8px 圆角混用；设备信息/数据库/精度测试页仍有硬编码颜色（`#4CAF50`、`#30FF00`、纯黄 `#FFFF00` 高亮）。
+- LMS 的样式令牌与 LDS 的调色板**色值基本同源**：深色 `bg-base #14171B / bg-panel #1C2026 / bg-elevated #242931 / accent #2F81D6`，浅色 `bg-base #ECEFF2 / bg-panel #F7F9FB / accent #2E7DD1`。40 个 QSS、5430 行（wc 口径；在用 9 页 34 个 / 4873 行，未挂载遗留 6 个 / 557 行）、1114 处令牌引用、**0 处硬编码十六进制色**——底子是好的。
+- 差距在页面层：语义色被当装饰色用（登录页 6 个按钮 5 色实底（强调蓝 + 4 种语义色）、曲线页停止/启动同为蓝色、页面级 `QPushButton` 默认绿色）；页面 CSS 用裸选择器互相污染；13 种字号、12 套字体栈混用（中文用 Consolas）；3px/8px 圆角混用；设备信息/数据库/精度测试页仍有硬编码颜色（`#4CAF50`、`#30FF00`、纯黄 `#FFFF00` 高亮）。
 - 方案分两条线：
   1. **全局一次性准备（阶段 0）**：补齐 LDS 已有令牌（`hover-row`、图表 6 色、状态淡底透明度对齐 LDS），统一按钮/输入/卡片/表格/弹窗 5 类公共组件形态，统一外壳色（标题栏 + 侧栏 + 状态栏 = `@status-bg@`）。
   2. **9 个页面逐页美化（阶段 1–9）**：每页独立改动、独立编译、实机截图（深色 + 浅色）验收、独立 commit；上一页验收通过后再动下一页。
 
 | 序 | 页面 | 主要现状问题 | 美化重点 | 预估 |
 | --- | --- | --- | --- | --- |
-| 0 | 全局令牌 + 公共组件 + 外壳 | 裸选择器、圆角/字号混用、无 `hover-row`/图表色、状态淡底 8% 过弱 | 令牌补齐、4 类按钮、32px 控件、卡片/表格/弹窗规范 | 0.5–1 天 |
+| 0 | 全局令牌 + 公共组件 + 外壳 | 裸选择器、圆角/字号混用、无 `hover-row`/图表色、状态淡底 8% 过弱 | 令牌补齐、4 类按钮、32px 控件、卡片/表格/弹窗规范 | 1.5–2.5 天（含公共 QSS 落点、主题通知、外壳与双主题截图） |
 | 1 | 曲线校准 `AuiPageCalibration` | 页面底色不一致、满饱和横幅、停止/启动无区分、泛 `QPushButton` 绿底 | 右侧三卡重组、主/次按钮分离、状态胶囊、图表令牌 | 1–1.5 天 |
 | 2 | 图像显示 `AuiPageImage` | 空图区无空态、4 个全宽蓝色按钮、信息卡 accent-tint 大底 | 图表卡 + 空态、按钮列收敛 200px、键值信息卡 | 0.5 天 |
 | 3 | 精度测试 `AuiPageTest` | 6 条 MATLAB 默认色曲线、纯黄行高亮、底部表格过窄、泛 `*` 选择器 | 复用控制面板三卡、KPI 网格、表格规范、chart 令牌 | 1–1.5 天 |
 | 4 | 数据库 `AuiPageDatabase` | 整块类别色头、白边透明输入、迷你图 Y 轴刻度裁切、8 色含霓虹 `#30FF00` | 类别色降为色条/徽标、筛选卡、详情三卡、迷你图边距 | 1–1.5 天 |
 | 5 | 更改数据 `AuiPageDataModify` | 输入框通栏 1900px、「更新数据」成一条暗色长条、原生 radio | 两行筛选卡、按钮层级、分段选择、表格规范 | 0.5–1 天 |
 | 6 | 电机控制 `AuiPageMotorControl` | 6 轴卡多色左边框、状态色语义过载、调试按钮「测试按钮1-4」常驻 | 轴卡统一卡面、三态按钮、状态面板、调试按钮降级 | 1 天 |
-| 7 | 用户登录 `AuiPageUserLogin` | 裸表单、登录/注册/退出等 5 色实底按钮、无卡片容器 | 直接对齐 LDS 登录页（渐变底 + 胶囊 + 卡片） | 0.5 天 |
-| 8 | 设备信息 `AuiPageDeviceInfo` | HTML/列表硬编码色只适配深色、发光文字、整卡 hover 变色 | 三卡规范、键值行、历史时间线令牌化、版本弹窗 | 0.5–1 天 |
+| 7 | 用户登录 `AuiPageUserLogin` | 裸表单、登录/注册/退出等 5 色实底按钮、无卡片容器 | 直接对齐 LDS 登录页（渐变底 + 胶囊 + 卡片） | 0.5–1 天 |
+| 8 | 设备信息 `AuiPageDeviceInfo` | HTML/列表硬编码色只适配深色、发光文字、整卡 hover 变色 | 三卡规范、键值行、历史时间线令牌化、版本弹窗 | 1–1.5 天（含补基线 0.5 天） |
 | 9 | 设置 `AuiPageGlobalSettings` | 项标题/描述同为 12px、行距过紧、25px 下拉箭头、返回按钮偏小 | 设置行卡片化、14/12 层级、32px 控件、返回按钮次级 | 0.5–1 天 |
 
-合计约 **7–10 人天**（单人，含深浅双主题实机截图回归）。建议先做阶段 0 + 第 1 页试点确认风格，再按序推进；若想先小后大，可把「第 7 页 用户登录」提前作试点（体量最小、LDS 参照最直接）。
+合计约 **8.5–13 人天**（v1.1 修订：阶段 0 1.5–2.5 天、第 8 页含补基线 1–1.5 天，见 §6；单人，含深浅双主题实机截图回归）。建议先做阶段 0 + 第 1 页试点确认风格，再按序推进；若想先小后大，可把「第 7 页 用户登录」提前作试点（体量最小、LDS 参照最直接）。
 
 ---
 
@@ -51,10 +73,11 @@
 
 | 类别 | 允许改（UI 层） | 不允许改 |
 | --- | --- | --- |
-| QSS | `code/ui/meteral/qss/**/*.qss` 全部可改；新增或合并选择器 | 不改 QSS 引用的 `objectName` 以外的业务对象名；不删控件 |
-| 令牌 | `code/ui/base_ui/style_cfg/bui_style_file.cpp` 的 `s_darkPalette / s_lightPalette` 新增/调整值 | 不改 `resolveTokens` / `loadStyleFile` / 刷新机制 |
-| UI 控件代码 | `code/ui/app_ui/**`、`code/ui/base_ui/**` 中仅限：颜色（`QColor`/`QPen`/`QBrush`）、字体、尺寸/间距/圆角/拉伸常数、`btnType` 等动态属性、少量纯展示文案与空态 `QLabel` | **不改** `code/app/**`、`code/drv/**`、`code/cfg/**`、`code/lib/**`；不改信号槽连接、业务判断、数据结构、数据库与通信；不改 `code/app/main.cpp` 启动流程 |
-| 布局 | 只调整 `stretch` / `setSpacing` / `setContentsMargins` / 列宽上下限等常数；**不重排控件归属、不删功能按钮** | 不改变页面交互流程与入口位置 |
+| QSS | `code/ui/meteral/qss/**/*.qss` 全部可改；新增 `qss/bui/common/bui_common.qss`（挂 `BuiToolPage`）并登记 `code/ui/meteral/meteral.qrc`；合并选择器 | 不改 QSS 引用的 `objectName` 以外的业务对象名；不删控件 |
+| 令牌 | `code/ui/base_ui/style_cfg/bui_style_file.cpp` 的 `s_darkPalette / s_lightPalette` 新增/调整值；允许新增轻量 `themeChanged` 通知（S1：静态回调列表或信号，只在 `setTheme()` 末尾追加发出） | 不改 `resolveTokens` / `loadStyleFile` 原有语义与 `refreshStyleFile` 刷新链路；`themeChanged` 只是追加通知，不替代 `refreshStyleFile` |
+| UI 控件代码 | `code/ui/app_ui/**`、`code/ui/base_ui/**` 中仅限：颜色（`QColor`/`QPen`/`QBrush`）、字体、尺寸/间距/圆角/拉伸常数、`btnType` 等动态属性、少量纯展示文案与空态 `QLabel`；`BuiCustomPlot` 新增 `applyThemeTokens()` 公共 helper（S7）；`aui_page.cpp` 增加 `common.qss` 加载；复用 `AuiStatusBar::updateStateColor` 现有 `stateColor` 属性（S8） | **不改** `code/app/**`、`code/drv/**`、`code/cfg/**`、`code/lib/**`；不改信号槽连接、业务判断、数据结构、数据库与通信；不改 `code/app/main.cpp` 启动流程 |
+| 布局 | 允许页内新增仅作展示的容器（QWidget / QFrame / QGroupBox）、调整控件父子归属、`stretch` / `setSpacing` / `setContentsMargins` / 列宽上下限等常数与纯展示文案；**优先复用现有容器的 objectName/动态属性走 QSS**，确需新增容器时在「实施记录」里写明新增容器与父级（R3） | **不删控件/功能按钮**、不改信号槽连接与交互流程、不改变页面入口位置 |
+| 运行期属性 | 动态属性（`btnType` / `stateColor` / `isEnabled` / `isReady`）赋值后，若值在运行期变化，必须按现有写法 `style()->unpolish()` + `style()->polish()`（参考 `aui_page_motor_control.cpp:3821-3826`、`aui_status_bar.cpp:152-157`）；仅状态变化时触发，禁止放进高频刷新槽（R12） | 不在 20Hz 刷新槽内调用 `setStyleSheet` / `resolveTokens` / repolish |
 | 依赖 | 无 | 不新增第三方库、不改 CMake 依赖 |
 
 > ⚠️ 当前工作区（2026-12-24）已有未提交改动：`code/app/communication/app_communication.*`、`aui_select_test_model_dialog.cpp`、`aui_select_model_dialog.cpp`、`bin/config/settings/global_settings.json` 等。界面落地的每个 commit 只暂存本页 UI 文件，**不得混入**这些改动。
@@ -64,8 +87,10 @@
 1. `cmake --build build-qt -j 16` 0 错；运行 `bin/LMS_Production_System.exe` 无新增启动报错。
 2. 实际查看该页**深色 + 浅色**两套主题的真实界面截图（2560×1600 @125% DPI），不只凭编译通过。
 3. 该页主要状态逐一截图：默认 / hover / 选中 / 禁用 / 连接或未连接 / 空态（按页面适用项）。
-4. 按 §7 验收清单逐条勾选，并归档截图到 `视觉稿/验收/<页面>_<日期>/`。
-5. 每页一个 commit，commit message：`style(ui): 美化<页面名>页面（不改业务逻辑）`。
+4. **不重启切换深浅主题**：在该页存在图表/内联 HTML / `QColor` 时，从设置切换主题后图表与文字颜色同步更新（S1）；再重启复核一次（排除只靠重启生效）。
+5. **性能回归**：改动页的周期刷新（如曲线/精度测试页 20Hz 日志）间隔与 CPU 占用与改动前对比无肉眼可见劣化；刷新槽内无 `setStyleSheet` / `resolveTokens`（S12）。
+6. 按 §7 验收清单逐条勾选，并归档截图到 `视觉稿/验收/<页面>_<日期>/`。
+7. 每页一个 commit，commit message：`style(ui): 美化<页面名>页面（不改业务逻辑）`。
 
 ---
 
@@ -84,10 +109,10 @@
 | 5 更改数据 | `05_更改数据.png` | 输入框通栏拉伸；「更新数据」是一条几乎看不见的暗色长条；数据表 radio 为原生圆点 |
 | 6 电机控制 | `06_电机控制.png` | 6 张轴卡多色左边框；状态区红/绿/青读数混排；底部「测试按钮1-4」常驻 |
 | 7 用户登录 | `07_用户登录.png` | 裸表单，无卡片容器；登录（蓝）/注册（绿）双大按钮；底部一个灰色「就绪」小盒 |
-| 8 设备信息 | 本轮未截（页面构造后主窗体异常退出，另查） | 依据 `aui_page_device_info.qss`（262 行）与 `aui_device_info.cpp` 盘点 |
-| 9 设置 | 本轮未截（同上步） | 依据 `bui_settings_*.qss`（6 个文件）与 `AuiPageGlobalSettings` 盘点 |
+| 8 设备信息 | 本轮未采集到实机图（原因未证实，见下） | 依据 `aui_page_device_info.qss`（311 行 / 非空行 262）与 `aui_device_info.cpp` 盘点 |
+| 9 设置 | 本轮未采集到实机图（同上） | 依据 `bui_settings_*.qss`（5 个文件 / 187 行）与 `AuiPageGlobalSettings` 盘点 |
 
-> 说明：第 8、9 页的「实机截图」留到这两页实施时补拍；第 8 页点击后主窗体异常退出属于**运行期缺陷线索**，实施前需先复现并确认是否与 UI 改动有关，不在本方案的美化范围内。
+> 说明：第 8、9 页的实机基线留到阶段 0 前补拍（约 0.5 天）。v1.0 写的「页面构造后主窗体异常退出」与代码不符：`BuiToolPage::addPage` 默认 `deleteWhenHidden=false`，设备信息页在启动时即已构造（`aui_page.cpp:118`），若其构造崩溃则前 7 页截图不可能；设置页为 `deleteWhenHidden=true`，点击时才构造。10:30–10:43 运行日志停留在曲线校准页，未见 `AuiPageDeviceInfo::showEvent`；上次采集记录显示重启后进程存在但窗口 0×0 / 标题为空并伴随 `QSqlQuery::exec: database not open` 循环，更像采集会话的启动/窗口时序问题。**实施前按 §5 复现清单 5 步复核并补拍基线**，不要把它当作已确认的页面缺陷。
 
 ### 2.2 样式系统现状（实测数字）
 
@@ -95,12 +120,12 @@
 | --- | --- | --- |
 | 调色板 | `bui_style_file.cpp` 内 `s_darkPalette` / `s_lightPalette` 各 **45 个令牌** | 与 LDS 调色板色值同源（§3.1） |
 | 令牌使用 | 全 QSS 共 41 个令牌被引用、**0 个未定义**、4 个已定义未用（`error-tint` `info-tint` `warning-tint` `status-sep`） | 令牌机制健康 |
-| QSS 规模 | **40 个文件 / 5434 行 / 1114 处令牌引用 / 0 处硬编码 `#RRGGBB`** | 无颜色字面量残留 |
-| 字号 | `font-size` 共 **141 处、13 种取值**：11/12/13/14/15/16/17/18/20/22/24/28px + 10pt | 无阶梯，同层级跨页不一致 |
+| QSS 规模 | **全量 40 个文件 / 5430 行（wc 口径）/ 1114 处令牌引用 / 0 处硬编码 `#RRGGBB`**；其中**在用 9 页 34 个 / 4873 行 / 1027 处令牌 / 122 处字号**，未挂载遗留 6 个 / 557 行（`page_optical_module` 1 + `page_scope` 3 + `page_scope_decoder` 2，门禁排除、本轮不改） | 无颜色字面量残留；遗留 QSS 与在用口径分开统计 |
+| 字号 | `font-size` 共 **141 处、13 种取值**（在用 122 处 / 13 种；遗留 19 处 / 4 种）：11/12/13/14/15/16/17/18/20/22/24/28px + 10pt | 无阶梯，同层级跨页不一致 |
 | 字体族 | **12 套字体栈**：`Consolas → Microsoft YaHei Mono → Monaco`（13 处，含中文标签）、`Microsoft YaHei/Arial`、`Microsoft YaHei/Segoe UI`、`Roboto → Microsoft YaHei UI`、`微软雅黑`、`Segoe UI` 等 | 中文被 Consolas/Roboto 渲染；数字字体不统一 |
 | 圆角 | `border-radius: 3px` **137 处**为主，另有 4px/8px/10（无单位）零星混用 | 工业小圆角，但层级未区分 |
 | 图标/品牌 | 侧栏图标通过 `BuiToolButton` 的 `qproperty-*IconColor` 令牌化着色；标题栏使用品牌图标 | 机制良好，本轮只调选中态配色 |
-| 内联样式与字面量 | `aui_page_calibration.cpp` 3 处 `resolveTokens` 内联状态样式；`aui_page_device_info.cpp` 15 处硬编码色（HTML/`QColor`）；`aui_page_database_info.cpp` 9 处；`aui_page_database.cpp` 8 处；`aui_page_test.cpp` 8 处（MATLAB 曲线色 + 纯黄行高亮） | 需在对应页面令牌化 |
+| 内联样式与字面量 | `aui_page_calibration.cpp` **6 处** `resolveTokens` 调用（4 个状态样式常量 + 2 处 `setStyleSheet`，非 3 处）；`aui_page_device_info.cpp` **23 处**硬编码色（17 hex + 6 `QColor`）；`aui_page_database_info.cpp` **10 处**（8 hex + 2 `QColor`）；`aui_page_database.cpp` 8 处；`aui_page_test.cpp` 8 处（MATLAB 曲线色 + 纯黄行高亮）；`aui_page_image.cpp:492` 1 处（橙色曲线，v1.0 漏列）；`aui_page_database_report.cpp:69` 1 处（阴影色） | 需在对应页面令牌化；`code/ui` 全量 221 处 / 14 文件，基础层 170 处列入 G7 白名单（见 §7.2） |
 
 ### 2.3 主要问题清单（按影响排序）
 
@@ -222,8 +247,8 @@
 | 复用 | `status-bg` | `#101318` | `#DEE4EA` | 不新增 `bg-titlebar`，直接作标题栏/侧栏/状态栏统一外壳色（与 LDS `@bg-titlebar@` 等值） |
 | 保留 | `status-sep` | `#2E353E` | `#CBD4DC` | 状态栏分组竖线可用可不用；如不用保持原样 |
 
-> `chart-*` 令牌供 `QColor` 使用：在 UI 代码里通过 `BuiStyleFile::resolveTokens("@chart-1@")` 取值后再构造 `QColor`，主题切换时随页面刷新（沿用现有 `resolveTokens` 机制，不改样式引擎）。
-> 加上 §3.5 的 4 个 `*-text` 令牌，阶段 0 完成后调色板共 **56 个令牌**（45 现状 + `hover-row` 1 + `chart-*` 6 + `*-text` 4）。
+> `chart-*` 令牌供 `QColor` 使用：在 UI 代码里通过 `BuiStyleFile::resolveTokens("@chart-1@")` 取色后构造 `QColor`。**注意（R1/S1）：`resolveTokens` 只负责取字符串，不会随实时主题切换自动刷新已构造好的 `QPen/QColor/HTML`**——`BuiStyleFile::setTheme()` 只重载已登记控件的 QSS 并 `applyPalette()`。阶段 0 需在 `BuiStyleFile` 增加轻量 `themeChanged` 通知（信号或静态回调，在 `setTheme()` 末尾发出），图表/HTML/内联色所在页面注册回调，在回调里重新取令牌并重设画笔/文字；禁止在 20Hz 刷新槽里做这件事。
+> 加上 §3.5 的 4 个 `*-text` 令牌，阶段 0 完成后调色板共 **56 个令牌**（45 现状 + `hover-row` 1 + `chart-*` 6 + `*-text` 4）；不新增 `accent-text`，小号强调文字复用现有 `accent-hover` / `accent-pressed`。
 
 ### 3.4 背景与文字层级速查
 
@@ -252,17 +277,18 @@
 | `fg-muted` / `bg-base`·`bg-panel`·`bg-elevated` | 7.11 / 6.47 / 5.78 | 5.54 / 6.05 / 6.39 | ≥ 4.5 → 通过，可作 12–13px 标签 |
 | `fg-muted` / `selection`（深）·`cfe3f7`（浅） | 3.63 | 4.86 | **深色选中行内不要用 `fg-muted`**（改 `fg` 7.67） |
 | `fg` / `selection` | 7.67 | 11.45 | 通过 |
-| `accent-fg` / `accent` | 4.01 | 4.23 | 仅 ≥18px/600 主按钮文字；**≤14px 白字不达标**（见下） |
-| `accent` / `bg-panel`·`bg-elevated` | 4.07 / 3.64 | 4.00 / 4.23 | 深色卡面上小字不达标 → accent 文字仅用于 ≥16px/600 或作描边/图标 |
-| `success` / `bg-panel` | 6.06 | 3.20 | 浅色不达标 → 浅色小字用 `#1B7F35`（4.81:1） |
+| `accent-fg` / `accent` | 4.01 | 4.23 | 小号文字不达 AA（4.5）；≥3.0 仅够「大字」门槛，而 WCAG 大字 = 24px 常规或 18.66px 粗体 → 仅 16px/600 主按钮按已登记例外使用，其余小字主按钮改 `#2A74C2`（白字 4.80）或 `accent-pressed`（5.72） |
+| `accent` / `bg-panel`·`bg-elevated` | 4.07 / 3.64 | 4.00 / 4.23 | 小字不达标 → 小号强调文字改用 `accent-hover #4593E4`（深，bg-elevated 4.56 / bg-panel 5.10）或 `accent-pressed #2568B0`（浅，white 5.70 / panel 5.40 / base 4.94）；`accent` 仅用于实底、描边、图标与 ≥19px/600 大字 |
+| `success` / `bg-panel` | 6.06 | 3.20 | 浅色不达标 → 浅色小字用 `success-text` `#197A33`（bg-panel 5.14 / bg-base 4.70 / bg-elevated 5.42） |
 | `warning` / `bg-panel` | 7.03 | 2.98 | 浅色不达标 → 小字用 `#8A6200`（5.20:1） |
 | `error` / `bg-panel` | 4.79 | 4.97 | 通过 |
 | `info` / `bg-panel` | 8.79 | 3.55 | 浅色不达标 → 小字用 `#0B7A70`（4.94:1） |
 | `fg-disabled` / `bg-elevated` | 2.70 | 2.56 | 禁用态豁免（不作可读信息） |
 
 **派生规则（不改 45 个基础令牌，只在令牌表增加 4 个 `*-text` 令牌）**：
-- 新增 `success-text`（dark `#34B364` / light `#1B7F35`）、`warning-text`（dark `#D9A036` / light `#8A6200`）、`error-text`（dark `#F0564E` / light `#D1242F`）、`info-text`（dark `#2DD4BF` / light `#0B7A70`），用于**文字与细描边**；原 `success/warning/error/info` 继续用于实心填充、进度条、图表与边框。状态胶囊文字用 `*-text`，淡底与边框用原色。
-- 主按钮文字 15–17px 时：把按钮底改为 `accent-pressed`（`#2668AE`，白字 5.72:1）或维持 `accent` 但只用于 ≥18px/600——统一取「**登录/开始类主按钮 16px/600，使用 `accent` 底 + `accent-fg`**」作为例外登记（与 LDS 现网一致），其余 ≤14px 主按钮底色改用 `accent-pressed` 或加深 `#2A74C2`（4.80:1）。
+- 新增 `success-text`（dark `#34B364` / light **`#197A33`**）、`warning-text`（dark `#D9A036` / light `#8A6200`）、`error-text`（dark `#F0564E` / light `#D1242F`）、`info-text`（dark `#2DD4BF` / light `#0B7A70`），用于**文字与细描边**；原 `success/warning/error/info` 继续用于实心填充、进度条、图表与边框。状态胶囊文字用 `*-text`，淡底与边框用原色。v1.0 的 `success-text` 浅色 `#1B7F35` 在 `bg-base #ECEFF2` 上只有 4.40（<4.5），故改 `#197A33`（bg-base 4.70 / bg-panel 5.14 / bg-elevated 5.42）。
+- 小号强调文字：不用 `accent`（深 3.64 / 浅 4.00–4.23 均 <4.5），统一用现有 `accent-hover`（dark `#4593E4`，bg-elevated 4.56 / bg-panel 5.10）或 `accent-pressed`（light `#2568B0`，white 5.70 / panel 5.40 / bg-base 4.94）；不新增令牌，仍为 56 个。
+- 主按钮文字 15–17px 时：把按钮底改为 `accent-pressed`（`#2668AE`，白字 5.72:1）或加深 `#2A74C2`（白字 4.80:1）。**WCAG 2.1 大字门槛 = 24px 常规或 18.66px 粗体（14pt bold）**，16px/600 不是大字；统一取「**登录/开始类主按钮 16px/600，使用 `accent` 底 + `accent-fg`**」作为**已登记的 AA 例外**（4.01 / 4.23，与 LDS 现网一致），其余小字主按钮必须用 `#2A74C2` / `accent-pressed`。
 - 占位符：`fg-muted` 实色（不再用 `opacity: 0.7`）。
 
 ### 3.6 字体族与字号阶梯（沿用 LG 五级阶梯方法）
@@ -300,7 +326,7 @@
 
 | 项目 | 规范 | 现状归并 |
 | --- | --- | --- |
-| 圆角 | 控件 **4px**（按钮/输入/下拉/小标签）；卡片/面板/弹窗 **8px**；胶囊 = 高度一半（22px 高→11px、44px 高→22px） | 137 处 3px → 4px；零星 8px/10 统一 8px |
+| 圆角 | 非胶囊控件 **4px**（按钮/输入/下拉/小标签）；卡片/面板/弹窗 **8px**；胶囊 = 高度一半（按高度查表：20px→10px、22px→11px、26px→13px、32px→16px、40px→20px、44px→22px）；**0 允许用于无圆角容器/表头** | 137 处 3px（含 2 处 `3px 3px 0 0`）→ 4px；零星 8px/10 统一 8px；G4 白名单见 §7.2 |
 | 间距栅格 | 4 / 8 / 12 / 16 / 24 / 32 | 页面边距 16px；卡片间距 12px；卡片内边距 16px；表单行距 8px；标签→控件 8px |
 | 控件高度 | 标准 **32px**（输入/下拉/按钮）；大 **40px**（登录/主操作 44px）；小 **26px**（表格内、工具条） | 24–45px 漂移统一 |
 | 描边 | 1px；聚焦 1px `border-focus`；卡片 1px `border` | 取消 2px 边框（弹窗按钮除外） |
@@ -323,6 +349,8 @@
 | 图例 | `fg-muted` 11px，无边框，置于图区左上或右上 |
 | 空态 | 居中 13px `fg-muted` + 图标（可选），如「暂无数据，点击右侧「读取图像」」 |
 
+> 落点（R7/S7）：曲线色在各页 cpp（`aui_page_calibration.cpp:965-985`、`aui_page_test.cpp:372-377/597`、`aui_page_image.cpp:492`、`aui_page_database_info.cpp:1047/1051/1063`）；轴/刻度/网格笔与默认色表在 base_ui：`code/ui/base_ui/plot/bui_custom_plot_style.cpp`（`setBasePen/setTickPen/setSubTickPen` 等）与 `bui_base_color.h`（40 个基础色，`BuiCustomPlot::plot()` 未传色时按序取色，`bui_custom_plot.cpp:193/455`）。阶段 0 在 `BuiCustomPlot` 增加 `applyThemeTokens()` 公共 helper（统一 axis/tick/grid/legend 与字体），由各页构造时与 `themeChanged` 回调各调用一次；页面只负责数据曲线/柱/阈值线取 `chart-*` / `error` / `warning`。`bui_custom_plot*.cpp` 写进 §5 文件清单。
+
 ---
 
 ## 4. 公共组件与外壳规范
@@ -344,7 +372,7 @@
 | `danger` | 退出登录 / 删除 / 危险确认 | `error-tint` | `error-text` | `error` | `error` 底 + `error-fg` | 加深 |
 | `toggle`（三态） | 电机使能等带状态按钮（用 `isEnabled/isReady` 属性） | 淡底 + 描边 | 语义 `*-text` | 语义色 | 亮度 hover 变体 | — |
 
-尺寸：`btn-lg` 44px（登录/主操作）、`btn-md` 32px（默认）、`btn-sm` 26px（表格内/工具条）；字体 Body 14px/500（主按钮 16px/600 可例外）；圆角 4px；padding 0 16px。**页面内禁止再写 `QPushButton { background: @success@ }` 这类泛规则**，默认策略写在全局公共 QSS，页面按 `btnType` 覆盖。
+尺寸：`btn-lg` 44px（登录/主操作）、`btn-md` 32px（默认）、`btn-sm` 26px（表格内/工具条）；字体 Body 14px/500（主按钮 16px/600 可例外）；圆角 4px；padding 0 16px。**页面内禁止再写 `QPushButton { background: @success@ }` 这类泛规则**。默认策略集中在新增的 `qss/bui/common/bui_common.qss`（已登记 `code/ui/meteral/meteral.qrc`）：阶段 0 由 `AuiPage::AuiPage` 执行 `BuiStyleFile::loadStyleFile(":/qss/bui/common/bui_common.qss", toolPage)` 挂到 centralWidget `BuiToolPage`（`bui_tool_page.cpp:66` `setCentralWidget`，当前未登记任何 QSS；**不要挂在主窗体**——主窗体已登记 `bui_title_bar.qss`，`m_stylefileNames` 是单值 `QMap`，重复 load 会覆盖，主题刷新时标题栏 QSS 会失效）。页面 QSS 的 `btnType` 规则特异性更高，可覆盖默认。运行期改 `btnType` / `isEnabled` / `isReady` / `stateColor` 后必须 `unpolish()+polish()`（见 §1.2 运行期属性行）。
 
 ### 4.3 输入控件
 
@@ -372,10 +400,10 @@
 
 | 组件 | 现状 | 目标 |
 | --- | --- | --- |
-| `BuiMessageBox`（`bui_message_box.qss` 39 行） | 3px 圆角、14px 文本、12px 按钮 `bg-hover` 底 | 8px 圆角、20px 内边距、文本 14px、按钮 32px 高 13px；确认=primary、取消=secondary（危险确认=danger 实底）；阴影 radius 12 |
-| `QMessageBox`（各页内有覆盖规则） | 校准页红底按钮、测试页/选择型号对话框各自覆盖 | 统一收口到全局公共 QSS；删除页面级 `QMessageBox` 覆盖 |
+| `BuiMessageBox`（`bui_message_box.qss` 39 行） | 3px 圆角、14px 文本、12px 按钮 `bg-hover` 底 | 8px 圆角、20px 内边距、文本 14px、按钮 32px 高 13px；确认=primary、取消=secondary（危险确认=danger 实底）；阴影走现有 `BuiShadowEffect`（`bui_message_box.cpp:231` / `bui_dialog.cpp:76`，`QGraphicsDropShadowEffect`；radius 12 是构造参数，**QSS 不支持 `box-shadow`**） |
+| `QMessageBox`（各页内有覆盖规则） | 校准页红底按钮、测试页/选择型号对话框各自覆盖 | 统一收口到全局公共 QSS（`bui_common.qss` 挂在 `BuiToolPage` 后，页内 `QMessageBox` 作为页面子对象可级联）；删除页面级 `QMessageBox` 覆盖 |
 | `BuiInputDialog`（168 行） | 令牌化但 3px 圆角 | 输入 32px、按钮 32px、圆角 8px，与主弹窗一致 |
-| `BuiMenu`（38 行） | padding 2px、3px 圆角 | 项高 30px、圆角 4px、hover `hover-row` / 选中 `selection`、圆角 6px |
+| `BuiMenu`（38 行） | padding 2px、3px 圆角 | 项高 30px、圆角 4px（容器与菜单项统一 4px，不再写 6px）、hover `hover-row` / 选中 `selection` |
 | 版本选择 / 选择型号对话框 | 各自 QSS | 统一卡片 8px、表格沿用 §4.5、按钮 primary/secondary |
 
 ### 4.7 图表（QCustomPlot）
@@ -398,7 +426,7 @@
 
 ### 第 1 页 曲线校准 `AuiPageCalibration`
 
-**文件**：`aui_page_calibration.qss`（764 行）、`aui_page_calibration.cpp/.h`、`aui_select_model_dialog.cpp/.h`；截图 `../视觉稿/现状基线_20261224/01_曲线校准.png`
+**文件**：`aui_page_calibration.qss`（884 行 / 非空行 764）、`aui_page_calibration.cpp/.h`、`aui_select_model_dialog.cpp/.h`；截图 `../视觉稿/现状基线_20261224/01_曲线校准.png`
 
 **现状**
 - 页面底色 `@bg-panel@`（其它页 `@bg-base@`）；`AuiPageCalibration * { color:@fg@ }` 覆盖所有子控件文字色。
@@ -410,7 +438,7 @@
 
 **目标**
 - 页面 `bg-base`。左侧两张图各一张「图表卡」（`bg-elevated` + 1px `border` + 8px + padding 12–16px）；节标题 16px/600。
-- 右侧重组为 3 张卡（不改控件归属，仅把现有 group 套入卡片容器/设定 objectName）：
+- 右侧重组为 3 张卡（优先给现有 group 容器设 objectName/动态属性走 QSS；确需新增纯展示容器时按 §1.2 布局边界，不动信号槽）：
   1. **型号信息卡**：型号名横幅改「`bg-elevated` + 1px `border` + 左侧 3px `accent`/`success` 色条 + 16px/600 `fg`」，去掉整条实底；连接徽标改 13px 胶囊（已连接 `success-tint` + `success-text` + `success` 边；未连接 `bg-elevated` + `fg-muted` + `border`；发射/接收未连接 `warning-tint`）。
   2. **感测头信息卡**：键值行（label 13px `fg-muted`，value 14px `fg`；序列号/型号代号用数字或等宽字体）。
   3. **拟合结果 / 状态卡**：`#fittingInfoShowStatus` 改状态胶囊条（20px/600，`*-tint` 底 + `*-text` 字）；`result` 16px/600。
@@ -418,15 +446,15 @@
 - 删除 `AuiPageCalibration *`、`AuiPageCalibration QPushButton`、`QMessageBox` 三处泛规则；空 `QMessageBox` 交给全局。
 - 图表：偏差曲线 `chart-1`、拟合曲线 `chart-2`、阈值线 `error` 虚线、网格 `grid-line`、轴 `fg-muted` 11px；空态提示「暂无数据，点击「启动」开始采集」（13px `fg-muted` 居中）。
 
-**改动点**：`aui_page_calibration.qss` 重写为分节规则（按 `#modelInfo*` / `#fittingInfo*` / `#button*` / 图表卡分组）；`aui_page_calibration.cpp` 只改 `setStyleSheet` 常量、`QPen` 颜色（若图表画笔在 `BuiCustomPlot` 调用处设置）、空态 QLabel 与布局边距；不动任何槽函数与状态机。
+**改动点**：`aui_page_calibration.qss` 重写为分节规则（按 `#modelInfo*` / `#fittingInfo*` / `#button*` / 图表卡分组）；`aui_page_calibration.cpp` 只改 `setStyleSheet` 常量（6 处 `resolveTokens` 调用）、`QPen` 颜色（`:965-985` 两张图共 10 条 `QPen(Qt::blue/cyan/green/red/red)` → `chart-1..chart-5` 等）、调用 `BuiCustomPlot::applyThemeTokens()`、注册 `themeChanged` 回调重设画笔、空态 QLabel 与布局边距；不动任何槽函数与状态机。
 
-**验收**：已连接 / 未连接两态截图；启动/停止/使能三态截图；`QMessageBox` 弹窗截图；深/浅主题；确认无 3px 圆角残留（本页）。
+**验收**：已连接 / 未连接两态截图；启动/停止/使能三态截图；`QMessageBox` 弹窗截图；深/浅主题；**不重启切主题后图表曲线与坐标轴同步换色**；确认无 3px 圆角残留（本页）。
 
 ---
 
 ### 第 2 页 图像显示 `AuiPageImage`
 
-**文件**：`aui_page_image.qss`（124 行）、`aui_page_image.cpp/.h`；截图 `02_图像显示.png`
+**文件**：`aui_page_image.qss`（144 行 / 非空行 124）、`aui_page_image.cpp/.h`；截图 `02_图像显示.png`
 
 **现状**
 - 顶部 `QWidget { background:@bg-panel@; }` 泛规则污染全部子控件；`QLabel { min-width:80px; padding-right:10px; }` 误伤标题与按钮。
@@ -438,15 +466,15 @@
 - 信息卡：键值行（label 13px `fg-muted`，value 14px `fg`，行高 36px + 底部分隔线 `border`）；状态「就绪」= `success-tint` 胶囊；删除 accent-tint 大面积铺底。
 - 删除 `QWidget/QLabel/QPushButton` 裸选择器，改 `AuiPageImage` 前缀与 objectName 规则。
 
-**改动点**：`aui_page_image.qss`、`aui_page_image.cpp`（布局比例、空态 QLabel、按钮 `setProperty("btnType", ...)`）。
+**改动点**：`aui_page_image.qss`、`aui_page_image.cpp`（布局比例、空态 QLabel、按钮 `setProperty("btnType", ...)`、`:492` 曲线色 `QColor(217,83,25)` → `chart-1`、`BuiCustomPlot::applyThemeTokens()` 与 `themeChanged` 回调重设画笔）。
 
-**验收**：无图态 / 有图态（如有测试图）；禁用态；深浅主题。
+**验收**：无图态 / 有图态（如有测试图）；禁用态；深浅主题；**不重启切主题后曲线色刷新**。
 
 ---
 
 ### 第 3 页 精度测试 `AuiPageTest`
 
-**文件**：`aui_page_test.qss`（624 行）、`aui_page_test_table.qss`（45 行）、`aui_page_test.cpp/.h`、`aui_select_test_model_dialog.cpp/.h`；截图 `03_精度测试.png`
+**文件**：`aui_page_test.qss`（718 行 / 非空行 624）、`aui_page_test_table.qss`（52 行 / 非空行 45）、`aui_page_test.cpp/.h`、`aui_select_test_model_dialog.cpp/.h`；截图 `03_精度测试.png`
 
 **现状**
 - `AuiPageTest * { color:@fg@ }`；`ElementTestInfo` 用 `bg-base` + 10px 渐变左边框；型号名横幅 20px（connected=true 时左 `accent` / 右 `success` 实底）。
@@ -455,14 +483,14 @@
 
 **目标**
 - 与第 1 页共用「控制面板三卡」规范（型号信息 / 感测头信息 / 结果卡）；型号横幅 16px/600 + 胶囊描边；下拉/输入统一 32px、4px 圆角、`border-focus` 聚焦。
-- 结果指标改 2 列 KPI 网格：label 12px `fg-muted` 在上、值 18px/600 数字字体在下（值用 `fg`，偏差/峰峰值等关键值用 `accent` 且 ≥18px）；「正在运行」= `success-tint` 胶囊；停止 = secondary、启动 = primary；一键对准 = secondary、电机控制 = ghost。
+- 结果指标改 2 列 KPI 网格（布局重组按 §1.2 边界，不改信号槽）：label 12px `fg-muted` 在上、值 18px/600 数字字体在下（值用 `fg`，偏差/峰峰值等关键值用 `accent` 且 ≥19px/600，小号强调值用 `accent-hover`/`accent-pressed`）；「正在运行」= `success-tint` 胶囊；停止 = secondary、启动 = primary；一键对准 = secondary、电机控制 = ghost。
 - 图表：6 条序列改用 `chart-1..chart-6`；阈值线 `error` 虚线；图例 11px `fg-muted`；空态提示「暂无测试数据」。
 - 表格：按 §4.5 重做表头/行高/斑马/选中；**纯黄高亮改 `warning-tint` 底 + `fg` 文字**；底部表格最小高度由布局常数保证 ≥ 220px（或 3 行可见）。
 - 清理 `AuiPageTest *` 与页面内 `QMessageBox` 覆盖；`AuiSelectTestModelDialog` 复用公共弹窗样式。
 
-**改动点**：两个 QSS + `aui_page_test.cpp`（仅 `QPen`/`QBrush` 颜色、KPI 布局常数、`btnType` 属性、空态）；`aui_select_test_model_dialog.cpp` 只改样式/属性。
+**改动点**：两个 QSS + `aui_page_test.cpp`（仅 `QPen`/`QBrush` 颜色（`:372-377` 6 色 → `chart-1..chart-6`、`:597` 纯黄 → `warning-tint`）、KPI 布局常数、`btnType` 属性、空态、`BuiCustomPlot::applyThemeTokens()` 与 `themeChanged` 回调）；`aui_select_test_model_dialog.cpp` 只改样式/属性。
 
-**验收**：有数据 / 无数据；表格选中行 + 高亮行；6 条图例区分度；生成报告相关按钮不变；深浅主题。
+**验收**：有数据 / 无数据；表格选中行 + 高亮行；6 条图例区分度；生成报告相关按钮不变；深浅主题；**不重启切主题后 6 条曲线与坐标轴同步换色**。
 
 ---
 
@@ -472,7 +500,7 @@
 
 **现状**
 - `ElementDatabaseHead` 整块铺类别色（`@cat-calib@ #156839` / `@cat-test@ #256794`），输入/下拉透明底 + 1px 白边，与页面其余输入框风格冲突；库切换按钮局部蓝底。
-- 详情面板型号名横幅为 `accent` 实底白字；评分/偏差值 accent 蓝；6 个迷你柱图（`QColor(100,100,100)` 底 + `QColor(0,125,253)` 柱，`aui_page_database_info.cpp:1047`）；分类色表 `g_baseColor` 含霓虹 `#30FF00` 等 8 色（`:50-57`）。
+- 详情面板型号名横幅为 `accent` 实底白字；评分/偏差值 accent 蓝；6 个迷你柱图（`QColor(100,100,100)` 底 + `QColor(0,125,253)` 柱，`aui_page_database_info.cpp:1047`）；分类色表 `g_baseColor` 含霓虹 `#30FF00` 等 8 色（`:50-57`）；`aui_page_database_info.cpp` 共 10 处硬编码色（8 hex + 2 `QColor`），`aui_page_database.cpp` 8 处。
 - 实机可见 6 个迷你图 Y 轴刻度「4 3 2 1 0」被裁切；4 个导出按钮同权；「已选: 0 组数据」弱文字。
 
 **目标**
@@ -482,26 +510,26 @@
 - 导出按钮：`导出 EXCEL` = primary，`预览 EXCEL` / `预览 PDF` / `导出 PDF` = secondary；齿轮 = ghost 32×32；「已选 N 组」12px `fg-muted`。
 - 删除 `aui_page_database.cpp` / `aui_page_database_info.cpp` 中硬编码 `QColor` / 色表，改 `resolveTokens` 取 `chart-*`。
 
-**改动点**：5 个 QSS + `aui_page_database.cpp/.h`、`aui_page_database_info.cpp/.h`、`aui_page_database_head.cpp/.h`（仅颜色、图表样式、坐标轴边距、按钮属性）。
+**改动点**：5 个 QSS + `aui_page_database.cpp/.h`、`aui_page_database_info.cpp/.h`、`aui_page_database_head.cpp/.h`（仅颜色、图表样式、坐标轴边距、按钮属性）；图表的轴/刻度/网格统一调 `BuiCustomPlot::applyThemeTokens()`，`themeChanged` 回调重设柱/线颜色与坐标轴。
 
-**验收**：两个库切换、筛选、选中行加载详情、6 迷你图无裁切、导出按钮态；深浅主题。
+**验收**：两个库切换、筛选、选中行加载详情、6 迷你图无裁切、导出按钮态；深浅主题；**不重启切主题后迷你图与曲线换色**。
 
 ---
 
 ### 第 5 页 更改数据 `AuiPageDataModify`
 
-**文件**：`page_data_modify.qss`（206 行）、`aui_page_data_modify.cpp/.h`；截图 `05_更改数据.png`
+**文件**：`page_data_modify.qss`（241 行 / 非空行 206）、`aui_page_data_modify.cpp/.h`；截图 `05_更改数据.png`
 
 **现状**
 - 顶部 `QWidget { background:@bg-panel@ }` 泛规则；数据表 radio 为原生圆点；两行筛选输入 + 两列产品信息输入全部通栏拉伸（~1900px）；「更新数据」是整行宽的暗色条，disabled 时几乎看不出是按钮；表格底部无空态。
 
 **目标**
-- 布局改「筛选卡 + 数据表格卡」两卡结构（同一父布局内调整，不改控件逻辑）：行 1 数据表分段胶囊（拟合校准数据库 / 精度测试数据库）+ 发射/接收序列号输入 + 「拷贝到搜索」secondary；行 2 搜索输入 + 下拉 + 搜索 primary + 刷新 secondary；行 3 产品名称 / 产品序列号（列最大宽 360px，不再通栏）。
+- 布局改「筛选卡 + 数据表格卡」两卡结构（同一父布局内调整，不改控件逻辑；按 §1.2 布局边界）：行 1 数据表分段胶囊（拟合校准数据库 / 精度测试数据库）+ 发射/接收序列号输入 + 「拷贝到搜索」secondary；行 2 搜索输入 + 下拉 + 搜索 primary + 刷新 secondary；行 3 产品名称 / 产品序列号（列最大宽 360px，不再通栏）。
 - 「更新数据」= primary，固定宽 160px，放在表格上方右侧；disabled 用 `bg-disabled` + `fg-disabled` + `border` 清晰可见。
 - 输入 32px / 圆角 4px / 聚焦 `border-focus`；label 12px `fg-muted`；表格按 §4.5；补空态「暂无数据」。
 - 删除 `QWidget` 裸选择器；`page_data_modify.qss` 的 `btnType` 写法原样保留并成为全项目范式。
 
-**改动点**：`page_data_modify.qss`、`aui_page_data_modify.cpp`（仅布局列宽上限、按钮 `btnType` 属性、空态）。
+**改动点**：`page_data_modify.qss`、`aui_page_data_modify.cpp`（仅布局列宽上限、按钮 `btnType` 属性（运行期若改值需 `unpolish/polish`）、空态）。
 
 **验收**：库切换、搜索、无数据/有数据、更新按钮禁用/可用；深浅主题。
 
@@ -509,7 +537,7 @@
 
 ### 第 6 页 电机控制 `AuiPageMotorControl`
 
-**文件**：`aui_page_motor_control.qss`（345 行）、`aui_page_motor_control.cpp/.h`；截图 `06_电机控制.png`
+**文件**：`aui_page_motor_control.qss`（394 行 / 非空行 345）、`aui_page_motor_control.cpp/.h`；截图 `06_电机控制.png`
 
 **现状**
 - `AuiPageMotorControl` 自带 1px 边框 + `bg-base`（页面内嵌框）；6 张轴卡（左Y轴 / 主轴 / 右Y轴 / X轴 / Z轴 / 舵机）标题与 3px 左边框按组多色；卡内 2×2 按钮（使能 / 回零 绿描边，X-/X+ 蓝描边，相对运动绿描边）+ 速度/步进输入。
@@ -517,7 +545,7 @@
 
 **目标**
 - 去掉页面 1px 外框；页面 `bg-base` 满铺；6 轴卡统一为 `bg-elevated` + 1px `border` + 8px + 16px；标题 14px/600 `fg`；左边框统一为 3px `accent`（如需区分运动组/轴组，用标题小徽标而非多色边框）。
-- 按钮：使能（`isEnabled/isReady` 三态）按 §4.2 toggle：未使能 `error` 描边、过渡 `warning`、已使能 `success` 淡底；回零 / 相对运动 / 方向键 = secondary 32px 高 14px/500；复位 = secondary。
+- 按钮：使能（`isEnabled/isReady` 三态）按 §4.2 toggle：未使能 `error` 描边、过渡 `warning`、已使能 `success` 淡底；**保留现有 `[isEnabled=".."][isReady=".."]` 属性选择器与 `unpolish()/polish()` 调用（`aui_page_motor_control.cpp:3821-3826`、`3896-3897`）**，语义文字用 `*-text` 令牌；回零 / 相对运动 / 方向键 = secondary 32px 高 14px/500；复位 = secondary。
 - 状态区：卡片同轴卡规范；主读数 22px/600、次级 18px/600 数字字体 + 单位 12px `fg-muted`；状态点 10px（`success`/`warning`/`error`）+ 状态文字 13px `*-text`。
 - 底部调试按钮：保留功能与位置，降级为 `ghost` 26px 高、12px `fg-muted`，左侧加「调试」小标签（12px `fg-muted`）；**不删除**（如需隐藏请另行确认）。
 - 输入/标签按 §4.3。
@@ -530,50 +558,50 @@
 
 ### 第 7 页 用户登录 `AuiPageUserLogin`
 
-**文件**：`aui_page_user_login.qss`（232 行）、`aui_page_user_login.cpp/.h`；截图 `07_用户登录.png`；**参考 LDS `aui_page_user_login.qss`**
+**文件**：`aui_page_user_login.qss`（269 行 / 非空行 232）、`aui_page_user_login.cpp/.h`；截图 `07_用户登录.png`；**参考 LDS `aui_page_user_login.qss`**
 
 **现状**
 - 裸表单：28px 标题、16px 标签、16px 输入、3px 圆角；登录（`accent` 实底 17px bold 45px 高）+ 注册（`success` 绿实底 17px）双大按钮；记住密码为原生 checkbox；「就绪」灰盒居中。
-- 同一 QSS 里还有退出登录（`error` 红）、个人信息（`info` 青）、保存信息（`warning` 琥珀）、修改密码（`info` 青）四个 45px 高实底彩色按钮——登录后个人中心 5 种语义实底、没有主次。
+- 同一 QSS 里还有退出登录（`error` 红）、个人信息（`info` 青）、保存信息（`warning` 琥珀）、修改密码（`info` 青）四个 45px 高实底彩色按钮——登录后个人中心 5 色实底（`accent` + 4 种语义色）、没有主次。
 - `QDialog`、`QLabel`、`QLineEdit`、`QPushButton` 均为页面级裸选择器；`QLabel[text*="密码要求"]` 依赖文案匹配。
 
 **目标（对齐 LDS 登录页重构后的形态）**
-- 页面背景：`bg-base` 对角渐变（`stop:0 @bg-base@, stop:0.55 @bg-elevated@, stop:1 @bg-base@`，`qlineargradient` 与本文件/ LDS 一致）；在 `aui_page_user_login.cpp` 用一层纯布局容器 `#loginCard`（宽 420px，透明）包住现有表单控件（**不删改任何控件与信号槽**）。
+- 页面背景：`bg-base` 对角渐变（`stop:0 @bg-base@, stop:0.55 @bg-elevated@, stop:1 @bg-base@`，`qlineargradient` 与本文件/ LDS 一致）；在 `aui_page_user_login.cpp` 用一层纯布局容器 `#loginCard`（宽 420px，透明）包住现有表单控件（**不删改任何控件与信号槽**；新增展示容器按 §1.2 布局边界）。
 - 标题 24–26px/700，副标题 13px `fg-muted`；标签 14px `fg`；输入框高 44px、胶囊圆角 22px、`bg-input`、1px `border`、聚焦 `border-focus`；「显示」= ghost（或 eye 图标按钮）。
 - **登录 = primary 渐变胶囊**（`stop:0 @accent@ → stop:1 @accent-hover@`，44px、17px/700、字距 4px）；**注册 = secondary 胶囊**（`bg-elevated` + `border`）；登录后个人中心：保存信息 = primary、修改密码 / 个人信息 = secondary、退出登录 = danger 描边；删除 4 个 45px 实底语义色按钮规则。
 - `记住密码`：16px 统一 indicator（选中 `accent` 底 + 白勾），参考 LDS 的 QSS checkbox 写法。
-- `#statusLabel` 改为状态胶囊条（默认 `bg-elevated` + `fg-muted`；成功 `success-tint` + `success-text`；失败 `error-tint` + `error-text`），13px，高 32px；不再用灰色小块。
-- 注册对话框（`QDialog` 规则）提到公共弹窗层；`密码要求` 改 objectName `#passwordHint`（12px `fg-muted` 斜体）。
+- `#statusLabel` 改为状态胶囊条（默认 `bg-elevated` + `fg-muted`；成功 `success-tint` + `success-text`；失败 `error-tint` + `error-text`；警告 `warning-tint` + `warning-text`；信息 `info-tint` + `info-text`），13px，高 32px；不再用灰色小块。**复用现有 `AuiStatusBar::updateStateColor` 写入的 `stateColor` 属性（值：`ok/err/warn/info/default`，且自带 `unpolish/polish`，`aui_status_bar.cpp:152-157`；登录页 32 处 `setText` 无需改）**：QSS 写 `#statusLabel[stateColor="ok"]` / `["err"]` / `["warn"]` / `["info"]` / `["default"]`。
+- 注册 / 修改密码对话框 `QDialog` 均为 `new QDialog(this)`（`aui_page_user_login.cpp:1118`、`:127`），页面 QSS 的 `QDialog` 规则可正常级联；两个 `QDialog` 规则提到公共弹窗层。`密码要求` 改 objectName `#passwordHint`（12px `fg-muted` 斜体）——**密码提示 label 有两处（`:187` 主页面、`:1195` 注册对话框），两处都要设 objectName**。
 
-**改动点**：`aui_page_user_login.qss` 重写；`aui_page_user_login.cpp` 仅新增 `loginCard` 容器、objectName、按钮 `btnType` 属性、状态属性 `state="ok/err"`（由现有设置 `statusLabel` 文案的位置一起改 `setProperty`，不改登录流程）。
+**改动点**：`aui_page_user_login.qss` 重写；`aui_page_user_login.cpp` 仅新增 `loginCard` 容器、两处 `#passwordHint` objectName、按钮 `btnType` 属性、空态文案；状态色复用现有 `stateColor`（不改 32 处 `setText`，不改登录流程）。
 
-**验收**：登录页 / 登录后个人中心 / 注册对话框 3 态截图；错误提示态（`state=err`）；Tab 顺序 & 回车登录不变；深浅主题。
+**验收**：登录页 / 登录后个人中心 / 注册对话框 3 态截图；错误提示态（`stateColor="err"`）；Tab 顺序 & 回车登录不变；深浅主题；**不重启切主题后状态胶囊与渐变底正常**。
 
 ---
 
 ### 第 8 页 设备信息 `AuiPageDeviceInfo`
 
-**文件**：`aui_page_device_info.qss`（262 行）、`aui_device_info.cpp/.h`（另 `aui_device_info` 相关版本选择弹窗）；本轮无截图
+**文件**：`aui_page_device_info.qss`（311 行 / 非空行 262）、`aui_device_info.cpp/.h`（另 `aui_device_info` 相关版本选择弹窗）；**本轮无截图，阶段 0 前按 §7.3 复现清单补拍基线**
 
 **现状（代码盘点）**
 - `QWidget { background:@bg-panel@ }` 裸规则；3 个 `QGroupBox`（控制器信息 / 软件信息 / 历史信息）分别用 `success/info/warning` 3px 左边框，且整组 hover 变 `@bg-hover@`；`infoValue` 每个值套 13px 盒子。
-- `aui_device_info.cpp:477-720` 用 HTML/`QListWidget` 硬编码 `#4CAF50 #2196F3 #e0e0e0 #d0d0d0 #1a3a5c #8BC34A`，`text-shadow` 发光只适配深色；默认设备图用虚线 `success` 边框；设备图 hover 变 `accent`。
+- `aui_device_info.cpp:477-720` 用 HTML/`QListWidget` 硬编码 `#4CAF50 #2196F3 #e0e0e0 #d0d0d0 #1a3a5c #8BC34A`，`text-shadow` 发光只适配深色；共 23 处硬编码色（17 hex + 6 `QColor`）；默认设备图用虚线 `success` 边框；设备图 hover 变 `accent`。
 
 **目标**
 - 页面 `bg-base`；3 张卡片（`bg-elevated` + 1px `border` + 8px + 16px），左侧 3px 色条保留「控制器=`info` / 软件=`accent` / 历史=`warning`」三类但只作色条；取消整卡 hover 变色（只描边 → `border-strong`）。
 - 键值行：label 13px `fg-muted`（min-width 96px）、value 14px `fg`、行高 36px + 底部分隔线 `border`，去掉逐值盒子；状态值 `success-tint` 胶囊；设备图容器 `bg-panel` + `border`（不做虚线成功色），hover 只加 `border-accent`。
-- 历史记录：去掉 HTML 硬编码与 `text-shadow`；日期 13px `fg-muted`、标题/版本 14px/600、正文 13px `fg-muted`；用 `resolveTokens` 生成颜色值（或 QTextBrowser + 主题色）；卡片最大高度 240px 可滚动。
+- 历史记录：去掉 HTML 硬编码与 `text-shadow`；日期 13px `fg-muted`、标题/版本 14px/600、正文 13px `fg-muted`；用 `resolveTokens` 取色并**在 `themeChanged` 回调里重新生成 HTML/列表颜色（S1：HTML 字符串不会随主题自动刷新）**；卡片最大高度 240px 可滚动。
 - 版本选择对话框：`bg-elevated` + 8px + 14px 字体；列表 hover `hover-row`、选中 `selection`；`versionTag/typeTag/latestTag` 用 `success-text` / `warning-text` / `accent`；按钮 primary/secondary。
 
-**改动点**：`aui_page_device_info.qss`、`aui_device_info.cpp`（仅 HTML 颜色字符串 → `resolveTokens` 值、`QColor` → 令牌、`QListWidget` 颜色改主题感知、布局常数）。
+**改动点**：`aui_page_device_info.qss`、`aui_device_info.cpp`（仅 HTML 颜色字符串 → `resolveTokens` 值、`QColor` → 令牌、`QListWidget` 颜色改主题感知、`themeChanged` 回调重生成历史 HTML/列表色、布局常数）。
 
-**验收**：3 张卡 + 版本对话框 + 滚动条；**浅色主题下历史文本可读（重点）**；设备图加载/默认图两态；深浅主题。
+**验收**：3 张卡 + 版本对话框 + 滚动条；**浅色主题下历史文本可读（重点）**；**不重启切主题后历史 HTML/列表颜色同步换色**；设备图加载/默认图两态；深浅主题。
 
 ---
 
 ### 第 9 页 设置 `AuiPageGlobalSettings`（`BuiSettingsWidget`）
 
-**文件**：`bui_settings_widget.qss`、`bui_settings_items.qss`、`bui_settings_item.qss`、`bui_settings_list.qss`、`bui_settings_dialog.qss`、`bui_settings_dialog`/`bui_settings_item` 相关 UI 类；本轮无截图
+**文件**：`bui_settings_widget.qss`、`bui_settings_items.qss`、`bui_settings_item.qss`、`bui_settings_list.qss`、`bui_settings_dialog.qss`（5 个文件共 187 行）、`bui_settings_dialog`/`bui_settings_item` 相关 UI 类；**本轮无截图，阶段 0 前按 §7.3 复现清单补拍基线**
 
 **现状（代码盘点）**
 - 分组标题 18px bold；每项标题 12px bold、描述 12px `fg-muted`（同号无层次），项上下 padding 2px 过紧；输入/下拉 3px 圆角、内边距 5px；下拉箭头 `25px` PNG；返回按钮 80×25px `accent` 实底；项 `max-width:800px`；hover 用 `@hover-tint@`。
@@ -585,7 +613,7 @@
 
 **改动点**：`bui/settings/*.qss` 5 个文件 + 必要时 `base_ui/settings/*.cpp` 的布局常数。
 
-**验收**：设置列表（含下拉展开、输入聚焦、返回按钮 hover）截图；深浅主题；设置值保存行为回归（点开不改值，确认无异常）。
+**验收**：设置列表（含下拉展开、输入聚焦、返回按钮 hover）截图；深浅主题（设置页即主题切换入口：改 theme 会经 `DrvSettings::signalSettingsChanged` 实时 `setTheme()`，**无需重启**，切完停留 1 秒截图再切回）；设置值保存行为回归（点开不改值，确认无异常）。
 
 ---
 
@@ -600,7 +628,7 @@
 
 | 阶段 | 内容 | 交付物 | 预估 |
 | --- | --- | --- | --- |
-| 0 | 令牌增量（§3.3 + `*-text` 4 个）+ 公共组件基样式（按钮/输入/表格/弹窗/菜单）+ 外壳（标题栏/侧栏/状态栏） | 1 个 commit（`style(ui): 补齐配色令牌与公共组件样式`）+ 深/浅主题壳层截图 | 0.5–1 天 |
+| 0 | 令牌增量（§3.3 + `*-text` 4 个）+ `themeChanged` 通知（S1）+ `BuiCustomPlot::applyThemeTokens()`（S7）+ 公共组件基样式（`qss/bui/common/bui_common.qss` 挂 `BuiToolPage` + 登记 `meteral.qrc`，S2）+ 外壳（标题栏/侧栏/状态栏） | 1 个 commit（`style(ui): 补齐配色令牌与公共组件样式`）+ 深/浅主题壳层截图 + **不重启切主题**验证 | 1.5–2.5 天 |
 | 1 | 曲线校准（试点，体量最大、最能定调） | 1 commit + 截图 | 1–1.5 天 |
 | 2 | 图像显示 | 1 commit + 截图 | 0.5 天 |
 | 3 | 精度测试 | 1 commit + 截图 | 1–1.5 天 |
@@ -608,9 +636,9 @@
 | 5 | 更改数据 | 1 commit + 截图 | 0.5–1 天 |
 | 6 | 电机控制 | 1 commit + 截图 | 1 天 |
 | 7 | 用户登录 | 1 commit + 截图 | 0.5 天 |
-| 8 | 设备信息 | 1 commit + 截图 | 0.5–1 天 |
+| 8 | 设备信息（含阶段 0 前补拍第 8/9 页基线 + 复现 0.5 天） | 1 commit + 截图 | 1–1.5 天 |
 | 9 | 设置 + 公共弹窗收尾 | 1 commit + 截图 | 0.5–1 天 |
-| 合计 | | 10 个 commit | **7–10 天** |
+| 合计 | | 10 个 commit | **8.5–13 人天** |
 
 **每页实施循环（固定 6 步）**
 1. 读该页 QSS + cpp 中样式相关代码，列出本页问题（对照 §5 目标）。
@@ -620,7 +648,7 @@
 5. 对照 §7 清单逐条核对（必要时修一轮）。
 6. 只 `git add` 本页文件 → commit（消息 `style(ui): 美化<页面名>页面（不改业务逻辑）`）→ 归档截图到 `视觉稿/验收/<页面>_<日期>/`。
 
-**换主题验证**：设置 → 主题切换或改 `bin/config/settings/global_settings.json` 的 theme 后重启（保持现状机制，不改切换逻辑）。
+**换主题验证**：设置页修改主题会经 `DrvSettings::signalSettingsChanged` → `BuiStyleFile::setTheme()` **实时生效**（`bui_style_file.cpp` `initFromSettings` 已订阅，无需重启）；每页验收在「不重启」情况下切深/浅主题并截图，再重启复核一次，排除只靠重启生效。C++ 颜色 / HTML 需靠 `themeChanged` 回调刷新（§3.3 注意）。
 
 ---
 
@@ -650,20 +678,31 @@
 
 | 门禁 | 规则 |
 | --- | --- |
-| G1 无字面量色 | 0 处 `#RRGGBB` / `rgb(` / `rgba(`（与现状持平） |
-| G2 令牌全覆盖 | 所有 `@token@` 都在 `s_darkPalette` 与 `s_lightPalette` 中定义 |
-| G3 字号白名单 | `font-size` 仅允许 `{12,13,14,15,16,17,18,20,22,24,28}px`（或收紧到 §3.6 六级 + 数字三级） |
-| G4 圆角白名单 | `border-radius` 仅允许 `{4px,8px,11px,22px}`（胶囊按高度） |
-| G5 字体族白名单 | 仅 3 套字体栈；不含 `Consolas` 与中文字符同规则 |
-| G6 裸选择器 | 页面级 QSS 不得出现顶层 `QWidget {` / `QLabel {` / `QPushButton {` 无前缀规则（`Bui*`/`QDialog` 公共文件除外） |
-| G7 硬编码色扫描 | `code/ui/**/*.cpp` 中 `QColor(` 或 `#[0-9a-fA-F]{6}` 命中数逐页下降至 0（`bui_base_color` 等基础色表除外） |
+| G1 无字面量色 | 0 处 `#RRGGBB` / `rgb(` / `rgba(`（与现状持平；先剔除注释行） |
+| G2 令牌全覆盖 | 所有 `@token@` 都在 `s_darkPalette` 与 `s_lightPalette` 中定义；双主题键集合一致；剔除注释；未定义令牌 0 |
+| G3 字号白名单 | `font-size` 仅允许 §3.6 阶梯并集 `{12,13,14,15,16,18,20,22,28}px`；禁止 `pt` 单位（现状 `10pt` 2 处需清零） |
+| G4 圆角白名单 | 非胶囊 `border-radius` 仅 `{0,4px,8px}`；胶囊按高度查表 `{10,11,13,16,20,22}px`（对应 20/22/26/32/40/44px 高）；禁止无单位半径 |
+| G5 字体族白名单 | 仅 3 套字体栈（§3.6）；`Consolas` 只允许出现在白名单选择器（型号代号/序列号/日志，列清单人工复核）；中文标签不得用 Consolas |
+| G6 裸选择器 | 页面级 QSS 不得出现顶层无前缀 `QWidget/QLabel/QPushButton/QLineEdit {`、通用 `AuiPage* *` 选择器；不得出现页内 `QMessageBox` 覆盖（`Bui*`/公共文件除外） |
+| G7 硬编码色扫描 | 9 页相关 5 个 cpp 目标清零（`aui_device_info.cpp` 23、`aui_page_database_info.cpp` 10、`aui_page_database.cpp` 8、`aui_page_test.cpp` 8、`aui_page_image.cpp` 1，合计 50 处）；`aui_page_database_report.cpp` 1 处阴影色可留可改；**基础层 170 处白名单豁免**（`bui_style_file.cpp` 83、`bui_base_color.h` 40、`bui_device_schematic_p1.cpp` 28、`bui_custom_plot*.cpp` 16、`bui_shadow_effect.cpp` 2、`bui_dialog.cpp` 1）；扫描排除 `meteral/`、`build-qt/`，区分 hex 与 `QColor(` 计数 |
+
+> G7 口径说明：全量 `code/ui`（不含 `meteral/`）实测 221 处 / 14 个文件；页面相关 6 文件 51 处（含 database_report 1），基础层 8 文件 170 处。G1–G6 对**在用 34 个 QSS**执行，未挂载遗留 6 个 QSS 不纳入本轮门禁。G3/G4/G5 的“当前违例数”由实施者在阶段 0 脚本里先打印基线再清零。
 
 ### 7.3 运行期验收
 
 - `cmake --build build-qt -j 16` 0 错；启动后无新增 `qCritical` 日志。
 - 实机截图查看（不只看构建）：无裁切、无重叠、无 3px 残留、无纯黄/霓虹色块、主操作一眼可辨。
-- 切浅色主题复查：无深色专用硬编码导致的低对比（特别是设备信息页历史记录、状态胶囊、表格选中行）。
+- 切浅色主题复查：无深色专用硬编码导致的低对比（特别是设备信息页历史记录、状态胶囊、表格选中行）；**在「不重启」情况下切主题完成一次**，再重启复核一次。
+- **性能回归**：对比改动前后曲线/精度测试页 20Hz 刷新日志间隔与任务管理器 CPU 占用，无肉眼可见卡顿；刷新槽内无 `setStyleSheet` / `resolveTokens` / `unpolish/polish` 调用。
 - 不回归业务：登录/退出、库切换、筛选、启动/停止按钮的禁用逻辑、设置保存等只做只读点开核对（不改代码路径）。
+
+**第 8/9 页基线补拍与复现清单（阶段 0 前，5 步）**
+
+1. 关闭现有 `LMS_Production_System.exe`，在 `bin/` 目录启动 `bin/LMS_Production_System.exe`，等待主窗体标题出现且日志不再循环 `QSqlQuery::exec: database not open`（或确认数据库连接状态）。
+2. 若 10 秒内无窗口：先看日志与任务管理器里进程是否有窗口 / 是否卡在启动初始化，不要连续重启。
+3. 依次点击侧栏底部「设备信息」「设置」，每步等 1 秒截图（2560×1600 @125% DPI）；记录进程是否仍在、日志有无 `AuiPageDeviceInfo::showEvent` / `AuiPageGlobalSettings` 相关记录。
+4. 若某步进程退出：记录最后 30 行日志与 Windows 事件查看器（Application / Application Error）对应时间条目，再判断是否可复现为代码缺陷。
+5. 基线截图归档到 `视觉稿/现状基线_20261224/08_设备信息.png`、`09_设置.png`，并在 §2.1 表补上实机观察。
 
 ---
 
@@ -674,10 +713,14 @@
 | 页面级 QSS 选择器作用域广，改一个规则影响整页其他控件 | 每页改完立即实机截图核对（必拍状态表）；优先用 objectName 精确匹配；删除裸选择器前先 grep 类名/属性用法 |
 | 删除 `AuiPageCalibration * { color:@fg@ }` 等全局色后，某些未显式设色的子控件文字变默认黑/低对比 | 先补 `AuiPageCalibration { color:@fg@ }`（仅根节点）+ 显式规则，再删 `*`；逐控件检查截图 |
 | 调整 `*-tint` 透明度影响全局淡底 | 只有 1 处使用 `success-tint`，其余 3 个未用；改后全页截图核对 |
-| 图表 `QColor` 改令牌读取时主题切换不刷新 | 使用现有 `BuiStyleFile::resolveTokens`；在页面 `refreshStyleFile` 已登记的控件内取值；实施时实测切换主题 |
+| 图表 / 历史 HTML / 内联色在实时主题切换后仍是旧主题色（`resolveTokens` 不刷新对象，S1） | 阶段 0 加 `BuiStyleFile::themeChanged` 通知（只追加、不替代 `refreshStyleFile`）；各页注册回调重设 `QPen`/`QBrush`/HTML/`QColor`；`BuiCustomPlot::applyThemeTokens()` 统一轴/网格；验收必做「不重启切主题」截图 |
+| 全局公共 QSS 误挂主窗体导致标题栏主题刷新失效（S2） | `common.qss` 只挂 centralWidget `BuiToolPage`（未登记 QSS）；不得对已登记 `bui_title_bar.qss` 的主窗体重复 `loadStyleFile` |
+| 动态属性切换后样式不重算（`btnType`/`stateColor`/`isEnabled`/`isReady`） | 运行期改属性后必须 `style()->unpolish()/polish()`（现有写法：motor 3821-3826、status_bar 152-157）；只在状态变化时调用，禁止进 20Hz 槽 |
+| 美化拖慢实时刷新（S12） | 不在刷新槽内 `setStyleSheet`/`resolveTokens`/repolish；颜色在构造或主题回调时缓存为成员 `QPen/QColor`；验收对比刷新日志间隔与 CPU |
+| 改动范围扩大到 base_ui 绘图层（S7） | 只加 `BuiCustomPlot::applyThemeTokens()` 与 §1.2 允许文件；`bui_base_color.h` 色表不改，默认取色仅作兜底 |
 | 调整布局（列宽/拉伸）导致最小窗口挤压 | 保持 `MinimumSize` 不变；125% DPI 实机 + 窗口最小化尺寸各拍一张 |
 | 与工作区未提交的业务改动混在一起 | 每页只 `git add` 本页 UI 文件；`git status` 复核；不 `git stash`/不重置用户改动 |
-| 第 8 页点击后主窗体异常退出 | 实施第 8 页前先复现并确认是否为既有缺陷（属业务/崩溃问题，不在本方案内顺手修） |
+| 第 8/9 页实机基线缺失、v1.0 的「异常退出」未证实（S9） | 阶段 0 前按 §7.3 复现清单 5 步补拍基线；若确为崩溃，只记录证据与日志并单列问题，不在美化 commit 里顺手修 |
 | 回滚 | 每页独立 commit，`git revert <hash>` 即可回退单页；阶段 0 令牌只增不删 |
 
 ---
@@ -696,11 +739,15 @@
 2. 电机控制底部「测试按钮1-4」：保留但弱化（默认方案） / 还是隐藏？
 3. 按钮圆角统一 4px + 卡片 8px + 登录胶囊 22px，是否接受？（如想全站更圆润可统一 6/8/22）
 4. 数据库三类档案的 `cat-*` 分类色：保留为色条/徽标（默认方案）还是全部并入 `accent`？
-5. 第 8、9 页实机截图与第 8 页异常退出复现，是否在开始阶段 0 前先补做？
+5. 第 8、9 页实机基线补拍与第 8/9 页「异常退出」复现，v1.1 已定为阶段 0 前置（§7.3 清单，0.5 天，含在第 8 页预估内），是否同意？
+6. v1.1 新增的 3 项 UI 基础设施改动是否允许：① `BuiStyleFile::themeChanged` 轻量通知（S1）；② `BuiCustomPlot::applyThemeTokens()` 公共 helper + 改 `base_ui/plot`（S7）；③ 新增 `qss/bui/common/bui_common.qss` 挂 `BuiToolPage` 并登记 `meteral.qrc`（S2）？
 
 ---
 
 ## 10. 关联文档
+
+- 可行性分析（本版依据）：`LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System.md`（F1–F16 事实核验、S1–S12 修订、逐项可行性、工作量和验收清单）
+- 资料库索引：`../README.md`
 
 - LG 上位机 UI 设计规范资料库：`projects/lg-production-system/Docs/UI设计规范/README.md`（逐窗体规范、五级字号阶梯、暗光对比度门禁、实机截图回归方法，本方案的方法论来源）
 - LG《项目文字显示美化方案｜LG Production System》：字号阶梯、盒高公式、对比度红线与门禁

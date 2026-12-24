@@ -11,7 +11,7 @@ updated: 2026-12-24
 
 ## 目录
 
-- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / 自绘控件整图缓存
+- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / 自绘控件整图缓存
 - 装备交付与版本发布检查清单
 - 技术调试套路 / 硬件与嵌入式排错实例
 - 上位机已知缺陷实例（发布回归对照）
@@ -97,6 +97,13 @@ updated: 2026-12-24
 - [ ] AntdUI 原生控件显式设了 `ColorScheme = Dark` 会压过全局浅色配置：`PageHeader`、`Switch`、`Segmented` 都要随主题切 `TAMode.Light/Dark`；`SegmentedItem.ForeColor` 常在设计器里写死白/浅灰字，还须在 Skin 里逐项重设，否则浅底上未选中项不可见
 - [ ] 主题持久化用用户级配置（`%LocalAppData%\<App>\theme.ini`）并临时文件 + `File.Move` 原子替换；启动时先 `ThemeManager.Initialize()` 再按 `IsLight` 调 `Application.SetColorMode(Classic/Dark)`，切换时立即写盘，非法/已删主题回退默认
 - [ ] 浅色主题必须逐窗体实机检查标题、按钮、开关、分段控件与状态小字；只跑深色主题无法暴露白字/白轨问题
+
+## Qt QSS 主题化：热切换的刷新边界（Qt 6 / QSS 令牌）
+
+- [ ] 控件 QSS 只是「字符串令牌」的消费者；C++ 里已构造好的 `QPen/QColor/QBrush`、内联 `setStyleSheet` 常量与 `QLabel` HTML 不会随主题切换自动刷新，`resolveTokens()` 只是解析器不是刷新机制。主题可热切换（配置变更信号 → `setTheme()`）时，必须在 `setTheme()` 末尾发轻量通知（信号 / 静态回调），由图表/HTML/内联色所在页在回调里按新主题重设颜色并按需 `applyThemeTokens()`
+- [ ] `loadStyleFile(path, widget)` 若是 `QMap<QWidget*, QString>` 映射，一个控件只能登记 1 份 QSS（后登记覆盖前登记，主题刷新只重载最后一份）：全局/公共 QSS 挂到尚未登记 QSS 的祖先容器（如 centralWidget `BuiToolPage`），不要挂已登记标题栏 QSS 的主窗体；新增 QSS 记得加进 `.qrc`
+- [ ] 运行期改动态属性（`setProperty("state", ...)`）后必须 `style()->unpolish(q)+polish(q)` 才重新匹配 `[prop="x"]` 选择器；只在状态变化时触发。20Hz 之类的刷新槽内禁止 `setStyleSheet` / `resolveTokens` / `unpolish+polish`，颜色在构造或主题回调时缓存为成员
+- [ ] Qt 6.11.1 的 QSS 不支持 `box-shadow`（`Qt6Gui.dll` 无该属性），弹窗阴影走 `QGraphicsDropShadowEffect` / `BuiShadowEffect`；`letter-spacing`、`outline`、`font-weight` 支持
 
 ## 自绘控件整图缓存：视图变化必须清缓存（WinForms / Qt 通用）
 

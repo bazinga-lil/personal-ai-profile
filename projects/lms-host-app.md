@@ -21,11 +21,11 @@ updated: 2026-12-24
 - 排查同一产品重复拟合生成多条数据库档案的问题，增加拟合波形重复写入判断，保证拟合记录不重复
 - **单条曲线拟合查重（2026-12-22 代码已完成，待上机实测）**：新增 `code/app/sql/app_sql_calibration.h/.cpp`（`AppSqlCalibration::saveRecord / mergeCurveRecord / mergeFittingResultText`），`AuiPageCalibration::AppSqlDataSave()` 改调 `saveRecord(temp, isAllandAlone==false, CurrentFittingCurveNumber, this)`：单曲线按 serial_number_T/R → hard_id_T/R 依次查已有记录，命中则替换该曲线的 `sampling_data`（第 2*idx、2*idx+1 组）/ `test_data`（第 idx 组）/ `fitting_result`（`曲线:N` 行）后按 ID `updateData`，未命中 / 全部拟合 / 标识全空直接 `saveData`；`sync` 保留原值（远程同步只 insert）
 - **感测头信息无显示修复（2026-12-22，未提交）**：`ElementCalibrationInfo::slotsUpdateInfoTrans()` 解析 `TR_ModleCode` 的字节序反了（原按低字节=系列、高字节=型号），改成**高字节=系列代码、低字节=型号代码**，并同步修正 `onPacketReceived` 里产品校验用的 `TempSeriesCode`；实机（EB03）验证「曲线校准」「精度测试」两页感测头信息均正常显示
-- **UI 美化设计方案 v1.0（2026-12-24，已归档）**：参考 LDS 配色（板岩底 + 钢青蓝 `#2F81D6` + 仪表青 `#2dd4bf`）与 LG UI 方法论（五级字号阶梯、对比度门禁、实机截图验收），给出「令牌补齐 → 公共组件 → 9 页逐页美化」方案；约束只改 UI 层不改业务逻辑，每页独立 commit + 深/浅主题实机截图验收。资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（含 7 张实机现状基线截图）
+- **UI 美化设计方案 v1.1 + 可行性分析（2026-12-24，已归档）**：v1.0 方案经可行性分析（F1–F16 事实核验、S1–S12 修订）后升级为 v1.1——补上实时主题切换 `themeChanged` 通知（`resolveTokens` 不会刷新已建 `QPen/QColor/HTML`）、`bui_common.qss` 挂 `BuiToolPage` 落点（`loadStyleFile` 单控件只能登记 1 份 QSS）、`BuiCustomPlot::applyThemeTokens()`、`success-text` 浅色改 `#197A33`（`bg-base` 4.40→4.70）、WCAG 大字口径、圆角/门禁 G3–G7 修订、工作量 8.5–13 人天；第 8/9 页未截图原因改为「未证实，阶段 0 前按 §7.3 清单补拍/复现」。资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（含 7 张实机现状基线截图）
 
 ## 下一步
 
-- 按《LMS 上位机 UI 美化设计方案》逐页落地：阶段 0 令牌/公共组件/外壳 → 第 1 页曲线校准试点 → 图像显示 → 精度测试 → 数据库 → 更改数据 → 电机控制 → 用户登录 → 设备信息 → 设置 + 公共弹窗；先确认方案 §9 的 5 个待确认项（实施顺序、调试按钮保留方式、圆角规范、数据库分类色、第 8 页异常退出复现）
+- 按《LMS 上位机 UI 美化设计方案》v1.1 逐页落地：先确认方案 §9 的 6 个待确认项（实施顺序、调试按钮保留方式、圆角规范、数据库分类色、第 8/9 页基线补拍/复现、3 项 UI 基础设施改动）→ 阶段 0 前补拍第 8/9 页基线并复核「异常退出」（§7.3 清单）→ 阶段 0 令牌/`themeChanged`/`applyThemeTokens`/`bui_common.qss`/外壳 → 第 1 页曲线校准试点 → 图像显示 → 精度测试 → 数据库 → 更改数据 → 电机控制 → 用户登录 → 设备信息 → 设置 + 公共弹窗
 - 上机实测单曲线拟合入库并勾掉 `待修改.md` 第 2 条（改动未 commit，分支 `faeture/LZL-重构UI`）
 - `待修改.md` 余项：3 多曲线同类需求（注释中）；4 拟合完成后型号保存与免断电显示（需上机验证）；1 电机控制已完成
 - 2027：数据库一致性优化与拟合数据追溯，配合生产系统的数据导出需求
@@ -39,6 +39,7 @@ updated: 2026-12-24
 
 - 感测头型号代号 `TR_ModleCode`（`uint16_t[2]`，[0] 发射 / [1] 接收）：**高字节 = 系列代码，低字节 = 型号代码**。实测 EB03 上报 `0x4303`（系列 0x43 / 型号 0x03）；字节序取反会匹配不到型号库，表现为「感测头信息」整块空白且无报错日志。排查这类"无显示"先在 `onPacketReceived` 临时打印一次各 `data.name / type / value` 实测值，再对照型号库「系列代码 / 型号代码」字段
 - QSS 已全量令牌化（40 个 QSS / 1114 处令牌 / 0 处硬编码 hex），但页面层仍有裸选择器（`AuiPageCalibration *`、页面级 `QWidget {}` / `QLabel {}`）与 cpp 内硬编码色（设备信息 HTML、数据库迷你图与 8 色表、精度测试 MATLAB 曲线色与纯黄行高亮 `#FFFF00`）——改某页 QSS 前先查选择器作用域与 cpp 内联色，否则颜色改了不生效或污染整页
+- 主题是实时切换的：`BuiStyleFile::initFromSettings` 订阅 `DrvSettings::signalSettingsChanged` → `setTheme()`（`bui_style_file.cpp:393/523`），但 `setTheme()` 只重载已登记控件的 QSS、无页面回调，C++ 里的 `QPen/QColor`、内联 `setStyleSheet` 常量与设备信息页 HTML 不会跟着变（`resolveTokens` 只是解析器）；`loadStyleFile` 的 `m_stylefileNames` 是 `QMap<QWidget*,QString>` 单值，主窗体已登记 `bui_title_bar.qss`，公共 QSS 不能挂主窗体，落点是未登记 QSS 的 `BuiToolPage`（centralWidget）。UI 美化落地前先看方案 v1.1 的 S1/S2/S7 与 §1.2 边界
 
 ## 已否决方案（不要再提）
 
@@ -48,7 +49,7 @@ updated: 2026-12-24
 
 - 2026 年度述职报告（第 3 条成绩）；2026 全年工作日报（邮件）
 - 工程内 `README.md`、`update_history.md`、`待修改.md`、`doc/架构与安全评估报告.md`、`doc/页面.drawio`、`doc/帮助文档/开发者文档/设置系统/设置系统说明.md`
-- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v1.0 + 现状基线截图 `视觉稿/现状基线_20261224/`）
+- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v1.1 + 可行性分析 + 现状基线截图 `视觉稿/现状基线_20261224/`）
 
 ## 反馈记录
 
