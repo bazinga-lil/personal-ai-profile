@@ -3,14 +3,14 @@ type: project
 title: LG 上位机（LG_Production_System）
 description: SENPUM CMOS 激光测微仪产线与调试上位机的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # LG 上位机（LG_Production_System）
 
 ## 概览
 
-- **项目说明**：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、17 项参数读写、IAP 固件升级、波特率复位、四套深色主题即时切换。
+- **项目说明**：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、四套深色主题即时切换。
 - **我的角色**：开发、UI 重构与功能迭代
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
 - **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
@@ -27,7 +27,8 @@ updated: 2026-12-22
   - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、96 DPI 实机六窗体 × 原生/最小窗 12 张 + Publish exe 12 张核对通过
 - 此前：2026-12-21 完成 v1.1 文字显示美化（`219a446`、`ec9f60c`）与 v1.1.1 显示打磨（`37ef84c`）
 - 设计器完善与缺陷修复（2026-12-21–22）：`Set_SlaveForm` 重写为标准 Designer（169 控件）；`Theme_SlaveForm` 预览卡加 `ThemeKey` 设计期回退色板；`Reset_SlaveForm` 14 个运行期控件搬入 Designer（45 控件，`FindRequired` 取引用）；`SetSlaveFormSkin` 全量程按设备原始值显示；`Oscilloscope` 待采样态加无数据门禁修点击闪烁
-- 未提交改动（12-22 工作区）：参数设置全量程按原始值显示（`SetSlaveFormSkin` + 设计规范）、CMOS 实时轮廓 Y 轴固定 0~4095（`DataWave_SlaveForm.Designer.cs` + 注释 + 设计规范）、`DataWaveform` 暂停态滚轮缩放 / 拖动 / 双击不重画修复（视图变更改调 `InvalidateChart()`）
+- 2026-12-24 UI 迭代（工作区，未提交）：参数设置删除「透明体示教方向」（0x4008），17→16 项，检测卡 7 行×72px、测量卡 9 行；CMOS 波形读数 / 页脚去 LSB；二值化百分比进度条改为 10–90 可拖动滑轨（400ms 防抖写设备，拖动中不提交）；寄存回读叠加改按当前可见窗口绘制，随滚轮缩放 / 平移同步。验收：编译 0 错 0 警、`ui-audit.ps1` 20/20、真实 exe 实机核对（16 项参数 / 无 LSB / 滑块 58→74→58 写入恢复 / 2,048 点寄存叠加随滚轮放大）
+- 未提交改动（12-22 延续）：参数设置全量程按原始值显示、CMOS 实时轮廓 Y 轴固定 0~4095（Designer + 注释）、`DataWaveform` 暂停态缩放重画修复，叠加 12-24 四项 UI 改动，均未 commit / push
 
 ## 下一步 / 遗留
 
@@ -122,6 +123,12 @@ updated: 2026-12-22
 - [ ] 「运行时能缩放、暂停后不能缩放」根因：`DataWaveform` 整图缓存，`OnMouseWheel` / 拖动平移 / `OnDoubleClick` 改完可见窗口只调 `Invalidate()` 不清缓存，暂停（`IsWavePaused` / `SetFrozen(true)`）后没有新帧 `SetData` 顺带 `InvalidateChart()`，`OnPaint` 一直贴旧缓存，索引变了但画面不重画；修复：这三处改调 `InvalidateChart()`（悬停游标仍 `Invalidate()`）
 - [ ] 复验：临时 harness 实例化真实 `DataWave_SlaveForm`，伪造 512 点 `SetData` + 反射调 `HandlePauseButtonClick`（`IsWavePaused = True`）后真实滚轮（光标移出控件排除悬停），对 `WaveformView` 截屏哈希：修复前 `viewWidth 512→410` 但哈希不变，修复后哈希改变；真实 exe 启动核对 Y 轴刻度 4,095 / 3,072 / 2,048 / 1,024 / 0
 
+### CMOS 寄存波形跟随缩放与可拖动滑轨（2026-12-24）
+
+- [ ] 现象：CMOS 波形窗滚轮缩放 / 拖动平移后，实时曲线放大而寄存回读曲线保持全量程——根因 `DataWaveform.DrawTraces` 实时曲线用 `BuildPoints(..., startIndex, endIndex, ...)`，寄存叠加固定 `BuildPoints(overlay, 0, overlay.Length, ...)`；统一改用 `startIndex..endIndex` 后叠加层与实时共用可见窗口
+- [ ] 二值化 10–90 滑轨（`WaveRangeTrackView`）按下 / 拖动改值需 `Capture` 鼠标并触发 `ValueChanged`，写设备沿用 400ms 防抖；防抖计时到点时若 `IsDragging == true` 只重新计时不提交，避免长按拖动中途锁 UI 打断拖动；仅在在线且串口空闲时 `Interactive = true`
+- [ ] 复验：实机 COM3@1250000 波形 2,048 点叠加后滚轮放大，紫色虚线随青色实时曲线同步变宽；滑块拖动 58%→74%→58% 均自动写入并回读同步
+
 ### 项目目录重组（分类）
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
@@ -149,3 +156,4 @@ updated: 2026-12-22
 - 2026-12-21 VS 设计器逐窗体保存回写 `Forms/*.Designer.cs`（旧布局、丢 `LabelHeaderKicker` 等 3 个控件、`.resx` 被重写）导致 `CS0103` 编译失败——已 `git checkout -- LG_Production_System/Forms` 恢复到 `ec9f60c` 并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机 6 窗体截图正常）；自绘 + 皮肤层窗体勿在 VS 设计器里保存。同日再查 `Set_SlaveForm` 设计器空白：根因是 `InitializeComponent` 只调 helper 方法，设计器只回放可序列化语句、不执行方法体；已把 `Set_SlaveForm.Designer.cs` 重写为标准设计器代码并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致）；`Oscilloscope_SlaveForm.Designer.cs` 设计器回写删掉的令牌注释已从 HEAD 映射补回（只保留其 `LabelHeaderMeta` 位置 / 尺寸改动）
 - 2026-12-22 修复偏移值波形待采样点击闪烁（见本档案「经验与踩坑 · 波形交互闪烁：待采样态缺数据门禁」）；参数设置窗体全量程改为按设备原始值显示（0.001 mm 计数，不 ÷1000）：`SetSlaveFormSkin.SetFullRange` 读数 `FullRange.ToString("0")`、右侧标注「原始值」，`UpdateMetaLabels` 的「满量程」同步用原始值，并同步《参数设置窗体 UI 设计规范》两处；本机 COM3 无设备应答（0/17），用临时反射 harness 实例化 `Set_SlaveForm` 调 `Skin.SetConnected(17,17,12700 / 65535)` 截图核对（12700 / 65535 显示完整不溢出，未读取态仍为「— —」）；`ui-audit.ps1` 19/20（唯一 FAIL 为工作区既有 `Master_Form.Designer.cs` 未提交改动）
 - 2026-12-22 CMOS 波形窗：实时轮廓 Y 轴固定 0~4095（关闭自动量程，原 -30~2830 自动扩展），代码 / 注释 / 《CMOS 波形窗体 UI 设计规范》同步；修复「运行时能缩放、暂停后不能缩放」——`DataWaveform` 整图缓存未在滚轮 / 拖动 / 双击后失效（只有新帧 `SetData` 顺带刷新），三处改调 `InvalidateChart()`，通用经验写入 05；无实机用反射 harness 走真实暂停回调 + 真实滚轮 + 画面哈希复验（修复前索引变画面不变、修复后画面变），真实 exe 启动核对刻度 4,095 / 3,072 / 2,048 / 1,024 / 0
+- 2026-12-24 参数设置删除透明体示教方向（0x4008，17→16 项；检测卡 7 行 72px、测量卡 9 行重排，范围 01–07 / 08–16）；CMOS 波形读数 / 页脚去掉 LSB；二值化百分比进度条改可拖动滑轨（10–90，400ms 防抖写入，拖动中不提交）；寄存回读叠加按可见窗口绘制，随滚轮缩放 / 平移同步。实机 COM3@1250000 验证：16 项显示与读取、读数无 LSB、滑块 58→74→58 写入并恢复、2,048 点寄存波形叠加随 3 档滚轮放大；编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区改动未提交
