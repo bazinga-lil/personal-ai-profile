@@ -15,7 +15,7 @@ updated: 2026-12-24
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化方案 v1.1 + 可行性分析已归档（2026-12-24，待逐页落地） |
+| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化方案 v2.0 已重写为对齐 LDS 同风格（2026-12-24，v1.1 落地页待回正、第 8–9 页待按 LDS 做） |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
 
@@ -28,7 +28,7 @@ updated: 2026-12-24
 
 ## 近期重点
 
-- **LMS 纠偏上位机 UI 美化**：方案 v1.1 + 可行性分析已入档（`projects/lms-host-app/Docs/UI设计规范/`），待确认 §9 的 6 项 → 阶段 0 前补拍第 8/9 页基线并复核「异常退出」→ 阶段 0 令牌/`themeChanged`/`applyThemeTokens`/`bui_common.qss`/外壳 → 逐页实施（不改业务逻辑，每页实机截图验收，工作量 8.5–13 人天）
+- **LMS 纠偏上位机 UI 美化**：方案 v2.0（对齐 LDS「工业风 · 令牌化」同风格）已入档，取代 v1.1；v1.1 已落地阶段 0 + 第 1–7 页（`db0e77b`）纳入回正，第 8–9 页按 LDS 重做；待确认 §9 的 7 项 → 阶段 0R 令牌 43 个 / `bui_common.qss` / 外壳 / 弹窗 → 逐页回正（10 个 commit，7.5–12 人天，不改业务逻辑，每页与 LDS 并排截图验收）
 - **LG_Production_System**：v1.3.0 已发布（2026-12-22）；2026-12-24 完成「主题配色」入口、晨光白浅色主题、自动保存与单文件 EXE 重发（工作区未提交，细节见项目档案）；待办：四主题全矩阵与 150% DPI 截图，Warn 浅色态实机复核
 - **2027 Q1 计划**
   - 测距 / 纠偏拟合平台标准模板初版（控制箱、线束、BOM、PLC/PID 参数模板、干涉仪校准规范）

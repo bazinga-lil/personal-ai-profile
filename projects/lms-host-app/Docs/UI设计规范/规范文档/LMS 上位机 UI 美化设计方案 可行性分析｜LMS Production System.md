@@ -1,5 +1,7 @@
 # LMS 上位机 UI 美化设计方案 可行性分析｜LMS Production System
 
+> **归档说明（2026-12-24）**：本文对应方案 **v1.1（LDS 配色 + LG 方法论）**，仅作历史依据留存；方案已于当日**重写为 v2.0「对齐 LDS 上位机同风格」**（`规范文档/LMS 上位机 UI 美化设计方案｜LMS Production System.md`）。本文中仍有效的技术结论（`themeChanged` / `addThemeListener`、`bui_common.qss` 落点 `BuiToolPage`、`BuiCustomPlot::applyThemeTokens()`、Qt 6 无 `box-shadow`、动态属性 repolish、20Hz 刷新禁止取色/重刷）已并入 v2.0 §3.4 / §7 / §8；LG 五级字号、对比度门禁、圆角白名单等结论不再适用。
+
 > 审查对象：`规范文档/LMS 上位机 UI 美化设计方案｜LMS Production System.md`（v1.0，2026-12-24）
 > 分析日期：2026-12-24
 > 代码基线：`LMS_Production_System` 分支 `faeture/LZL-重构UI` @ `73b3d57`，工作区含未提交改动（`app_communication.*`、`aui_select_*dialog.cpp`、`aui_status_bar.*`、`global_settings.json` 等）
