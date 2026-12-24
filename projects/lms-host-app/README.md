@@ -1,0 +1,15 @@
+# LMS 上位机 · 项目资料库
+
+> 项目状态、经验与反馈见 [../lms-host-app.md](../lms-host-app.md)。`CODE_STYLE.md` 与项目仓库根同名文件同源；UI 设计规范归档于本资料库 `Docs/UI设计规范/`。
+
+## 目录
+
+| 资料 | 入口 | 说明 |
+| --- | --- | --- |
+| 代码规范 | [CODE_STYLE.md](CODE_STYLE.md) | C++ / Qt 代码规范 v1.0（2026-12-24）：文件头、命名、注释、语句块、方法、类型、数值、日志（`DrvLogQ` → glog）、界面与交互（43 令牌、`:pressed` P1–P6、G1–G10 门禁、信息暴露边界）、自动校验；参照 LG 规范 v2.7 改写，含与 LG 差异对照（附录 C）与存量基线（附录 B） |
+| UI 设计规范 | [Docs/UI设计规范/README.md](Docs/UI设计规范/README.md) | UI 美化设计方案 v2.1（对齐 LDS「工业风 · 令牌化」+ 按键按下反馈）+ 可行性分析 v2.0 + 现状基线截图（2026-12-24） |
+
+## 路径约定
+
+- 目录结构保持项目仓库原样（`CODE_STYLE.md` + `Docs/UI设计规范/...`）；规范文档内以 `Docs/...` 开头的路径，均以本目录（`projects/lms-host-app/`）为根解析。
+- 资料修改后同步更新对应 `README.md` 与本索引；项目代码的状态、踩坑写回 [../lms-host-app.md](../lms-host-app.md)。
