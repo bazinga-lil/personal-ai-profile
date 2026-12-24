@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-24 | v3.14 | 新增偏好「要求修改代码时按对应项目代码规范执行」：03 技术问题 + LMS 项目档案「偏好与约束」写「LMS 按 `projects/lms-host-app/CODE_STYLE.md` v1.0，未覆盖写法按同章相邻规则类推、必要时先回写规范」 |
 | 2026-12-24 | v3.13 | LMS 代码规范改为只归档 AI 档案：移除 LMS 项目仓库根未跟踪的 `CODE_STYLE.md`（走回收站）；资料库 README / 项目档案 / 参考资料改为「仅存档档案、不入项目仓库」 |
 | 2026-12-24 | v3.12 | LMS UI 美化方案开始落地：commit `f803163` 阶段 0R（43 令牌、`bui_common.qss`、外壳/弹窗/图表/设置对齐 LDS、全量令牌改名）、`724c02f` 第 1/3/4/6/7/8 页对齐 LDS 并补 :pressed（校准页 `buttonMotorEN` 改 `motorState` 动态属性），已实机运行截图核对深色主题与启动键按下反馈；项目档案记录剩余第 2/5/4 详情/9 页与浅色验收待做 |
 | 2026-12-24 | v3.12 | 新增 LMS 代码规范 v1.0（参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写）：10 章 + 附录 A/B/C（文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志 `DrvLogQ` → glog / 界面 43 令牌 + `:pressed` P1–P6 + G1–G10 / 自动校验）；落盘 LMS 仓库根 `CODE_STYLE.md` 并归档 `projects/lms-host-app/CODE_STYLE.md`，新增 LMS 资料库索引 README，项目档案 / projects 索引同步 |

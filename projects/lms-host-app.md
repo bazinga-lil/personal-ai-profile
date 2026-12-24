@@ -40,6 +40,7 @@ updated: 2026-12-24
 
 - UI 逻辑与功能代码分离；高端工业仪器科技感；改动后必须实际运行核对界面；数据写入做幂等判断
 - UI 美化以 LDS 上位机为同风格基准（令牌名 + 值、组件形态、字体字号、圆角、状态色用法逐项照 LDS QSS；验收与 LDS 对应页并排截图），按页面逐个推进；只改 UI 层（QSS / 令牌 / 控件样式与布局常数），不改业务逻辑代码
+- 修改代码一律按《LMS_Production_System 代码规范》v1.0 执行（`projects/lms-host-app/CODE_STYLE.md`）：函数 Doxygen 注释与 `@author`、`m_`/`s_` 命名、`nullptr`/`override`/`enum class`、日志 `【类别】对象：内容`、界面只走 QSS + 43 令牌 + `:pressed` P1–P6；提交前跑规范第 10 节校验
 
 ## 经验与踩坑
 
