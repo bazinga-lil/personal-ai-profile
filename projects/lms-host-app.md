@@ -13,7 +13,7 @@ updated: 2026-12-24
 - **项目说明**：LMS 纠偏上位机，用于激光纠偏拟合的数据采集与管理（工程名 `LMS_Production_System`，README 称「激光测微仪生产系统」：电机控制页面、数据库修改页面、设备历史更新记录查询、设备状态监控 / 报警 / 日志）；由我负责日常维护和功能更新
 - **我的角色**：日常维护、功能更新、调试环境搭建与数据问题修复
 - **技术栈**：Qt 6.11.1 / C++17 / CMake（Ninja 预设）/ VS Code 调试；SQLite + MySQL 驱动（libmysql / qsqlmysql）；QCustomPlot 波形、QXlsx 报表；DrvLogQ 日志、DrvCrashMonitor 崩溃监测；源码目录 `code/{app,cfg,dbg,drv,lib,ui}`
-- **仓库**：`D:\Mine_File\Work\QT_Project\LMS_Production_System`（origin: gitcode.com/senpumCMOS/LMS_Production_System；工作分支 `faeture/LZL-重构UI`，最新提交 `db0e77b` 2026-12-24 14:04「美化用户登录页面」——v1.1 路线已提交阶段 0 + 第 1–7 页共 8 个 commit；`origin/faeture/LZL-重构UI` @ `e9ea24c`，本地领先；工作区另有未提交改动（`app_communication.*`、`aui_select_*dialog.cpp`、`aui_status_bar.*`、`global_settings.json` 等），UI 落地时不得混入）
+- **仓库**：`D:\Mine_File\Work\QT_Project\LMS_Production_System`（origin: gitcode.com/senpumCMOS/LMS_Production_System；工作分支 `faeture/LZL-重构UI`，最新提交 `e1d10a2` 2026-12-24「修复 7 项界面反馈（连接胶囊/日期选择/信息滚动/按钮排布/输入框选中/密码掩码/设备图片）」；UI 美化 v2.1 已提交 `f803163`→`724c02f`→`96f080c`→`edc5ae0`→`e1d10a2` 共 5 个 commit，本地领先 `origin/faeture/LZL-重构UI`；工作区另有用户业务改动（`app_communication.*`、`aui_select_*dialog.cpp`、`aui_page_database_view.h`、`aui_status_bar.*`、`global_settings.json`、`sync_id.ini`），UI 提交时均已避开不混入）
 
 ## 当前状态
 
@@ -31,7 +31,7 @@ updated: 2026-12-24
 
 ## 下一步
 
-- **【进行中 · 2026-12-24 已开工】** 已提交 3 个 commit：`f803163` 阶段 0R（43 令牌、`bui_common.qss`、标题栏/侧栏/状态栏/消息框/输入框/菜单/图表/设置项对齐 LDS，全量令牌改名）；`724c02f` 第 1/3/4/6/7/8 页对齐 LDS 并补按下反馈（校准页 `buttonMotorEN` 改 `motorState` 动态属性、测试页实底状态块、数据库头部 10px accent 条、电机页 Enable/RelativeAbsolute/回零 pressed、登录页按下反馈与开关、设备页照 LDS）；`96f080c` 第 2 页图像（图表容器/信息区/按钮 pressed）、第 5 页更改数据（单选框/下拉/表头 pressed）、第 4 页库内详情卡（信息卡/迷你图/合格徽标/导出按钮 pressed）、消息框 `bui_message_box.cpp` 补 `level` 动态属性（critical/warning/info）使红框红字与按钮 error 实底按下生效。已实机启动截图核对：深色主题校准/测试/数据库/更改数据/电机/设置页与图像全屏预览、数据库页「刷新」按住变深（`#2669AE`）；临时切浅色主题核对校准/数据库/设置页无异常并已还原配置。**剩余**：公共弹窗（消息框/输入框/菜单/图表工具条）实际打开核对，其余页浅色主题与每页 pressed 截图验收（G9/G10）；业务未提交改动未混入。
+- **【进行中 · 2026-12-24】** UI 美化 v2.1 已提交 5 个 commit：`f803163` 阶段 0R（43 令牌、`bui_common.qss`、外壳/弹窗/图表/设置对齐 LDS）；`724c02f` 第 1/3/4/6/7/8 页对齐 LDS 并补按下反馈；`96f080c` 第 2 页图像、第 5 页更改数据、第 4 页详情卡与 `level` 属性；`edc5ae0` 补表格/选型号弹窗/输入弹窗/设置项/设备信息 `:pressed`，并修复模态选型号弹窗上警告框被遮挡；`e1d10a2` 修复 7 条实机反馈：①精度测试连接胶囊对齐校准页 ②数据库日期框加宽（140px×2、容器 330px）+ 独立中文日历弹窗 ③校准页右栏包 `QScrollArea`（小窗可滚动） ④电机弹窗 5 键排一排 ⑤周期刷新只读框加 `hasFocus()/hasSelectedText()` 保护可选中 ⑥设置密码固定 8 圆点、聚焦输新密码留空不改原值 ⑦设备 logo 用 QSS min/max-size 固定 650×132 完整显示。已实机启动截图核对深色全部 7 项（含日期弹窗打开并选日、密码聚焦/失焦、电机弹窗文本选中保持、1366×768 校准右栏滚动条），并切浅色核对数据库/日历弹窗/精度测试/设备信息后还原 `theme=dark`。**剩余**：浅色主题 `criticalAsync` 消息框 repolish 效果未实机触发、每页 pressed 截图与剩余公共弹窗（输入框/菜单/图表工具条）实开验收；`bui_date_range.cpp` 改动属 UI 层已随 `e1d10a2` 提交，业务未提交改动保持原样。
 - 上机实测单曲线拟合入库并勾掉 `待修改.md` 第 2 条（改动未 commit，分支 `faeture/LZL-重构UI`）
 - `待修改.md` 余项：3 多曲线同类需求（注释中）；4 拟合完成后型号保存与免断电显示（需上机验证）；1 电机控制已完成
 - 2027：数据库一致性优化与拟合数据追溯，配合生产系统的数据导出需求
@@ -49,6 +49,10 @@ updated: 2026-12-24
 - 主题是实时切换的：`BuiStyleFile::initFromSettings` 订阅 `DrvSettings::signalSettingsChanged` → `setTheme()`（`bui_style_file.cpp:393/523`），但 `setTheme()` 只重载已登记控件的 QSS、无页面回调，C++ 里的 `QPen/QColor`、内联 `setStyleSheet` 常量与设备信息页 HTML 不会跟着变（`resolveTokens` 只是解析器）；`loadStyleFile` 的 `m_stylefileNames` 是 `QMap<QWidget*,QString>` 单值，主窗体已登记 `bui_title_bar.qss`，公共 QSS 不能挂主窗体，落点是未登记 QSS 的 `BuiToolPage`（centralWidget）。UI 美化落地前先看方案 v2.0 的 §3.4 与 §1.2 边界
 - 「跟 LDS 同风格」≠ 换 LDS 色板：v1.1 用 LG 方法（五级字号、去实底横幅、每页唯一主按钮、统一 4px/32px）落地到第 1–7 页后被判定不像 LDS（浅底左色条横幅、13px 连接胶囊、描边次按钮）；v2.0 回正时保留 Stage 0 基础设施（`addThemeListener`、`applyThemeTokens`、`bui_common.qss` 落点）与空态/布局改善，只把视觉层改回 LDS 形态（实底 26px 横幅、20px 状态块、accent 实底按钮、QGroupBox 6px + 14px bold 标题、LDS 三套字体栈）
 - 按键「按下没反应」三类根因（v2.1 §2.8，改/查 QSS 前先核对）：① 基准 LDS 自身就有 5 类按钮 `:pressed` 与常态/hover 同色（使能三态、`#logoutButton`、关闭按钮、侧栏 `BuiToolButton`、图表工具条），不能盲目照抄，按下必须与 hover 拉开；② LMS 41 个 QSS 仅 15 个有 `:pressed`（36 条），且页面 `#id[prop=...]` 属性选择器特异性高于 `bui_common.qss` 的 `QPushButton:pressed`，把通用按下态压掉，同前缀控件需同特异性补 `[prop=...]:pressed`；③ 校准页 `slotsUpdateButtonStates` 对 `#buttonMotorEN` 内联 `setStyleSheet` 会整个屏蔽 QSS 的 `:hover/:pressed`，状态色改用动态属性 `motorState`（改属性后 `unpolish/polish`）。规范：可点即有按下反馈、按下色反色序（primary 常态 accent-pressed → 按下 accent；默认态 → `@bg-active@` / accent 类 `@accent-pressed@`）、只用 43 令牌、禁状态按钮内联 setStyleSheet、固定尺寸控件不做 1px 下沉
+- 数据库日期选择（2026-12-24 实机踩坑）：① `QDateEdit` 加了 QSS padding + `::drop-down` 箭头后，箭头 20px 与左右 padding 都从控件宽度里扣，`yyyy/MM/dd` 13px 文本需约 140px 宽才不截断（原 130 仍显示成 `2026/12/`），且 `BuiDateRange` 外层容器若被 `#id { max-width:200px }` 写死会把两个日期框挤到 ~72px；最终每只 140px、容器 330px。② 日历弹窗内部 `QTableView/QHeaderView` 会继承全局 `padding:8px`，星期/日期全变省略号——给每个 `QDateEdit` 挂 `setCalendarWidget()` 的独立 `QCalendarWidget#buiDateCalendar`（中文、周一起始、无竖表头、320×260），并在 `bui_common.qss` 单独覆盖其单元格/表头 padding；`QDateEdit` 的 `::drop-down: hover/pressed` 也需单独写。③ 调试点击日期箭头时坐标要按放大截图找实际箭头像素，否则误判「弹窗打不开」
+- 周期刷新只读 `QLineEdit` 会在 `setText()` 时清掉选区，表现「输入框不能选中」：所有周期刷新点（电机控制弹窗 4 框、电机控制页位置/舵机角度、校准页序列号）刷新前判断 `!hasFocus() && !hasSelectedText()` 才更新，或聚焦/有选区时跳过；实测双击选中后系统 AI 工具条出现且 800ms 后选区保持
+- 设置页型号库密码显示成 336 个圆点：`BuiSettingsWidget` 走 `DrvJson::staticLoad` 读原始 JSON，`model_sql_user_password` 是 `ENC:` 开头 336 字符密文；`BuiSettingsItem` 密码分支新增 `BuiPasswordEdit`——有已保存值时用 `EchoMode Normal` 固定显示 8 个 `•`（blockSignals），聚焦清空切 `Password` + placeholder「输入新密码，留空则不修改」，失焦恢复 8 点，仅输入非空才把明文写回 `jsonObj["value"]` 并发出信号，留空保持原密文
+- 设备信息页 650×132 的 logo 只露一条蓝边：`.deviceImageButton` 只覆盖 `padding:0;border:none` 却未覆盖全局 `QPushButton { min-height:24px }`，按钮被压成 ~32px 高导致内部 `QSvgWidget` 被裁；QSS 显式补 `min-width/max-width:650px; min-height/max-height:132px` 后深/浅色 logo 均完整
 
 ## 已否决方案（不要再提）
 
@@ -67,3 +71,4 @@ updated: 2026-12-24
 - 感测头信息无显示 → `TR_ModleCode` 字节序解析反了（高字节为系列代码），对调后实机两页恢复显示（2026-12-22）
 - UI 美化落地后观感「不像 LDS」（只取配色 + LG 方法论做成扁平卡片）→ 方案重写 v2.0，以 LDS 源码为唯一风格基准逐页复刻，v1.1 已落地页按回正清单改回（2026-12-24）
 - 按键按下无显示反馈（「有的按键按下都不知道」）→ 方案 v2.1 新增 §2.8 按下反馈规范 + 24 类控件 pressed 值表 + 门禁 G9/G10 + 每页 pressed 截图验收；用户 2026-12-24 同意按 §2.8 在 LDS 之上统一增强（§9-8 已确认）
+- 7 条 UI 实机反馈（2026-12-24，commit `e1d10a2`）→ 精度测试连接胶囊与校准页一致（20px/10px、同 connected/partial 状态色）、日期范围改两个独立 140px 日期框 + 中文日历弹窗、曲线校准右栏加滚动区、电机弹窗 5 键横排、周期刷新只读框保护选区、设置密码固定 8 圆点、设备 logo QSS 固定 650×132；深色逐项截图核对、浅色数据库/日历/测试/设备页核对并还原配置

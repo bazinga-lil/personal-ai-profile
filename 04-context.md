@@ -15,7 +15,7 @@ updated: 2026-12-24
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化方案 v2.1（对齐 LDS 同风格 + 按键按下反馈）§9 全部 8 项已确认（2026-12-24），待实施 |
+| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化 v2.1 已提交 5 个 commit（f803163→e1d10a2），7 条实机反馈修完；剩余全页 pressed 截图与消息框/输入框实开验收 |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
 
