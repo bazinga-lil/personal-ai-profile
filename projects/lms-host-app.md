@@ -13,11 +13,11 @@ updated: 2026-12-25
 - **项目说明**：激光纠偏产品拟合校准平台上位机，用于激光纠偏拟合的数据采集与管理（工程名 `LMS_Production_System`，README 称「激光测微仪生产系统」：电机控制页面、数据库修改页面、设备历史更新记录查询、设备状态监控 / 报警 / 日志）；由我负责日常维护和功能更新
 - **我的角色**：日常维护、功能更新、调试环境搭建与数据问题修复
 - **技术栈**：Qt 6.11.1 / C++17 / CMake（Ninja 预设）/ VS Code 调试；SQLite + MySQL 驱动（libmysql / qsqlmysql）；QCustomPlot 波形、QXlsx 报表；DrvLogQ 日志、DrvCrashMonitor 崩溃监测；源码目录 `code/{app,cfg,dbg,drv,lib,ui}`
-- **仓库**：`D:\Mine_File\Work\QT_Project\LMS_Production_System`（origin: gitcode.com/senpumCMOS/LMS_Production_System；工作分支 `faeture/LZL-重构UI`，本地单提交 `6f1b2b5`「style(ui): 9 页界面按视觉稿重设计并统一令牌与按下反馈」领先 `origin/faeture/LZL-重构UI`（`e9ea24c`）1 个、未推送；该提交把原 24 个本地提交（`73b3d57` feat(servo) + 23 个 UI 提交，原 HEAD `2205a24` 树 `3ef3d163`）的改动合成一次，树 `3ef3d163` 与原 `2205a24` 一致；工作区原有未提交业务改动 18 文件 + 未跟踪 `global_settings.json.p1bak` / `sync_id.ini` 原样保留未暂存）
+- **仓库**：`D:\Mine_File\Work\QT_Project\LMS_Production_System`（origin: gitcode.com/senpumCMOS/LMS_Production_System；工作分支 `faeture/LZL-重构UI`，本地 2 个提交领先 `origin/faeture/LZL-重构UI`（`e9ea24c`）、未推送：`6f1b2b5`「style(ui): 9 页界面按视觉稿重设计并统一令牌与按下反馈」（原 24 个本地提交 `73b3d57` feat(servo) + 23 个 UI 提交合并，树 `3ef3d163` = 原 `2205a24`）、`6069667`「feat(ui): 完善用户登录页并修复通信/数据解析/PDF 报表问题」（原工作区 18 个未提交改动，+3048/−895）；`global_settings.json.p1bak` / `sync_id.ini` 未跟踪、按用户要求不入库）
 
 ## 当前状态
 
-- **本地合成单提交（2026-12-25，未推送）**：先 `git reset --soft origin/faeture/LZL-重构UI`（回到 `e9ea24c`，原 24 个本地提交从历史移除），再按要求把暂存区 74 文件 UI 改动提交为 `6f1b2b5`「style(ui): 9 页界面按视觉稿重设计并统一令牌与按下反馈」（树 `3ef3d163` = 原 `2205a24` 树）；分支领先 origin 1，未推送；工作区原有 18 文件未提交业务改动 + 2 未跟踪文件原样保留（未暂存 diff 哈希 `c2b4ede3` 一致）
+- **本地 2 个提交（2026-12-25，未推送）**：① `6f1b2b5` style(ui)（原 24 个本地提交合并，74 文件 +19707/−5634，树 `3ef3d163` = 原 `2205a24`）；② `6069667` feat(ui)（原工作区 18 个未提交改动，+3048/−895，含用户登录页重构、通信设备名/CMOS 数据包/拟合保存超时/PDF 报表/校准页线程安全等修复）；分支领先 origin 2，未推送；工作区仅剩未跟踪 `global_settings.json.p1bak` / `sync_id.ini`（按要求不入库）
 - **UI 全页重设计已落地 Qt 代码（2026-12-25，改动随上述暂存区未提交）**：曲线校准 / 精度测试 / 设备信息 / 数据库 / 图像显示 / 更改数据 / 设置 / 电机控制 8 页按全页重设计视觉稿改造，用户登录页此前已按 v2.1 美化；含 43 令牌、按下反馈、表格/弹窗对齐与主题切换监听崩溃修复（`BuiStyleFile`）等；下方各页源稿条目中的「尚未改 Qt 工程代码」为源稿编制时状态，已过时
 - 已搭建 Qt 6.11.1 与 VS Code 调试环境；v1.0.0 首发 2026-05-15（update_history）
 - 排查同一产品重复拟合生成多条数据库档案的问题，增加拟合波形重复写入判断，保证拟合记录不重复
