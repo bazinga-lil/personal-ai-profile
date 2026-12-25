@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更改数据 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --row:#1C2026; --row-alt:#1F242B; --row-hover:#262D36;
+  --row-sel:#1F3A56; --row-sel-h:#234260;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+  --frozen-w:226px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.pb-state{font-size:12px; color:#7C8794; white-space:nowrap;}
+.pb-state b{color:#C9D1D9; font-weight:600;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 更改数据页：数据条 + 左表右编辑 ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+
+/* ① 数据条 44px */
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:12px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap; min-width:0;
+}
+.spec-cap{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.dataset-seg{display:flex; height:30px; padding:2px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; gap:2px; flex:none;}
+.dataset-seg button{height:24px; padding:0 12px; border:none; border-radius:4px; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.2px; white-space:nowrap; transition:background .12s, color .12s;}
+.dataset-seg button:hover{color:var(--fg); background:var(--bg-hover);}
+.dataset-seg button:active{background:var(--selection);}
+.dataset-seg button.on{background:var(--accent); color:#fff;}
+.dataset-seg button.on:hover{background:var(--accent-h); color:#fff;}
+.dataset-seg button.on:active{background:var(--accent-p); color:#fff;}
+.count-badge{height:22px; padding:0 8px; border-radius:4px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-size:11.5px; letter-spacing:.3px; display:inline-flex; align-items:center; white-space:nowrap; font-variant-numeric:tabular-nums; flex:none;}
+.strip-sp{flex:1; min-width:0;}
+.device-group{display:flex; align-items:center; gap:8px; flex:none; min-width:0;}
+.device-cap{font-size:12px; color:var(--fg2); letter-spacing:.5px;}
+.pill{display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 9px; border-radius:999px; font-size:11.5px; font-weight:600; letter-spacing:.3px; white-space:nowrap; flex:none;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.pill-ok{background:var(--success-bg); border:1px solid rgba(52,179,100,.7); color:var(--success);}
+.pill-warn{background:var(--warning-bg); border:1px solid rgba(217,160,54,.7); color:var(--warning);}
+.serial-box{height:28px; width:108px; padding:0 8px; border-radius:6px; background:var(--bg-input); border:1px solid var(--border); display:flex; align-items:center; gap:6px; overflow:hidden; flex:none;}
+.serial-box .st{font-size:10.5px; font-weight:600; color:var(--fg2); letter-spacing:.5px; flex:none;}
+.serial-box .sv{font-family:var(--font-mono); font-size:11.5px; color:var(--fg); letter-spacing:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.serial-box.off .sv{color:var(--fg-dis);}
+.btn-copy{height:28px; padding:0 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12px; font-weight:600; letter-spacing:.2px; white-space:nowrap; flex:none; transition:all .12s;}
+.btn-copy:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-copy:active{background:var(--selection); border-color:var(--accent);}
+.btn-copy:disabled{background:var(--bg-elevated); border-color:var(--border); color:var(--fg-dis); cursor:not-allowed;}
+
+/* ② + ③ 工作区 */
+.workspace{flex:1; min-height:0; display:flex; gap:12px;}
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+
+/* 记录列表卡 */
+.table-card{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden;}
+.tc-head{height:40px; flex:none; display:flex; align-items:center; gap:10px; padding:0 10px 0 14px; border-bottom:1px solid var(--border); min-width:0;}
+.tc-title{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; letter-spacing:.6px; color:var(--fg); white-space:nowrap; flex:none;}
+.tc-title::before{content:""; width:3px; height:13px; border-radius:2px; background:var(--accent);}
+.tc-meta{font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; font-variant-numeric:tabular-nums; flex:none;}
+.filter-chip{display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 3px 0 8px; border-radius:4px; background:var(--selection); border:1px solid rgba(47,129,214,.55); color:#DCE7F5; font-size:11.5px; letter-spacing:.1px; white-space:nowrap; overflow:hidden; min-width:0; max-width:240px;}
+.filter-chip b{font-weight:600; color:#fff; overflow:hidden; text-overflow:ellipsis;}
+.filter-chip button{width:16px; height:16px; border:none; border-radius:3px; background:transparent; color:#C4D2E2; display:grid; place-items:center; font-size:13px; line-height:1; padding:0; flex:none;}
+.filter-chip button:hover{background:rgba(255,255,255,.14); color:#fff;}
+.filter-chip.hidden{display:none;}
+.cols-chip{margin-left:auto; height:24px; padding:0 8px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-size:11.5px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex:none; transition:all .12s;}
+.cols-chip b{font-family:var(--font-num); color:var(--fg); font-weight:600;}
+.cols-chip svg{width:10px; height:10px;}
+.cols-chip:hover{border-color:var(--accent); color:var(--fg);}
+.cols-chip:active{background:var(--selection);}
+
+.search-row{height:44px; flex:none; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--border); min-width:0;}
+.search-wrap{flex:1; min-width:140px; display:flex; align-items:center; gap:7px; height:30px; padding:0 9px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; transition:border-color .12s, background .12s;}
+.search-wrap:hover{border-color:var(--border-strong);}
+.search-wrap:focus-within{border-color:var(--accent); background:#12161B;}
+.search-wrap svg{width:13px; height:13px; flex:none; color:var(--fg2);}
+.search-wrap input{flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--fg); font-family:var(--font-ui); font-size:12.5px; letter-spacing:.1px;}
+.search-wrap input::placeholder{color:var(--fg2);}
+.select-wrap{position:relative; height:30px; flex:none;}
+.select-wrap select{height:30px; padding:0 24px 0 9px; appearance:none; -webkit-appearance:none; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; color:var(--fg); font-family:var(--font-ui); font-size:12.5px; outline:none; cursor:pointer; transition:border-color .12s;}
+.select-wrap select:hover{border-color:var(--border-strong);}
+.select-wrap select:focus{border-color:var(--accent);}
+.select-wrap::after{content:""; position:absolute; right:10px; top:50%; width:5px; height:5px; border-right:1.5px solid var(--fg2); border-bottom:1.5px solid var(--fg2); transform:translateY(-70%) rotate(45deg); pointer-events:none;}
+.btn-sm{height:30px; padding:0 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12.5px; font-weight:600; letter-spacing:.2px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; flex:none; transition:all .12s;}
+.btn-sm svg{width:13px; height:13px; flex:none;}
+.btn-sm:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-sm:active{background:var(--selection); border-color:var(--accent);}
+
+/* 表格 */
+.table-zone{flex:1; min-height:0; position:relative; display:flex;}
+.table-wrap{flex:1; min-width:0; min-height:0; overflow:auto; background:var(--bg-panel); scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;}
+.table-wrap::-webkit-scrollbar{width:8px; height:8px;}
+.table-wrap::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:4px;}
+.table-wrap::-webkit-scrollbar-track{background:transparent;}
+table.dmtable{border-collapse:separate; border-spacing:0; table-layout:fixed; margin:0; font-variant-numeric:tabular-nums;}
+.dmtable th{
+  position:sticky; top:0; z-index:3;
+  height:34px; background:var(--bg-elevated); color:var(--fg2);
+  font-family:var(--font-ui); font-size:12px; font-weight:600; letter-spacing:.3px;
+  text-align:left; padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-bottom:1px solid var(--border); border-right:1px solid var(--grid-line);
+}
+.dmtable th.stk{z-index:5;}
+.dmtable .stk{position:sticky; z-index:2;}
+.dmtable .stk1{left:0;}
+.dmtable .stk2{left:150px; border-right:1px solid var(--border);}
+.dmtable td{
+  height:38px; background:var(--row); color:var(--fg);
+  font-size:12.5px; padding:0 8px; border-bottom:1px solid var(--grid-line);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;
+}
+.dmtable tbody tr:nth-child(even) td{background:var(--row-alt);}
+.dmtable tbody tr:nth-child(even) td.stk{background:var(--row-alt);}
+.dmtable tbody tr:hover td{background:var(--row-hover);}
+.dmtable tbody tr:hover td.stk{background:var(--row-hover);}
+.dmtable tbody tr.sel td{background:var(--row-sel);}
+.dmtable tbody tr.sel td.stk{background:var(--row-sel);}
+.dmtable tbody tr.sel:hover td{background:var(--row-sel-h);}
+.dmtable tbody tr.sel:hover td.stk{background:var(--row-sel-h);}
+.dmtable tbody tr.focus td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
+.dmtable td.name{font-weight:600; letter-spacing:.2px; color:#F2F5F8;}
+.dmtable td.code{font-family:var(--font-mono); font-size:11.5px; color:#DCE2E8;}
+.dmtable td.mono{font-family:var(--font-mono); font-size:11.5px; color:#D6DDE5; letter-spacing:0;}
+.dmtable td.dim{color:var(--fg2);}
+.dmtable td.date{font-family:var(--font-num); font-size:12px; color:#D6DDE5; letter-spacing:.2px;}
+
+/* 表格右缘渐隐 + 翻列按钮 */
+.scroll-fade{position:absolute; top:34px; right:0; bottom:8px; width:46px; background:linear-gradient(90deg, rgba(28,32,38,0), rgba(28,32,38,.94)); pointer-events:none; z-index:4;}
+.scroll-fade.hidden{display:none;}
+.scroll-nav{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:6;
+  width:24px; height:44px; border-radius:6px; padding:0;
+  background:var(--bg-elevated); border:1px solid var(--border-strong); color:var(--fg);
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(0,0,0,.45);
+  transition:background .12s, border-color .12s;
+}
+.scroll-nav:hover{background:var(--bg-hover); border-color:var(--accent);}
+.scroll-nav:active{background:var(--selection);}
+.scroll-nav svg{width:12px; height:12px; display:block;}
+.scroll-nav.next{right:10px;}
+.scroll-nav.prev{left:calc(var(--frozen-w) + 8px);}
+.scroll-nav.hidden{display:none;}
+
+/* 表格空态 */
+.table-empty{
+  position:absolute; inset:0; z-index:8; background:var(--bg-panel);
+  display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:0 24px;
+}
+.table-empty.show{display:flex;}
+.te-ico{width:44px; height:44px; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--border); display:grid; place-items:center; color:var(--fg2); margin-bottom:2px;}
+.te-ico svg{width:22px; height:22px;}
+.te-title{font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.5px;}
+.te-sub{font-size:12px; color:var(--fg2); line-height:1.7; max-width:380px; white-space:normal;}
+.te-btn{height:30px; padding:0 14px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-elevated); color:var(--fg); font-size:12.5px; font-weight:600; margin-top:4px; transition:all .12s;}
+.te-btn:hover{background:var(--bg-hover); border-color:var(--accent);}
+.te-btn:active{background:var(--selection);}
+
+/* ③ 编辑面板：固定 392px，不滚动 */
+.console{width:392px; flex:none; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.console .card{padding:11px 14px; display:flex; flex-direction:column; min-height:0;}
+.sec-title{display:flex; align-items:center; gap:7px; height:15px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none; white-space:nowrap;}
+.sec-title::before{content:""; width:3px; height:11px; border-radius:2px; background:var(--accent); flex:none;}
+
+/* 选中记录卡 */
+.identity{flex:none;}
+.id-top{height:18px; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.id-badge{height:20px; padding:0 7px; border-radius:4px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-family:var(--font-num); font-size:11.5px; font-weight:600; letter-spacing:.3px; display:inline-flex; align-items:center; white-space:nowrap; flex:none;}
+.rec-head{display:flex; align-items:baseline; gap:8px; margin-top:7px; min-width:0; height:24px; line-height:24px;}
+.rec-name{font-family:var(--font-num); font-size:19px; font-weight:700; letter-spacing:.4px; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.rec-code{font-family:var(--font-mono); font-size:11.5px; color:var(--fg2); flex:none; letter-spacing:0;}
+.id-chips{margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.chip{height:36px; border-radius:7px; display:flex; align-items:center; gap:7px; padding:0 10px; color:#fff; min-width:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.25);}
+.chip-t{background:var(--accent);}
+.chip-r{background:var(--success);}
+.chip.off{background:var(--bg-elevated); color:var(--fg2); box-shadow:inset 0 0 0 1px var(--border);}
+.chip-tag{flex:none; font-size:10.5px; font-weight:600; letter-spacing:1px; padding:2px 5px; border-radius:4px; background:rgba(255,255,255,.18); line-height:1;}
+.chip.off .chip-tag{background:var(--bg-hover);}
+.chip-name{font-family:var(--font-num); font-size:15.5px; font-weight:700; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1; padding-top:1px;}
+.rec-meta{margin-top:7px; height:17px; display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap; overflow:hidden;}
+.rec-meta b{color:#C9D2DB; font-weight:500; font-family:var(--font-num); letter-spacing:.2px;}
+.rec-meta .dot-sep{color:var(--fg-dis); margin:0 2px;}
+
+/* 修改内容卡 */
+.edit-card{flex:1; min-height:0; position:relative;}
+.edit-head{display:flex; align-items:center; justify-content:space-between; gap:8px; height:18px; flex:none;}
+.dirty-badge{height:20px; padding:0 8px; border-radius:4px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg2); font-size:11.5px; font-weight:600; letter-spacing:.3px; display:inline-flex; align-items:center; white-space:nowrap; flex:none;}
+.dirty-badge[data-tone="warn"]{background:var(--warning-bg); border-color:rgba(217,160,54,.55); color:var(--warning);}
+.dirty-badge[data-tone="ok"]{background:var(--success-bg); border-color:rgba(52,179,100,.55); color:var(--success);}
+.dirty-badge[data-tone="err"]{background:var(--error-bg); border-color:rgba(240,86,78,.55); color:var(--error);}
+.edit-form{flex:1; min-height:0; display:flex; flex-direction:column; margin-top:10px;}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.field + .field{margin-top:10px;}
+.field-head{display:flex; align-items:center; justify-content:space-between; height:14px; gap:8px;}
+.fl{font-size:11.5px; color:var(--fg2); letter-spacing:.4px; line-height:14px; white-space:nowrap;}
+.fl-tag{font-size:10.5px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap;}
+.input-wrap{display:flex; align-items:center; height:31px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:0 9px 0 10px; transition:border-color .12s, background .12s;}
+.input-wrap:hover{border-color:var(--border-strong);}
+.input-wrap:focus-within{border-color:var(--accent); background:#12161B;}
+.input-wrap.dirty{border-color:var(--warning); background:rgba(217,160,54,.06);}
+.input-wrap.dirty:focus-within{border-color:var(--accent);}
+.input-wrap.invalid{border-color:var(--error); background:rgba(240,86,78,.06);}
+.input-wrap input{flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--fg); font-family:var(--font-ui); font-size:13.5px; font-weight:500; letter-spacing:.3px;}
+.input-wrap.num input{font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:.4px;}
+.input-wrap input::placeholder{font-family:var(--font-ui); font-size:12.5px; font-weight:400; color:var(--fg2); letter-spacing:0;}
+.input-wrap input:disabled{color:var(--fg-dis); cursor:not-allowed;}
+.diff-line{height:16px; line-height:16px; font-size:11px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.diff-line.warn{color:var(--warning);}
+.diff-line.err{color:var(--error);}
+.diff-line b{font-family:var(--font-mono); font-weight:500; letter-spacing:0;}
+.change-preview{display:none;}
+.stage.tall .change-preview{display:flex; flex-direction:column; gap:6px; margin-top:12px; padding:10px 11px; border:1px solid var(--grid-line); border-radius:7px; background:var(--bg-input); flex:1; min-height:0;}
+.cp-head{display:flex; align-items:center; justify-content:space-between; height:16px; font-size:11px; font-weight:600; color:var(--fg2); letter-spacing:.8px; flex:none;}
+.cp-head span:last-child{font-weight:500; letter-spacing:.2px;}
+.cp-row{display:flex; align-items:center; gap:7px; height:28px; line-height:28px; font-size:11.5px; white-space:nowrap; overflow:hidden; border-top:1px solid var(--grid-line); flex:none;}
+.cp-k{width:72px; flex:none; color:var(--fg2); letter-spacing:.3px;}
+.cp-val{display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; flex:1; font-family:var(--font-mono); font-size:11.5px;}
+.cp-old{color:var(--fg2); overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.cp-arrow{color:var(--fg-dis); flex:none;}
+.cp-new{color:var(--warning); font-weight:600; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.cp-muted{font-family:var(--font-ui); color:var(--fg2); font-size:11.5px;}
+.cp-foot{margin-top:auto; padding-top:8px; border-top:1px solid var(--grid-line); font-size:11px; line-height:1.65; color:var(--fg-dis); letter-spacing:.2px; white-space:normal;}
+.impact{margin-top:auto; background:var(--warning-bg); border:1px solid rgba(217,160,54,.4); border-left:3px solid var(--warning); border-radius:6px; padding:7px 10px 8px; display:flex; flex-direction:column; gap:2px; flex:none;}
+.impact .it{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--warning); letter-spacing:.3px; line-height:16px; white-space:nowrap;}
+.impact .it svg{width:12px; height:12px; flex:none;}
+.impact .is{font-size:11px; color:#C7B492; line-height:16px; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.edit-empty{display:none; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:7px; padding:6px 18px 2px;}
+.edit-card.empty .edit-form{display:none;}
+.edit-card.empty .edit-empty{display:flex;}
+.ee-ico{width:42px; height:42px; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--border); display:grid; place-items:center; color:var(--fg2); margin-bottom:2px;}
+.ee-ico svg{width:20px; height:20px;}
+.ee-title{font-size:13.5px; font-weight:600; color:var(--fg); letter-spacing:.5px;}
+.ee-sub{font-size:12px; color:var(--fg2); line-height:1.7; max-width:300px; white-space:normal;}
+
+/* 更新校验卡 */
+.checks{flex:none;}
+.checks-head{display:flex; align-items:center; justify-content:space-between; gap:8px; height:18px;}
+.check-list{margin-top:8px; display:flex; flex-direction:column; gap:2px;}
+.check-row{display:flex; align-items:center; gap:7px; height:20px; line-height:20px; font-size:12px; color:var(--fg2); white-space:nowrap; min-width:0;}
+.check-ico{width:14px; height:14px; border-radius:50%; display:grid; place-items:center; flex:none; border:1px solid var(--border); color:var(--fg2); background:var(--bg-elevated);}
+.check-ico svg{width:9px; height:9px; display:block;}
+.check-row.ok .check-ico{background:var(--success-bg); border-color:rgba(52,179,100,.55); color:var(--success);}
+.check-row.warn .check-ico{background:var(--warning-bg); border-color:rgba(217,160,54,.55); color:var(--warning);}
+.check-row.err .check-ico{background:var(--error-bg); border-color:rgba(240,86,78,.55); color:var(--error);}
+.check-row .cv{margin-left:auto; color:var(--fg); font-weight:500; overflow:hidden; text-overflow:ellipsis; font-size:11.5px; min-width:0;}
+.check-row.ok .cv{color:var(--success);}
+.check-row.warn .cv{color:var(--warning);}
+.check-row.err .cv{color:var(--error);}
+
+/* ④ 底部常驻操作栏 60px */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; max-width:560px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap; min-width:0;}
+.status-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px; flex:none;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg); overflow:hidden; text-overflow:ellipsis;}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="run"] .pulse{animation:none; background:var(--accent); box-shadow:0 0 0 3px rgba(47,129,214,.22);}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22); background:var(--success);}
+.status-line[data-tone="warn"] b{color:var(--warning);}
+.status-line[data-tone="warn"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(217,160,54,.22); background:var(--warning);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:#7C8794;}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+.dock-sub{height:16px; line-height:16px; font-size:11.5px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.dock-actions{display:flex; align-items:center; gap:10px; flex:none; margin-left:auto;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 15px; border-radius:6px;
+  border:1px solid transparent; font-size:13px; font-weight:600; letter-spacing:.5px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:13px; height:13px; flex:none;}
+.btn-secondary{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-secondary:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-secondary:active{background:var(--selection); border-color:var(--accent);}
+.btn-secondary:disabled{background:var(--bg-elevated); border-color:var(--border); color:var(--fg-dis); cursor:not-allowed; transform:none;}
+.v-sep{width:1px; height:26px; background:var(--border); margin:0 4px;}
+.btn-update{
+  width:132px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  box-shadow:0 2px 10px rgba(47,129,214,.28);
+}
+.btn-update svg{width:14px; height:14px;}
+.btn-update:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.btn-update:active{background:var(--accent-p); border-color:var(--accent-p);}
+.btn-update:disabled{background:var(--bg-hover); border-color:var(--border); color:var(--fg-dis); box-shadow:none; cursor:not-allowed; transform:none;}
+
+/* ---------- 2.4 底部状态栏 24px ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ---------- 2.5 确认弹窗 / 轻提示 ---------- */
+.modal-mask{
+  position:absolute; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+  background:rgba(6,8,11,.64); backdrop-filter:blur(2px);
+}
+.modal-mask.open{display:flex;}
+.modal{
+  width:470px; max-width:calc(100% - 48px);
+  background:var(--bg-elevated); border:1px solid var(--border-strong); border-radius:10px;
+  box-shadow:0 26px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.05);
+  padding:18px 20px 16px; display:flex; flex-direction:column; gap:11px;
+}
+.modal-head{display:flex; align-items:flex-start; gap:11px;}
+.modal-ico{width:34px; height:34px; border-radius:8px; background:var(--warning-bg); border:1px solid rgba(217,160,54,.55); color:var(--warning); display:grid; place-items:center; flex:none;}
+.modal-ico svg{width:18px; height:18px;}
+.modal-title{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.6px; line-height:22px;}
+.modal-sub{font-size:11.5px; color:var(--fg2); letter-spacing:.3px; line-height:16px; margin-top:1px;}
+.modal-intro{font-size:12.5px; color:var(--fg2); line-height:1.7;}
+.modal-intro b{color:var(--fg); font-weight:600;}
+.change-list{background:var(--bg-input); border:1px solid var(--grid-line); border-radius:7px; padding:7px 10px; display:flex; flex-direction:column; gap:5px;}
+.cl-row{display:flex; align-items:center; gap:7px; height:22px; line-height:22px; font-size:12px; min-width:0; white-space:nowrap;}
+.cl-k{width:76px; flex:none; color:var(--fg2); letter-spacing:.3px;}
+.cl-old{font-family:var(--font-mono); font-size:11.5px; color:var(--fg2); overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.cl-arrow{color:var(--fg2); flex:none;}
+.cl-new{font-family:var(--font-mono); font-size:11.5px; font-weight:600; color:var(--warning); overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.cl-note{margin-left:auto; color:var(--fg2); font-family:var(--font-ui); font-size:11px; flex:none;}
+.modal-warn{background:var(--warning-bg); border:1px solid rgba(217,160,54,.38); border-left:3px solid var(--warning); border-radius:6px; padding:8px 10px; font-size:12px; color:#D8C29A; line-height:1.65;}
+.modal-warn b{color:var(--warning); font-weight:600;}
+.modal-foot{display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:2px;}
+.modal-foot .btn{height:34px; padding:0 18px; border-radius:6px;}
+.modal-foot .btn-ok{background:var(--accent); border-color:var(--accent); color:#fff;}
+.modal-foot .btn-ok:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.modal-foot .btn-ok:active{background:var(--accent-p); border-color:var(--accent-p);}
+
+.toast{
+  position:absolute; left:50%; bottom:76px; z-index:58;
+  transform:translate(-50%, 8px); opacity:0; pointer-events:none;
+  display:flex; align-items:center; gap:8px; height:36px; padding:0 14px;
+  background:#12161B; border:1px solid var(--border-strong); border-radius:8px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:12.5px; font-weight:500; letter-spacing:.2px; color:var(--fg);
+  transition:opacity .18s ease, transform .18s ease; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translate(-50%, 0);}
+.toast .tdot{width:7px; height:7px; border-radius:50%; background:var(--success); flex:none;}
+.toast.ok{border-color:rgba(52,179,100,.65);}
+.toast.ok .tdot{background:var(--success);}
+.toast.warn{border-color:rgba(217,160,54,.65);}
+.toast.warn .tdot{background:var(--warning);}
+.toast.err{border-color:rgba(240,86,78,.65);}
+.toast.err .tdot{background:var(--error);}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-19px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .table-card[data-anno], .stage.show-anno .console[data-anno]{overflow:visible;}
+.stage.show-anno .console[data-anno]::after{left:auto; right:8px;}
+.stage.show-anno .command-dock[data-anno]::after{top:-19px; bottom:auto; left:16px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794; line-height:1.7;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:5px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+.notes-todo{margin-top:10px; font-size:12px; color:#8D97A3; line-height:1.8; background:#12151A; border:1px dashed #2E353E; border-radius:8px; padding:10px 14px;}
+.notes-todo b{color:#C9D1D9; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">更改数据界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌 · 与曲线校准 / 精度测试改版同一骨架</span>
+  </div>
+  <div class="pb-right">
+    <span class="pb-state" id="stateLabel">当前状态：<b>已选中 · ID 1042</b></span>
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="更改数据界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧导航（当前页：更改数据） -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item active" type="button" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 更改数据页 -->
+          <div class="page">
+
+            <!-- ① 数据条 -->
+            <section class="spec-strip" data-anno="① 数据条 44px：数据表分段切换 + 当前设备序列号 / 拷贝到搜索（原 2 行单选 + 只读序列号行）">
+              <span class="spec-cap">数据表</span>
+              <div class="dataset-seg" id="datasetSeg" role="tablist" aria-label="数据表">
+                <button type="button" role="tab" data-dataset="calibration">拟合校准数据库</button>
+                <button type="button" role="tab" data-dataset="accuracy" class="on">精度测试数据库</button>
+              </div>
+              <span class="count-badge" id="datasetCount">共 24 条</span>
+              <span class="strip-sp"></span>
+              <div class="device-group">
+                <span class="device-cap">当前设备</span>
+                <span class="pill pill-ok" id="connPill"><i class="dot"></i><span id="connText">T / R 已连接</span></span>
+                <span class="serial-box" id="devBoxT"><span class="st">T</span><span class="sv" id="devSerialT">T261225_3</span></span>
+                <span class="serial-box" id="devBoxR"><span class="st">R</span><span class="sv" id="devSerialR">R261225_3</span></span>
+                <button class="btn-copy" id="copySearchBtn" type="button">拷贝到搜索</button>
+              </div>
+            </section>
+
+            <div class="workspace">
+
+              <!-- ② 记录列表 -->
+              <section class="card table-card" id="tableCard" data-anno="② 记录列表：搜索条单行 + 表头吸顶 + 左侧冻结 产品型号 / 代号 + 空态可清除筛选">
+                <div class="tc-head">
+                  <div class="tc-title">记录列表</div>
+                  <span class="tc-meta" id="tableMeta">共 24 条</span>
+                  <span class="filter-chip hidden" id="filterChip"></span>
+                  <button class="cols-chip" id="colsBtn" type="button" title="横向滚动查看全部列"><b id="colsCount">11</b> 列<svg viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+
+                <div class="search-row">
+                  <div class="search-wrap">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.4"/><path d="M10.3 10.3L14 14"/></svg>
+                    <input id="searchInput" type="text" placeholder="输入序列号或产品型号" aria-label="搜索内容" autocomplete="off">
+                  </div>
+                  <span class="select-wrap"><select id="searchType" aria-label="搜索字段"><option value="serial">序列号</option><option value="product">产品型号</option></select></span>
+                  <button class="btn-sm" id="searchBtn" type="button">搜索</button>
+                  <button class="btn-sm" id="refreshBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.6v2.8h-2.8"/></svg>刷新</button>
+                </div>
+
+                <div class="table-zone">
+                  <div class="table-wrap" id="tableWrap">
+                    <table class="dmtable" id="dmTable">
+                      <colgroup id="dmCols"></colgroup>
+                      <thead id="dmHead"></thead>
+                      <tbody id="dmBody"></tbody>
+                    </table>
+                  </div>
+                  <div class="scroll-fade" id="scrollFade"></div>
+                  <button class="scroll-nav prev hidden" id="scrollPrev" type="button" aria-label="向左查看列"><svg viewBox="0 0 12 12"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="scroll-nav next hidden" id="scrollNext" type="button" aria-label="向右查看列"><svg viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+                  <div class="table-empty" id="tableEmpty">
+                    <div class="te-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M7.6 7.6l5.8 5.8M13.4 7.6l-5.8 5.8"/></svg></div>
+                    <div class="te-title">没有符合条件的记录</div>
+                    <div class="te-sub">当前筛选条件下没有匹配的数据，可清除筛选后重新查看全部记录。</div>
+                    <button class="te-btn" id="emptyClearBtn" type="button">清除筛选</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ③ 编辑面板 -->
+              <aside class="console" id="console" data-anno="③ 编辑面板 392px：选中记录 / 修改内容（原值对比 + 风险提示）/ 更新校验；不弹窗遮挡表格">
+
+                <!-- 选中记录 -->
+                <section class="card identity">
+                  <div class="id-top">
+                    <div class="sec-title">选中记录</div>
+                    <span class="id-badge" id="recIdBadge">数据 ID 1042</span>
+                  </div>
+                  <div class="rec-head">
+                    <span class="rec-name" id="recName">LA2-ZB500NA-AC2</span>
+                    <span class="rec-code" id="recCode">CC01</span>
+                  </div>
+                  <div class="id-chips">
+                    <div class="chip chip-t" id="chipT"><span class="chip-tag">发射</span><span class="chip-name" id="chipTName">T261225_3</span></div>
+                    <div class="chip chip-r" id="chipR"><span class="chip-tag">接收</span><span class="chip-name" id="chipRName">R261225_3</span></div>
+                  </div>
+                  <div class="rec-meta">
+                    <span id="recDateCap">测试日期</span><b id="recDate">2026-12-25 10:12:06</b>
+                    <span class="dot-sep">·</span><span>操作人员</span><b id="recOper">张工</b>
+                  </div>
+                </section>
+
+                <!-- 修改内容 -->
+                <section class="card edit-card" id="editCard">
+                  <div class="edit-head">
+                    <div class="sec-title">修改内容</div>
+                    <span class="dirty-badge" id="dirtyBadge">未修改</span>
+                  </div>
+
+                  <div class="edit-form" id="editForm">
+                    <label class="field">
+                      <span class="field-head"><span class="fl">产品名称</span><span class="fl-tag">可修改</span></span>
+                      <span class="input-wrap" id="nameWrap"><input id="nameInput" type="text" maxlength="64" placeholder="请输入产品名称" autocomplete="off"></span>
+                      <span class="diff-line" id="nameDiff">与当前值一致</span>
+                    </label>
+
+                    <label class="field">
+                      <span class="field-head"><span class="fl">产品序列号</span><span class="fl-tag">T / R 同步</span></span>
+                      <span class="input-wrap num" id="serialWrap"><input id="serialInput" type="text" maxlength="64" placeholder="请输入产品序列号" autocomplete="off"></span>
+                      <span class="diff-line" id="serialDiff">修改后同步覆盖发射头与接收头</span>
+                    </label>
+
+                    <div class="change-preview" id="changePreview">
+                      <div class="cp-head"><span>变更预览</span><span id="cpCount">0 项</span></div>
+                      <div class="cp-row"><span class="cp-k">产品名称</span><span class="cp-val" id="cpNameVal"><span class="cp-muted">保持不变</span></span></div>
+                      <div class="cp-row"><span class="cp-k">产品序列号</span><span class="cp-val" id="cpSerialVal"><span class="cp-muted">保持不变</span></span></div>
+                      <div class="cp-foot">提交前请核对原值与新值。更新会按硬件 ID 联动写入另一数据库，序列号会同步覆盖发射头与接收头，且不可撤销。</div>
+                    </div>
+
+                    <div class="impact">
+                      <div class="it">
+                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.7l5.4 9.8H1.6z"/><path d="M7 5.4v3.2"/><circle cx="7" cy="10.3" r=".7" fill="currentColor" stroke="none"/></svg>
+                        联动更新 2 个数据库
+                      </div>
+                      <div class="is">拟合校准 + 精度测试 · 同步覆盖 T / R 序列号 · 不可撤销</div>
+                    </div>
+                  </div>
+
+                  <div class="edit-empty" id="editEmpty">
+                    <div class="ee-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h10M4 11.5h7.5M4 16.5h6"/><path d="M14.5 19l.8-3.2L20 11l2.2 2.2-4.7 4.8z"/><path d="M18.6 12.4l2.2 2.2"/></svg></div>
+                    <div class="ee-title">未选择记录</div>
+                    <div class="ee-sub">单击左侧任意一行，查看并修改产品名称与产品序列号。</div>
+                  </div>
+                </section>
+
+                <!-- 更新校验 -->
+                <section class="card checks">
+                  <div class="checks-head">
+                    <div class="sec-title">更新校验</div>
+                    <span class="dirty-badge" id="checkBadge" data-tone="ok">校验通过</span>
+                  </div>
+                  <div class="check-list">
+                    <div class="check-row ok" id="checkConn">
+                      <span class="check-ico"></span><span class="ck">设备连接</span><span class="cv">T / R 已连接</span>
+                    </div>
+                    <div class="check-row ok" id="checkRec">
+                      <span class="check-ico"></span><span class="ck">记录定位</span><span class="cv">ID 1042 · 已定位</span>
+                    </div>
+                    <div class="check-row" id="checkScope">
+                      <span class="check-ico"></span><span class="ck">联动范围</span><span class="cv">2 个数据库</span>
+                    </div>
+                  </div>
+                </section>
+              </aside>
+            </div>
+
+            <!-- ④ 底部常驻操作栏 -->
+            <footer class="command-dock" data-anno="④ 常驻操作栏 60px：状态 + 修改范围 + 刷新 / 恢复原值 / 更新数据，主操作唯一且随校验启用">
+              <div class="dock-status">
+                <div class="status-line" id="statusLine" data-tone="run">
+                  <span class="status-cap">当前状态</span>
+                  <i class="pulse"></i>
+                  <b id="statusText">已选中 1 条记录 · 可修改</b>
+                </div>
+                <div class="dock-sub" id="dockSub">精度测试数据库 · ID 1042 · 修改范围：2 个数据库</div>
+              </div>
+              <div class="dock-actions">
+                <button class="btn btn-secondary" id="refreshDockBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.6v2.8h-2.8"/></svg>刷新数据</button>
+                <button class="btn btn-secondary" id="resetBtn" type="button" disabled>恢复原值</button>
+                <span class="v-sep"></span>
+                <button class="btn btn-update" id="updateBtn" type="button" disabled>
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.4l3.2 3.1L12 3.6"/></svg>更新数据
+                </button>
+              </div>
+            </footer>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">本地数据库：已连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 6ms</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:33:20</span>
+        </div>
+
+        <!-- 确认弹窗（对应 BuiMessageBox::question） -->
+        <div class="modal-mask" id="confirmMask" aria-hidden="true">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head">
+              <div class="modal-ico"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.2l6.9 12.6H2.1z"/><path d="M9 6.8v4.1"/><circle cx="9" cy="12.8" r=".8" fill="currentColor" stroke="none"/></svg></div>
+              <div>
+                <div class="modal-title" id="modalTitle">确认修改</div>
+                <div class="modal-sub" id="modalSub">数据 ID 1042 · 精度测试数据库</div>
+              </div>
+            </div>
+            <div class="modal-intro" id="modalIntro"></div>
+            <div class="change-list" id="modalChanges"></div>
+            <div class="modal-warn"><b>该操作会同步更新「拟合校准」与「精度测试」两个数据库，且不可撤销。</b><br>序列号修改会同时覆盖发射头与接收头；产品名称按硬件 ID 联动更新另一张表。</div>
+            <div class="modal-foot">
+              <button class="btn btn-secondary" id="modalCancel" type="button">取消</button>
+              <button class="btn btn-ok" id="modalOk" type="button">确认更新</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 轻提示 -->
+        <div class="toast" id="toast"><span class="tdot"></span><span id="toastText"></span></div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>对应现状：4 层纵向堆叠占掉上方近 40% 高度、表单与表格职责混排、更新操作缺少风险提示、选中行与修改区隔着一整张表</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（代码 + 基线证据）</h3>
+      <p><b>纵向堆叠挤表格</b>：<code>initUI()</code> 把单选 + 设备序列号、搜索、表单、表格依次塞进 <code>QVBoxLayout</code> 四层；1366×768 下页面可用高 674px，表格只剩约 430px。产品名称 / 序列号输入与「更新数据」按钮放在表格上方，形成「先填后选」的错位。</p>
+      <p><b>主操作不明确</b>：更新按钮是表单里的普通一行，<code>updateButton->setFixedWidth(160)</code> 且初始禁用；基线截图里呈通栏暗条，看不出何时可用、为什么会禁用。真正的危险范围（同步两个库、T/R 序列号一起覆盖、不可撤销）只在点击后的确认框里才出现。</p>
+      <p><b>筛选与设备区无反馈</b>：搜索只改表格内容，没有持续可见的生效条件；<code>SerialNumberCopyButton</code> 只 <code>setEnabled</code>、未 <code>connect</code>，<code>currentSerialNumber_T/R</code> 只 new / setReadOnly、从未赋值（代码 96–107、177–184 行），基线里两框为空、按钮发灰。</p>
+      <p><b>隐藏的列缺口</b>：<code>accuracy_test</code> 的 <code>neededColumns</code> 写了 <code>soft_version</code> / <code>soft_compile_time</code>，但 <code>sql_format.json</code> 只有 T / R 两列，实际只显示 9 列（基线截图正好 9 列）。</p>
+    </article>
+
+    <article class="note">
+      <h3><em>02</em>布局策略：数据条 + 左表右编辑 + 常驻底栏</h3>
+      <p><b>页头 44px 数据条</b>：数据表切换改为二段控件，右侧常驻当前设备连接态与 T / R 序列号 +「拷贝到搜索」，替代原来的单选行和只读序列号行。</p>
+      <p><b>左表右编辑</b>：左表吃满剩余宽度（1366 时 834px、1920 时 1388px），搜索条收进表卡内单行 44px；右栏固定 <b>392px</b> 三张卡 = 选中记录 → 修改内容 → 更新校验。单击行即联动右侧，不再需要滚上滚下填表。</p>
+      <p><b>两档零滚动</b>：1366×768 工作区 546px = 表卡（40 标题 + 44 搜索 + 462 表格，约 11 行）+ 右栏三卡；1920×1080 左表铺开可完整显示精度测试 11 列，右栏编辑卡随高度拉伸，不改变固定区尺寸。</p>
+    </article>
+
+    <article class="note">
+      <h3><em>03</em>信息层级与可读性</h3>
+      <p><b>表格</b>：左侧冻结 产品型号 / 产品代号 两列，横向滚动仍能定位记录；序列号、硬件 ID、软件版本用 Cascadia Mono，日期 / 数字用 Bahnschrift 等宽数位；选中行整行高亮 + 首列 3px accent 竖条，与右侧选中记录一一对应。</p>
+      <p><b>编辑区</b>：每个输入框下方保留 16px 原值对比行（内容变化不引起布局跳动）；修改中 amber 描边，非法输入 error 描边；底部固定「联动更新 2 个数据库」风险提示，不用颜色作为唯一提示，同时给文字。</p>
+      <p><b>未选择不露假数据</b>：未选记录 / 筛选无结果时，右侧显示空态说明，表格显示空态与「清除筛选」，不出现占位型号或假序列号。</p>
+    </article>
+
+    <article class="note">
+      <h3><em>04</em>操作与安全反馈</h3>
+      <p><b>唯一主操作</b>：更新按钮固定在 60px 底栏，只有「已选记录 + 设备 T/R 已连接 + 有实际改动 + 输入合法」才启用；不可用时状态条与校验卡写明原因（未选择 / 未连接 / 待完善）。</p>
+      <p><b>二次确认</b>：点击更新弹出与 <code>BuiMessageBox::question</code> 对应的确认框，带数据 ID、变更前 → 变更后、受影响的两个数据库和不可撤销提示；取消 / 确认更新分清主次。</p>
+      <p><b>可交互核对</b>：顶部可切 1366 / 1920、布局标注、状态演示（已选中 → 已修改 → 未选择 → 更新成功 → 设备未连接 → 筛选无结果）；表切换、搜索、清除筛选、行选中、输入修改、恢复原值、更新确认、拷贝到搜索、刷新均可点。</p>
+    </article>
+  </div>
+
+  <div class="notes-todo">
+    <b>待业务确认：</b>① <code>SerialNumberCopyButton</code> 现状未接信号、<code>currentSerialNumber_T/R</code> 未赋值；落地需把 <code>g_modelInfo.qsSerialNumber_T/R</code> 接到顶部设备区，并把「拷贝到搜索」接到「填入搜索框并触发搜索」（或复制到剪贴板，需确认语义）；② <code>accuracy_test</code> 的 <code>soft_version</code> / <code>soft_compile_time</code> 在表结构不存在，本稿按「软件版本」「软件编译时间」各一列汇总 T/R（不同则用「T / R」并列），落地需补列映射；③ 原逻辑「产品序列号」一个输入会把 T / R 两列一起覆盖，且按硬件 ID 联动更新另一张表；本稿已在编辑区、校验卡和确认框明示，建议业务确认是否允许 T / R 分别编辑；④ 搜索「序列号」本稿同时匹配 T / R 两列，原代码只匹配 T 列，落地前确认；⑤ 示例数据为演示造数（ID 1042–1019 / 2042–2019，型号、硬件 ID 沿用现状基线），非真实数据库记录；⑥ 产品表列顺序按「标识 → 序列号 → 硬件 ID → 日期 → 软件 → 人员」重排，落地前按现场高频列再确认。
+  </div>
+
+  <p class="notes-ref"><b>参考设计原则：</b>Nielsen Norman Group《Data Tables: Four Major User Tasks》（编辑单行优先用非模态侧栏 / 独立面板，避免模态挡住邻近记录）· Pencil &amp; Paper《Enterprise Data Tables UX Patterns》（Quick view sidebar、按内容对齐列、避免居中）· Figr《Data Table Design: Layout, States and Accessibility》（工具栏在表头上方单行、冻结标识列、空 / 加载 / 选中态）· Setproduct《Data Table UI Design》（生效筛选 chips、固定列、紧凑密度）· Cognite《Data grid》（行选中高亮、不要把依赖选中的主操作塞进工具栏）· Raw Studio《Data Table UX》（标识列第一、危险操作确认）· Softwell Automation《HMI Screen Design Best Practices》（右侧上下文面板放选中对象与命令、留白 60%）· Siemens《HMI Design Workbook》· ISA-101（常态安静、异常才用色，颜色 + 文字双编码）<br><b>内部参考：</b>同目录《曲线校准界面重设计.html》《精度测试界面重设计.html》——同一标题栏 / 左侧导航 / 状态栏 / 卡片 / 字体 / 44px 顶条 / 60px 常驻栏语言；本稿只重排更改数据页内容层级。</p>
+</section>
+
+<!-- ============================================================================
+     脚本：窗口尺寸切换 / 表格与编辑联动 / 搜索 / 确认弹窗 / 状态演示 / 标注开关
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ==========================================================================
+     0. 工具函数
+     ========================================================================== */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtDate(d){
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var ICO = {
+    check: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3l2.5 2.5 5-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cross: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.8 2.8l6.4 6.4M9.2 2.8l-6.4 6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    dash:  '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  };
+
+  /* ==========================================================================
+     1. 演示数据（造数，非真实数据库记录；型号 / 硬件 ID 沿用现状基线）
+     ========================================================================== */
+  var MODELS = [
+    { name:'LA2-ZB500NA-AC2', code:'CC01', hardT:'33432030-50145542', hardR:'33363035-510f3433' },
+    { name:'LA2-ZB200NA-AC1', code:'CC02', hardT:'33432031-50145610', hardR:'33363036-510f3502' },
+    { name:'LA2-ZB100NA-AC1', code:'CC03', hardT:'33432032-50145732', hardR:'33363037-510f3611' },
+    { name:'EB03-CC01',        code:'EB03', hardT:'33432030-50145088', hardR:'33363035-510f3410' }
+  ];
+  function modelOf(name){
+    for (var i = 0; i < MODELS.length; i++){ if (MODELS[i].name === name) return MODELS[i]; }
+    return MODELS[0];
+  }
+
+  var SEEDS = [
+    { id:1042, name:'LA2-ZB500NA-AC2', code:'CC01', serialT:'T261225_3', serialR:'R261225_3', date:'2026-12-25 10:12:06', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-02', oper:'张工' },
+    { id:1041, name:'LA2-ZB500NA-AC2', code:'CC01', serialT:'T261225_2', serialR:'R261225_2', date:'2026-12-25 09:48:31', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-02', oper:'张工' },
+    { id:1040, name:'LA2-ZB200NA-AC1', code:'CC02', serialT:'T261225_1', serialR:'R261225_1', date:'2026-12-25 09:22:14', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-01', oper:'李工' },
+    { id:1039, name:'LA2-ZB500NA-AC2', code:'CC01', serialT:'T261224_8', serialR:'R261224_8', date:'2026-12-24 17:57:40', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-02', oper:'张工' },
+    { id:1038, name:'EB03-CC01',        code:'EB03', serialT:'T261224_5', serialR:'R261224_5', date:'2026-12-24 17:35:22', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-03', oper:'王工' },
+    { id:1037, name:'LA2-ZB100NA-AC1', code:'CC03', serialT:'T261224_3', serialR:'R261224_3', date:'2026-12-24 16:48:03', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-01', oper:'李工' },
+    { id:1036, name:'LA2-ZB500NA-AC2', code:'CC01', serialT:'T261224_2', serialR:'R261224_2', date:'2026-12-24 15:20:47', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-02', oper:'张工' },
+    { id:1035, name:'LA2-ZB200NA-AC1', code:'CC02', serialT:'T261224_1', serialR:'R261224_1', date:'2026-12-24 14:02:18', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-01', oper:'李工' },
+    { id:1034, name:'EB03-CC01',        code:'EB03', serialT:'T261223_7', serialR:'R261223_7', date:'2026-12-23 11:44:52', sw:'V0.41', cmp:'2026-10-28', pc:'PC-LMS-03', oper:'王工' },
+    { id:1033, name:'LA2-ZB100NA-AC1', code:'CC03', serialT:'T261223_4', serialR:'R261223_4', date:'2026-12-23 10:18:26', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-01', oper:'李工' },
+    { id:1032, name:'LA2-ZB500NA-AC2', code:'CC01', serialT:'T261222_6', serialR:'R261222_6', date:'2026-12-22 17:06:11', sw:'V0.42', cmp:'2026-11-16', pc:'PC-LMS-02', oper:'张工' },
+    { id:1031, name:'EB03-CC01',        code:'EB03', serialT:'T261222_3', serialR:'R261222_3', date:'2026-12-22 16:12:35', sw:'V0.41', cmp:'2026-10-28', pc:'PC-LMS-03', oper:'王工' }
+  ];
+
+  function buildRows(){
+    var accuracy = [], calibration = [];
+    var rnd = mulberry32(20261225);
+    var baseTime = new Date(2026, 11, 22, 14, 30, 0).getTime();
+
+    function pushRow(id, m, serialT, serialR, dateStr, swT, swR, cmpT, cmpR, pc, oper, prodDate){
+      var swText = swT === swR ? swT : swT + ' / ' + swR;
+      var cmpText = cmpT === cmpR ? cmpT : cmpT + ' / ' + cmpR;
+      accuracy.push({
+        id: id, name: m.name, code: m.code, serialT: serialT, serialR: serialR,
+        hardT: m.hardT, hardR: m.hardR, date: dateStr,
+        swT: swT, swR: swR, cmpT: cmpT, cmpR: cmpR, sw: swText, cmp: cmpText,
+        pc: pc, oper: oper
+      });
+      calibration.push({
+        id: id + 1000, name: m.name, code: m.code, serialT: serialT, serialR: serialR,
+        hardT: m.hardT, hardR: m.hardR, date: prodDate || dateStr,
+        swT: swT, swR: swR, cmpT: cmpT, cmpR: cmpR,
+        pc: pc, oper: oper
+      });
+    }
+
+    SEEDS.forEach(function(s, idx){
+      var m = modelOf(s.name);
+      var pdt = new Date(new Date(s.date.replace(' ', 'T')).getTime() - (40 + idx * 3) * 60000);
+      pushRow(s.id, m, s.serialT, s.serialR, s.date, s.sw, s.sw, s.cmp, s.cmp, s.pc, s.oper, fmtDate(pdt));
+    });
+
+    var PC = ['PC-LMS-01', 'PC-LMS-02', 'PC-LMS-03'];
+    var OPER = ['张工', '李工', '王工'];
+    for (var i = 12; i < 24; i++){
+      var m = MODELS[i % MODELS.length];
+      var dt = new Date(baseTime - (i - 11) * 53 * 60000 - Math.floor(rnd() * 5) * 60000);
+      var day = pad2(dt.getMonth() + 1) + pad2(dt.getDate());
+      var seq = 30 + i;
+      var oldFw = (i % 7 === 0);
+      var swT = oldFw ? 'V0.41' : 'V0.42';
+      var swR = oldFw ? 'V0.41' : 'V0.42';
+      var cmp = oldFw ? '2026-10-28' : '2026-11-16';
+      var pdt2 = new Date(dt.getTime() - 55 * 60000);
+      pushRow(1042 - i, m, 'T26' + day + '_' + seq, 'R26' + day + '_' + seq, fmtDate(dt), swT, swR, cmp, cmp, PC[i % 3], OPER[i % 3], fmtDate(pdt2));
+    }
+    return { accuracy: accuracy, calibration: calibration };
+  }
+
+  var BASE_ROWS = buildRows();
+
+  var COLUMNS = {
+    accuracy: [
+      { key:'name',    label:'产品型号',     w:150, cls:'name', stk:'stk1' },
+      { key:'code',    label:'产品代号',     w:76,  cls:'code', stk:'stk2' },
+      { key:'serialT', label:'发射头序列号', w:140, cls:'mono' },
+      { key:'serialR', label:'接收头序列号', w:140, cls:'mono' },
+      { key:'hardT',   label:'发射头硬件ID', w:172, cls:'mono dim' },
+      { key:'hardR',   label:'接收头硬件ID', w:172, cls:'mono dim' },
+      { key:'date',    label:'测试日期',     w:148, cls:'date' },
+      { key:'sw',      label:'软件版本',     w:94,  cls:'mono' },
+      { key:'cmp',     label:'软件编译时间', w:108, cls:'mono' },
+      { key:'pc',      label:'操作电脑',     w:96 },
+      { key:'oper',    label:'测试人员',     w:76 }
+    ],
+    calibration: [
+      { key:'name',    label:'产品名称',         w:150, cls:'name', stk:'stk1' },
+      { key:'code',    label:'产品代号',         w:76,  cls:'code', stk:'stk2' },
+      { key:'serialT', label:'发射头序列号',     w:140, cls:'mono' },
+      { key:'serialR', label:'接收头序列号',     w:140, cls:'mono' },
+      { key:'hardT',   label:'发射头硬件ID',     w:166, cls:'mono dim' },
+      { key:'hardR',   label:'接收头硬件ID',     w:166, cls:'mono dim' },
+      { key:'date',    label:'生产日期',         w:148, cls:'date' },
+      { key:'swT',     label:'发射头软件版本',   w:106, cls:'mono' },
+      { key:'swR',     label:'接收头软件版本',   w:106, cls:'mono' },
+      { key:'cmpT',    label:'发射头软件编译时间', w:132, cls:'mono' },
+      { key:'cmpR',    label:'接收头软件编译时间', w:132, cls:'mono' },
+      { key:'pc',      label:'操作电脑',         w:96 },
+      { key:'oper',    label:'操作人员',         w:76 }
+    ]
+  };
+
+  var DATASET_LABEL = { accuracy:'精度测试数据库', calibration:'拟合校准数据库' };
+  var DEVICE = { T:'T261225_3', R:'R261225_3' };
+
+  /* ==========================================================================
+     2. 状态
+     ========================================================================== */
+  var state = {
+    dataset: 'accuracy',
+    rows: deepCopy(BASE_ROWS),
+    filter: { text:'', type:'serial' },
+    selectedId: 1042,
+    connected: true,
+    savedId: null,
+    statusOverride: null,
+    demoLabel: ''
+  };
+
+  var els = {
+    stage: $('stage'), wrap: $('stageWrap'), inner: $('previewInner'),
+    stateLabel: $('stateLabel'),
+    datasetSeg: $('datasetSeg'), datasetCount: $('datasetCount'),
+    connPill: $('connPill'), connText: $('connText'),
+    devBoxT: $('devBoxT'), devBoxR: $('devBoxR'), devSerialT: $('devSerialT'), devSerialR: $('devSerialR'),
+    copySearchBtn: $('copySearchBtn'),
+    tableMeta: $('tableMeta'), filterChip: $('filterChip'), colsBtn: $('colsBtn'), colsCount: $('colsCount'),
+    searchInput: $('searchInput'), searchType: $('searchType'), searchBtn: $('searchBtn'), refreshBtn: $('refreshBtn'),
+    tableWrap: $('tableWrap'), dmCols: $('dmCols'), dmHead: $('dmHead'), dmBody: $('dmBody'),
+    scrollFade: $('scrollFade'), scrollPrev: $('scrollPrev'), scrollNext: $('scrollNext'),
+    tableEmpty: $('tableEmpty'), emptyClearBtn: $('emptyClearBtn'),
+    recIdBadge: $('recIdBadge'), recName: $('recName'), recCode: $('recCode'),
+    chipT: $('chipT'), chipR: $('chipR'), chipTName: $('chipTName'), chipRName: $('chipRName'),
+    recDateCap: $('recDateCap'), recDate: $('recDate'), recOper: $('recOper'),
+    editCard: $('editCard'), dirtyBadge: $('dirtyBadge'),
+    nameWrap: $('nameWrap'), nameInput: $('nameInput'), nameDiff: $('nameDiff'),
+    serialWrap: $('serialWrap'), serialInput: $('serialInput'), serialDiff: $('serialDiff'),
+    cpCount: $('cpCount'), cpNameVal: $('cpNameVal'), cpSerialVal: $('cpSerialVal'),
+    checkBadge: $('checkBadge'), checkConn: $('checkConn'), checkRec: $('checkRec'), checkScope: $('checkScope'),
+    statusLine: $('statusLine'), statusText: $('statusText'), dockSub: $('dockSub'),
+    refreshDockBtn: $('refreshDockBtn'), resetBtn: $('resetBtn'), updateBtn: $('updateBtn'),
+    confirmMask: $('confirmMask'), modalSub: $('modalSub'), modalIntro: $('modalIntro'), modalChanges: $('modalChanges'),
+    modalCancel: $('modalCancel'), modalOk: $('modalOk'),
+    toast: $('toast'), toastText: $('toastText')
+  };
+
+  /* ==========================================================================
+     3. 数据读取与派生
+     ========================================================================== */
+  function currentRows(){ return state.rows[state.dataset]; }
+  function visibleRows(){
+    var rows = currentRows();
+    var f = state.filter;
+    if (!f || !f.text) return rows.slice();
+    var q = f.text.toLowerCase();
+    return rows.filter(function(r){
+      if (f.type === 'serial'){
+        return String(r.serialT || '').toLowerCase().indexOf(q) >= 0 || String(r.serialR || '').toLowerCase().indexOf(q) >= 0;
+      }
+      return String(r.name || '').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function getSelected(){
+    if (state.selectedId === null) return null;
+    var rows = currentRows();
+    for (var i = 0; i < rows.length; i++){ if (rows[i].id === state.selectedId) return rows[i]; }
+    return null;
+  }
+  function getDirty(){
+    var sel = getSelected();
+    if (!sel){
+      return { sel:null, nameNew:'', serialNew:'', nameChanged:false, serialChanged:false, invalidName:false, count:0 };
+    }
+    var nameNew = els.nameInput.value.trim();
+    var serialNew = els.serialInput.value.trim();
+    var invalidName = nameNew === '';
+    var nameChanged = !invalidName && nameNew !== sel.name;
+    var serialChanged = serialNew !== '' && serialNew !== sel.serialT;
+    return {
+      sel: sel, nameNew: nameNew, serialNew: serialNew,
+      nameChanged: nameChanged, serialChanged: serialChanged,
+      invalidName: invalidName, count: (nameChanged ? 1 : 0) + (serialChanged ? 1 : 0)
+    };
+  }
+
+  /* ==========================================================================
+     4. 渲染：数据条 / 表格 / 编辑面板 / 底栏
+     ========================================================================== */
+  function renderHeader(){
+    var btns = els.datasetSeg.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++){
+      var on = btns[i].dataset.dataset === state.dataset;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    els.datasetCount.textContent = '共 ' + currentRows().length + ' 条';
+    els.colsCount.textContent = COLUMNS[state.dataset].length;
+    els.recDateCap.textContent = state.dataset === 'accuracy' ? '测试日期' : '生产日期';
+  }
+
+  function renderDevice(){
+    var ok = state.connected;
+    els.connPill.className = 'pill ' + (ok ? 'pill-ok' : 'pill-warn');
+    els.connText.textContent = ok ? 'T / R 已连接' : '发射头未连接';
+    els.devSerialT.textContent = ok ? DEVICE.T : '—';
+    els.devSerialR.textContent = ok ? DEVICE.R : '—';
+    els.devBoxT.classList.toggle('off', !ok);
+    els.devBoxR.classList.toggle('off', !ok);
+    els.copySearchBtn.disabled = !ok;
+  }
+
+  function renderTable(){
+    var cols = COLUMNS[state.dataset];
+    var rows = visibleRows();
+    var total = currentRows().length;
+    var hasFilter = !!(state.filter && state.filter.text);
+
+    /* 列定义 */
+    var totalW = 0, colHtml = '', headHtml = '';
+    for (var c = 0; c < cols.length; c++){
+      var col = cols[c];
+      totalW += col.w;
+      colHtml += '<col style="width:' + col.w + 'px">';
+      headHtml += '<th class="' + (col.stk || '') + '" title="' + esc(col.label) + '">' + esc(col.label) + '</th>';
+    }
+    els.dmCols.innerHTML = colHtml;
+    els.dmHead.innerHTML = '<tr>' + headHtml + '</tr>';
+    var table = $('dmTable');
+    table.style.width = totalW + 'px';
+
+    /* 表体 */
+    var bodyHtml = '';
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      var isSel = r.id === state.selectedId;
+      bodyHtml += '<tr data-id="' + r.id + '"' + (isSel ? ' class="sel focus"' : '') + '>';
+      for (var k = 0; k < cols.length; k++){
+        var def = cols[k];
+        var cls = (def.cls || '') + (def.stk ? ' stk ' + def.stk : '');
+        var val = r[def.key];
+        bodyHtml += '<td' + (cls ? ' class="' + cls + '"' : '') + ' title="' + esc(val == null ? '' : val) + '">' + esc(val == null ? '' : val) + '</td>';
+      }
+      bodyHtml += '</tr>';
+    }
+    els.dmBody.innerHTML = bodyHtml;
+
+    /* 计数与筛选 chip */
+    els.tableMeta.textContent = hasFilter ? ('筛选后 ' + rows.length + ' / 共 ' + total + ' 条') : ('共 ' + total + ' 条');
+    if (hasFilter){
+      var fname = state.filter.type === 'serial' ? '序列号' : '产品型号';
+      els.filterChip.innerHTML = '<span>' + fname + ' 包含 “<b>' + esc(state.filter.text) + '</b>”</span><button type="button" id="filterClearBtn" aria-label="清除筛选">×</button>';
+      els.filterChip.classList.remove('hidden');
+      var clearBtn = $('filterClearBtn');
+      if (clearBtn) clearBtn.addEventListener('click', clearFilter);
+    } else {
+      els.filterChip.classList.add('hidden');
+      els.filterChip.innerHTML = '';
+    }
+
+    els.tableEmpty.classList.toggle('show', rows.length === 0);
+  }
+
+  function setCheck(el, tone, value){
+    el.className = 'check-row' + (tone ? ' ' + tone : '');
+    var ico = el.querySelector('.check-ico');
+    if (tone === 'ok') ico.innerHTML = ICO.check;
+    else if (tone === 'err') ico.innerHTML = ICO.cross;
+    else if (tone === 'warn') ico.innerHTML = ICO.dash;
+    else ico.innerHTML = ICO.dash;
+    var cv = el.querySelector('.cv');
+    if (cv) cv.textContent = value;
+  }
+
+  function syncInputs(){
+    var sel = getSelected();
+    if (!sel){
+      els.nameInput.value = '';
+      els.serialInput.value = '';
+      els.nameInput.placeholder = '请先选择左侧记录';
+      els.serialInput.placeholder = '请先选择左侧记录';
+    } else {
+      els.nameInput.value = sel.name;
+      els.serialInput.value = sel.serialT;
+      els.nameInput.placeholder = '请输入产品名称';
+      els.serialInput.placeholder = '请输入产品序列号';
+    }
+  }
+
+  function renderConsole(){
+    var sel = getSelected();
+    var d = getDirty();
+    var ok = state.connected;
+
+    /* 选中记录卡 */
+    if (sel){
+      els.recIdBadge.textContent = '数据 ID ' + sel.id;
+      els.recName.textContent = sel.name;
+      els.recCode.textContent = sel.code;
+      els.chipTName.textContent = sel.serialT;
+      els.chipRName.textContent = sel.serialR;
+      els.chipT.classList.remove('off');
+      els.chipR.classList.remove('off');
+      els.recDate.textContent = sel.date;
+      els.recOper.textContent = sel.oper;
+    } else {
+      els.recIdBadge.textContent = '未选择';
+      els.recName.textContent = '未选择记录';
+      els.recCode.textContent = '';
+      els.chipTName.textContent = '—';
+      els.chipRName.textContent = '—';
+      els.chipT.classList.add('off');
+      els.chipR.classList.add('off');
+      els.recDate.textContent = '—';
+      els.recOper.textContent = '—';
+    }
+
+    /* 编辑卡空态 / 表单 */
+    els.editCard.classList.toggle('empty', !sel);
+    els.nameInput.disabled = !sel;
+    els.serialInput.disabled = !sel;
+
+    if (!sel){
+      els.dirtyBadge.textContent = '未修改';
+      els.dirtyBadge.dataset.tone = '';
+      els.nameWrap.className = 'input-wrap';
+      els.serialWrap.className = 'input-wrap num';
+      els.nameDiff.className = 'diff-line';
+      els.nameDiff.textContent = '选择记录后显示产品名称';
+      els.serialDiff.className = 'diff-line';
+      els.serialDiff.textContent = '选择记录后显示序列号';
+      els.cpCount.textContent = '0 项';
+      els.cpNameVal.innerHTML = '<span class="cp-muted">—</span>';
+      els.cpSerialVal.innerHTML = '<span class="cp-muted">—</span>';
+    } else {
+      if (d.invalidName){
+        els.dirtyBadge.textContent = '待完善';
+        els.dirtyBadge.dataset.tone = 'err';
+      } else if (d.count > 0){
+        els.dirtyBadge.textContent = '已修改 ' + d.count + ' 项';
+        els.dirtyBadge.dataset.tone = 'warn';
+      } else if (state.savedId === sel.id){
+        els.dirtyBadge.textContent = '已保存';
+        els.dirtyBadge.dataset.tone = 'ok';
+      } else {
+        els.dirtyBadge.textContent = '未修改';
+        els.dirtyBadge.dataset.tone = '';
+      }
+
+      els.nameWrap.className = 'input-wrap' + (d.invalidName ? ' invalid' : (d.nameChanged ? ' dirty' : ''));
+      els.serialWrap.className = 'input-wrap num' + (d.serialChanged ? ' dirty' : '');
+
+      if (d.invalidName){
+        els.nameDiff.className = 'diff-line err';
+        els.nameDiff.textContent = '产品名称不能为空';
+      } else if (d.nameChanged){
+        els.nameDiff.className = 'diff-line warn';
+        els.nameDiff.innerHTML = '原值：<b>' + esc(sel.name) + '</b>';
+      } else {
+        els.nameDiff.className = 'diff-line';
+        els.nameDiff.textContent = '与当前值一致';
+      }
+
+      if (d.serialChanged){
+        els.serialDiff.className = 'diff-line warn';
+        els.serialDiff.innerHTML = '原值：<b>' + esc(sel.serialT) + '</b> · 保存后 T / R 同步覆盖';
+      } else if (d.serialNew === ''){
+        els.serialDiff.className = 'diff-line';
+        els.serialDiff.textContent = '留空表示不修改序列号';
+      } else {
+        els.serialDiff.className = 'diff-line';
+        els.serialDiff.textContent = '修改后同步覆盖发射头与接收头';
+      }
+
+      /* 高分辨率（1920×1080）下展开的变更预览 */
+      els.cpCount.textContent = d.invalidName ? '待完善' : (d.count + ' 项');
+      if (d.invalidName){
+        els.cpNameVal.innerHTML = '<span class="cp-new">不能为空</span>';
+      } else if (d.nameChanged){
+        els.cpNameVal.innerHTML = '<span class="cp-old">' + esc(sel.name) + '</span><span class="cp-arrow">→</span><span class="cp-new">' + esc(d.nameNew) + '</span>';
+      } else {
+        els.cpNameVal.innerHTML = '<span class="cp-muted">保持不变</span>';
+      }
+      if (d.serialChanged){
+        els.cpSerialVal.innerHTML = '<span class="cp-old">' + esc(sel.serialT) + '</span><span class="cp-arrow">→</span><span class="cp-new">' + esc(d.serialNew) + '</span>';
+      } else if (d.serialNew === ''){
+        els.cpSerialVal.innerHTML = '<span class="cp-muted">留空不修改</span>';
+      } else {
+        els.cpSerialVal.innerHTML = '<span class="cp-muted">保持不变</span>';
+      }
+    }
+
+    /* 校验卡 */
+    var badgeTone = '';
+    if (!sel){ els.checkBadge.textContent = '等待选择'; badgeTone = ''; }
+    else if (!ok){ els.checkBadge.textContent = '不可更新'; badgeTone = 'err'; }
+    else if (d.invalidName){ els.checkBadge.textContent = '待完善'; badgeTone = 'err'; }
+    else if (d.count > 0){ els.checkBadge.textContent = '待确认'; badgeTone = 'warn'; }
+    else if (state.savedId === sel.id){ els.checkBadge.textContent = '已保存'; badgeTone = 'ok'; }
+    else { els.checkBadge.textContent = '校验通过'; badgeTone = 'ok'; }
+    els.checkBadge.dataset.tone = badgeTone;
+
+    setCheck(els.checkConn, ok ? 'ok' : 'err', ok ? 'T / R 已连接' : '发射头未连接');
+    if (sel) setCheck(els.checkRec, 'ok', 'ID ' + sel.id + ' · 已定位');
+    else setCheck(els.checkRec, '', '未选择记录');
+
+    if (!sel) setCheck(els.checkScope, '', '—');
+    else if (!ok) setCheck(els.checkScope, 'err', '无法写入');
+    else if (d.count > 0) setCheck(els.checkScope, 'warn', '将写入 2 个数据库');
+    else setCheck(els.checkScope, '', ok ? '2 个数据库' : '—');
+
+    /* 按钮可用性 */
+    var canUpdate = !!(sel && ok && !d.invalidName && d.count > 0);
+    els.updateBtn.disabled = !canUpdate;
+    els.resetBtn.disabled = !(sel && (els.nameInput.value !== sel.name || els.serialInput.value !== sel.serialT));
+  }
+
+  function renderDock(){
+    var sel = getSelected();
+    var d = getDirty();
+    var rows = visibleRows();
+    var total = currentRows().length;
+    var st;
+
+    if (state.statusOverride){
+      st = state.statusOverride;
+    } else if (!state.connected){
+      st = { tone:'err', text:'设备未连接 · 无法更新数据', sub: DATASET_LABEL[state.dataset] + ' · 需发射头与接收头同时连接；当前：发射头未连接' };
+    } else if (!sel){
+      if (state.filter.text && rows.length === 0){
+        st = { tone:'idle', text:'无匹配记录 · 请调整筛选条件', sub: DATASET_LABEL[state.dataset] + ' · 筛选后 0 / 共 ' + total + ' 条' };
+      } else {
+        st = { tone:'idle', text:'未选择记录 · 请先在左侧选择要修改的行', sub: DATASET_LABEL[state.dataset] + ' · 共 ' + rows.length + ' 条 · 选择后可修改产品名称与序列号' };
+      }
+    } else if (d.invalidName){
+      st = { tone:'err', text:'产品名称不能为空 · 无法更新', sub: DATASET_LABEL[state.dataset] + ' · ID ' + sel.id + ' · 请填写产品名称或恢复原值' };
+    } else if (d.count > 0){
+      st = { tone:'warn', text:'已修改 ' + d.count + ' 项 · 等待确认更新', sub: DATASET_LABEL[state.dataset] + ' · ID ' + sel.id + ' · 将同步写入拟合校准 + 精度测试两个数据库' };
+    } else {
+      st = { tone:'run', text:'已选中 1 条记录 · 可修改', sub: DATASET_LABEL[state.dataset] + ' · ID ' + sel.id + ' · 修改范围：2 个数据库' };
+    }
+    els.statusLine.dataset.tone = st.tone;
+    els.statusText.textContent = st.text;
+    els.dockSub.textContent = st.sub;
+  }
+
+  function renderStateLabel(){
+    var sel = getSelected();
+    var d = getDirty();
+    var label;
+    if (state.demoLabel) label = state.demoLabel;
+    else if (!state.connected) label = '设备未连接';
+    else if (!sel) label = (state.filter.text && visibleRows().length === 0) ? '筛选无结果' : '未选择';
+    else if (d.invalidName) label = '待完善';
+    else if (d.count > 0) label = '已修改 · ' + d.count + ' 项';
+    else if (state.savedId === sel.id) label = '更新成功';
+    else label = '已选中 · ID ' + sel.id;
+    els.stateLabel.innerHTML = '当前状态：<b>' + esc(label) + '</b>';
+  }
+
+  function updateScrollUI(){
+    var max = els.tableWrap.scrollWidth - els.tableWrap.clientWidth;
+    var hasOverflow = max > 2;
+    var sl = els.tableWrap.scrollLeft;
+    var atEnd = !hasOverflow || sl >= max - 2;
+    var atStart = !hasOverflow || sl <= 2;
+    els.scrollNext.classList.toggle('hidden', atEnd);
+    els.scrollPrev.classList.toggle('hidden', atStart);
+    els.scrollFade.classList.toggle('hidden', atEnd);
+  }
+
+  function renderAll(resetScroll){
+    if (resetScroll){
+      els.tableWrap.scrollLeft = 0;
+      els.tableWrap.scrollTop = 0;
+    }
+    var sl = els.tableWrap.scrollLeft, st = els.tableWrap.scrollTop;
+    renderHeader();
+    renderDevice();
+    renderTable();
+    renderConsole();
+    renderDock();
+    renderStateLabel();
+    els.tableWrap.scrollLeft = sl;
+    els.tableWrap.scrollTop = st;
+    updateScrollUI();
+  }
+
+  function renderEditorOnly(){
+    renderConsole();
+    renderDock();
+    renderStateLabel();
+  }
+
+  /* ==========================================================================
+     5. 轻提示 / 确认弹窗
+     ========================================================================== */
+  var toastTimer = null;
+  function showToast(msg, tone){
+    els.toast.className = 'toast ' + (tone || '');
+    els.toastText.textContent = msg;
+    els.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove('show'); }, 2800);
+  }
+
+  function openConfirm(){
+    var sel = getSelected();
+    var d = getDirty();
+    if (!sel || d.invalidName || d.count === 0) return;
+
+    els.modalSub.textContent = '数据 ID ' + sel.id + ' · ' + DATASET_LABEL[state.dataset];
+    var what = d.nameChanged && d.serialChanged ? '产品名称与产品序列号' : (d.nameChanged ? '产品名称' : '产品序列号');
+    els.modalIntro.innerHTML = '将修改 <b>ID=' + sel.id + '</b> 记录的 <b>' + what + '</b>。确认以下变更：';
+
+    var html = '';
+    if (d.nameChanged){
+      html += '<div class="cl-row"><span class="cl-k">产品名称</span><span class="cl-old">' + esc(sel.name) + '</span><span class="cl-arrow">→</span><span class="cl-new">' + esc(d.nameNew) + '</span><span class="cl-note">按硬件 ID 联动另一库</span></div>';
+    }
+    if (d.serialChanged){
+      html += '<div class="cl-row"><span class="cl-k">产品序列号</span><span class="cl-old">' + esc(sel.serialT) + '</span><span class="cl-arrow">→</span><span class="cl-new">' + esc(d.serialNew) + '</span><span class="cl-note">T / R 同步覆盖</span></div>';
+    }
+    els.modalChanges.innerHTML = html;
+    els.confirmMask.classList.add('open');
+    els.confirmMask.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeConfirm(){
+    els.confirmMask.classList.remove('open');
+    els.confirmMask.setAttribute('aria-hidden', 'true');
+  }
+
+  function applyEdit(){
+    var sel = getSelected();
+    var d = getDirty();
+    if (!sel || d.invalidName || d.count === 0) return;
+
+    var oldHardT = sel.hardT, oldHardR = sel.hardR;
+    if (d.nameChanged) sel.name = d.nameNew;
+    if (d.serialChanged){ sel.serialT = d.serialNew; sel.serialR = d.serialNew; }
+
+    var otherKey = state.dataset === 'accuracy' ? 'calibration' : 'accuracy';
+    var otherRows = state.rows[otherKey];
+    for (var i = 0; i < otherRows.length; i++){
+      var r = otherRows[i];
+      if ((oldHardT && r.hardT === oldHardT) || (oldHardR && r.hardR === oldHardR)){
+        if (d.nameChanged) r.name = d.nameNew;
+        if (d.serialChanged){ r.serialT = d.serialNew; r.serialR = d.serialNew; }
+      }
+    }
+
+    state.savedId = sel.id;
+    state.demoLabel = '';
+    state.statusOverride = {
+      tone: 'ok',
+      text: '数据更新成功 · 已同步 2 个数据库',
+      sub: DATASET_LABEL[state.dataset] + ' · ID ' + sel.id + ' · 拟合校准 / 精度测试已写入'
+    };
+    closeConfirm();
+    syncInputs();
+    renderAll(false);
+    showToast('数据更新成功 · 已同步 2 个数据库', 'ok');
+  }
+
+  /* ==========================================================================
+     6. 交互
+     ========================================================================== */
+  function selectRecord(id){
+    var rows = currentRows();
+    var found = null;
+    for (var i = 0; i < rows.length; i++){ if (rows[i].id === id){ found = rows[i]; break; } }
+    if (!found) return;
+    state.selectedId = found.id;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(false);
+  }
+
+  function clearFilter(){
+    state.filter = { text:'', type:'serial' };
+    els.searchInput.value = '';
+    state.selectedId = null;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(true);
+  }
+
+  function doSearch(){
+    var text = els.searchInput.value.trim();
+    if (!text){
+      showToast('请输入搜索内容', 'warn');
+      return;
+    }
+    state.filter = { text: text, type: els.searchType.value };
+    state.selectedId = null;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(true);
+  }
+
+  function refreshAll(){
+    state.filter = { text:'', type:'serial' };
+    els.searchInput.value = '';
+    els.searchType.value = 'serial';
+    state.selectedId = null;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(true);
+    showToast('已刷新 · 共 ' + currentRows().length + ' 条', 'ok');
+  }
+
+  /* 数据表切换 */
+  els.datasetSeg.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-dataset]');
+    if (!btn) return;
+    var key = btn.dataset.dataset;
+    if (key === state.dataset) return;
+    state.dataset = key;
+    state.filter = { text:'', type:'serial' };
+    els.searchInput.value = '';
+    state.selectedId = null;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(true);
+  });
+
+  /* 搜索 / 清除 / 刷新 */
+  els.searchBtn.addEventListener('click', doSearch);
+  els.searchInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(); });
+  els.emptyClearBtn.addEventListener('click', clearFilter);
+  els.refreshBtn.addEventListener('click', refreshAll);
+  els.refreshDockBtn.addEventListener('click', refreshAll);
+
+  /* 表格行选中（事件委托） */
+  els.dmBody.addEventListener('click', function(e){
+    var tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    selectRecord(parseInt(tr.dataset.id, 10));
+  });
+
+  /* 输入修改 */
+  function onInputChange(){
+    if (!getSelected()) return;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    renderEditorOnly();
+  }
+  els.nameInput.addEventListener('input', onInputChange);
+  els.serialInput.addEventListener('input', onInputChange);
+
+  /* 恢复原值 */
+  els.resetBtn.addEventListener('click', function(){
+    var sel = getSelected();
+    if (!sel) return;
+    syncInputs();
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    renderAll(false);
+  });
+
+  /* 更新数据 / 确认弹窗 */
+  els.updateBtn.addEventListener('click', openConfirm);
+  els.modalCancel.addEventListener('click', closeConfirm);
+  els.modalOk.addEventListener('click', applyEdit);
+  els.confirmMask.addEventListener('click', function(e){ if (e.target === els.confirmMask) closeConfirm(); });
+
+  /* 拷贝到搜索 */
+  els.copySearchBtn.addEventListener('click', function(){
+    if (!state.connected) return;
+    els.searchType.value = 'serial';
+    els.searchInput.value = DEVICE.T;
+    state.filter = { text: DEVICE.T, type:'serial' };
+    state.selectedId = null;
+    state.statusOverride = null;
+    state.savedId = null;
+    state.demoLabel = '';
+    syncInputs();
+    renderAll(true);
+    showToast('已填入当前发射头序列号并筛选', 'ok');
+  });
+
+  /* 表格横向滚动 */
+  els.tableWrap.addEventListener('scroll', updateScrollUI);
+  els.scrollNext.addEventListener('click', function(){ els.tableWrap.scrollLeft += 260; });
+  els.scrollPrev.addEventListener('click', function(){ els.tableWrap.scrollLeft -= 260; });
+  els.colsBtn.addEventListener('click', function(){ els.tableWrap.scrollLeft += 260; setTimeout(updateScrollUI, 0); });
+
+  /* ==========================================================================
+     7. 状态演示（每次点击重置为确定性演示数据）
+     ========================================================================== */
+  var DEMO_STATES = [
+    { key:'selected',     label:'已选中 · ID 1042' },
+    { key:'dirty',        label:'已修改 · 1 项' },
+    { key:'none',         label:'未选择' },
+    { key:'saved',        label:'更新成功' },
+    { key:'disconnected', label:'设备未连接' },
+    { key:'empty',        label:'筛选无结果' }
+  ];
+  var demoIdx = 0;
+
+  function applyDemo(idx){
+    demoIdx = ((idx % DEMO_STATES.length) + DEMO_STATES.length) % DEMO_STATES.length;
+    var item = DEMO_STATES[demoIdx];
+    var key = item.key;
+
+    if (toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+    els.toast.classList.remove('show');
+
+    state.rows = deepCopy(BASE_ROWS);
+    state.dataset = 'accuracy';
+    state.filter = { text:'', type:'serial' };
+    state.selectedId = null;
+    state.connected = true;
+    state.savedId = null;
+    state.statusOverride = null;
+    state.demoLabel = item.label;
+    els.searchInput.value = '';
+    els.searchType.value = 'serial';
+
+    if (key === 'selected'){
+      state.selectedId = 1042;
+    } else if (key === 'dirty'){
+      state.selectedId = 1042;
+    } else if (key === 'none'){
+      state.selectedId = null;
+    } else if (key === 'saved'){
+      state.selectedId = 1042;
+      var rowsA = state.rows.accuracy;
+      var target = null;
+      for (var i = 0; i < rowsA.length; i++){ if (rowsA[i].id === 1042){ target = rowsA[i]; break; } }
+      var rowsC = state.rows.calibration;
+      if (target){
+        target.serialT = 'T261225_9';
+        target.serialR = 'T261225_9';
+        for (var j = 0; j < rowsC.length; j++){
+          if (rowsC[j].hardT === target.hardT || rowsC[j].hardR === target.hardR){
+            rowsC[j].serialT = 'T261225_9';
+            rowsC[j].serialR = 'T261225_9';
+          }
+        }
+      }
+      state.savedId = 1042;
+      state.statusOverride = {
+        tone: 'ok',
+        text: '数据更新成功 · 已同步 2 个数据库',
+        sub: '精度测试数据库 · ID 1042 · 拟合校准 / 精度测试已写入'
+      };
+    } else if (key === 'disconnected'){
+      state.selectedId = 1042;
+      state.connected = false;
+    } else if (key === 'empty'){
+      state.filter = { text:'ZZZ-000', type:'serial' };
+      els.searchInput.value = 'ZZZ-000';
+      state.selectedId = null;
+    }
+
+    syncInputs();
+    if (key === 'dirty'){
+      els.serialInput.value = 'T261225_9';
+    }
+    renderAll(true);
+    if (key === 'saved') showToast('数据更新成功 · 已同步 2 个数据库', 'ok');
+  }
+
+  $('stateBtn').addEventListener('click', function(){
+    demoIdx = (demoIdx + 1) % DEMO_STATES.length;
+    applyDemo(demoIdx);
+  });
+
+  /* ==========================================================================
+     8. 舞台缩放 / 布局标注
+     ========================================================================== */
+  var cur = { w: 1366, h: 768 };
+  function fitStage(){
+    els.stage.style.width = cur.w + 'px';
+    els.stage.style.height = cur.h + 'px';
+    els.stage.classList.toggle('tall', cur.h >= 1080);
+    var avail = els.inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    els.stage.style.transform = 'scale(' + scale + ')';
+    els.wrap.style.width = (cur.w * scale) + 'px';
+    els.wrap.style.height = (cur.h * scale) + 'px';
+    requestAnimationFrame(updateScrollUI);
+  }
+
+  var segBtns = document.querySelectorAll('.seg-btn');
+  function setSize(w, h){
+    cur = { w: w, h: h };
+    segBtns.forEach(function(b){
+      b.classList.toggle('active', parseInt(b.dataset.w, 10) === w && parseInt(b.dataset.h, 10) === h);
+    });
+    fitStage();
+  }
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){ setSize(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10)); });
+  });
+
+  var annoBtn = $('annoBtn');
+  function setAnno(on){
+    els.stage.classList.toggle('show-anno', !!on);
+    annoBtn.classList.toggle('on', !!on);
+  }
+  annoBtn.addEventListener('click', function(){ setAnno(!els.stage.classList.contains('show-anno')); });
+
+  /* ==========================================================================
+     9. 初始化
+     ========================================================================== */
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+  syncInputs();
+  renderAll(false);
+})();
+</script>
+</body>
+</html>
