@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 ## 概览
 
-- **项目说明**：激光纠偏产品的用户上位机（SENPUM CMOS 系列激光测微仪，当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
+- **项目说明**：激光纠偏产品的用户上位机（SENPUM CMOS 系列激光测微仪，当前 v1.3.1）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
 - **我的角色**：开发、UI 重构与功能迭代
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
 - **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
@@ -19,6 +19,13 @@ updated: 2026-12-25
 
 ## 当前状态
 
+- **v1.3.1（2026-12-25 发布）**：提交 `3333b89`，已 push master + tag `v1.3.1`；按 `FolderProfile` 发布单文件 `Publish\LG_Production_System.exe`（133,662,949 字节 ≈ 133.7 MB，win-x86 自包含）；启动发布 exe 实机复核晨光白主窗（侧栏页脚「版本 1.3.1」）、固件升级窗与 Warn 注意态（无黑边、浅冷灰蓝配色）
+  - 12-24 UI 迭代：参数设置删除「透明体示教方向」（0x4008），17→16 项，检测卡 7 行×72px、测量卡 9 行；CMOS 波形读数 / 页脚去 LSB；二值化百分比进度条改为 10–90 可拖动滑轨（400ms 防抖写设备，拖动中不提交）；寄存回读叠加改按当前可见窗口绘制，随滚轮缩放 / 平移同步
+  - 12-24 主题改造：侧栏在「波特率复位」与「日志」之间新增「主题配色」入口（`SideNav` + `Master_Form.HandleMenuClick`）；`ThemeCatalog` 删除 `amber` 琥珀暖光、新增白天浅色 `daylight` 晨光白（`ThemePalette.IsLight` 按背景亮度判定）；新增 `ThemeSettingsStore`（切主题写 `%LocalAppData%\LG_Production_System\theme.ini`，启动恢复）；`ThemeManager` 同步 AntdUI `TMode.Light/Dark`，`Program` 先初始化主题再按明暗设 `SystemColorMode`；新增晨光白品牌标 / 导航图标并删除旧 amber 资源
+  - 12-24 主题验收修复：浅色下主题窗 / 子窗标题白字、主窗「执行归零」黑底、连接开关轨道不可见、偏移时间窗分段橙棕轨道、CMOS 速度 / 存储分段及分段项前景色、固件升级应用 / 驱动分段与链路状态字；晨光白实机核对 7 窗体、点击主题卡片 `default ↔ daylight` 自动写盘并重启恢复
+  - 12-25 晨光白提示窗与冷启动窗体底色：`ThemedWindow` 新增 `protected virtual Color WindowBackColor`（`OnLoad` 与 `HandleThemeChanged` 刷新，修 Designer 占位色覆盖导致的浅色冷启动子窗四周黑边），`Warn_SlaveForm` / `Reset_SlaveForm` 覆写 `BackgroundTop`；晨光白 `WarnSurfaceTop/Bottom`、`WarnRailTop/Bottom` 改浅冷灰蓝（`#FFFFFF / #F0F6FC / #EAF1F9 / #DAE6F3`），新增 `ThemeDerived.EdgeHighlight`（浅色取 `TextTertiary`）替换 Warn 自绘里浅色下近白的 `TextBright` 高光与刻度；晨光白 6 子窗 + Warn、默认 / 石墨 Warn 回归复核
+  - 12-22 遗留一并发布：参数设置全量程按原始值显示、CMOS 实时轮廓 Y 轴固定 0~4095（Designer + 注释）、`DataWaveform` 暂停态缩放重画修复
+  - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、发布 exe 实机截图核对
 - **v1.3.0（2026-12-22 发布）**：提交 `3e43651`，已 push master + tag `v1.3.0`；Release 单文件 `Publish\LG_Production_System.exe`（115.5 MB）
   - 品牌徽标重绘：四主题 128 PNG + `lg.ico`，新增 `Tools/gen-brand-icons.ps1` 与四主题预览图
   - 协议：0x4026 全量程改为直接返回原始值（不再 ÷100）；0x4011 / 0x4012 边缘值支持 -100~-1 / 1~100 补码与范围校验
@@ -27,16 +34,11 @@ updated: 2026-12-25
   - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、96 DPI 实机六窗体 × 原生/最小窗 12 张 + Publish exe 12 张核对通过
 - 此前：2026-12-21 完成 v1.1 文字显示美化（`219a446`、`ec9f60c`）与 v1.1.1 显示打磨（`37ef84c`）
 - 设计器完善与缺陷修复（2026-12-21–22）：`Set_SlaveForm` 重写为标准 Designer（169 控件）；`Theme_SlaveForm` 预览卡加 `ThemeKey` 设计期回退色板；`Reset_SlaveForm` 14 个运行期控件搬入 Designer（45 控件，`FindRequired` 取引用）；`SetSlaveFormSkin` 全量程按设备原始值显示；`Oscilloscope` 待采样态加无数据门禁修点击闪烁
-- 2026-12-24 UI 迭代（工作区，未提交）：参数设置删除「透明体示教方向」（0x4008），17→16 项，检测卡 7 行×72px、测量卡 9 行；CMOS 波形读数 / 页脚去 LSB；二值化百分比进度条改为 10–90 可拖动滑轨（400ms 防抖写设备，拖动中不提交）；寄存回读叠加改按当前可见窗口绘制，随滚轮缩放 / 平移同步。验收：编译 0 错 0 警、`ui-audit.ps1` 20/20、真实 exe 实机核对（16 项参数 / 无 LSB / 滑块 58→74→58 写入恢复 / 2,048 点寄存叠加随滚轮放大）
-- 2026-12-24 主题改造（工作区，未提交）：主界面侧栏在「波特率复位」与「日志」之间新增「主题配色」入口（`SideNav` + `Master_Form.HandleMenuClick`）；`ThemeCatalog` 删除 `amber` 琥珀暖光、新增白天浅色 `daylight` 晨光白（浅灰白底 + 冷青强调，`ThemePalette.IsLight` 按背景亮度判定）；新增 `ThemeSettingsStore`，切换即写 `%LocalAppData%\LG_Production_System\theme.ini`、启动读取恢复；`ThemeManager` 同步 AntdUI `TMode.Light/Dark`，`Program` 先初始化主题再按明暗设 `SystemColorMode`；新增晨光白品牌标 / 导航图标并删除旧 amber 资源
-- 2026-12-24 主题验收与发布：修复浅色下主题窗 / 子窗标题白字、主窗「执行归零」黑底、连接开关轨道不可见、偏移时间窗分段橙棕轨道、CMOS 速度 / 存储分段及分段项前景色、固件升级应用 / 驱动分段与链路状态字；编译 0 错 0 警、`ui-audit.ps1` 20/20；晨光白实机核对主窗 + 主题配色 / 偏移值波形 / CMOS 波形 / 参数设置 / 固件升级 / 波特率复位 6 子窗；点击主题卡片 `default ↔ daylight` 自动写盘、重启恢复 `daylight`；按 `FolderProfile` 重发 `Publish\LG_Production_System.exe`（133.6 MB，win-x86 单文件）并复核入口、主题切换与保存
-- 2026-12-25 晨光白提示窗与冷启动窗体底色（工作区，未提交）：修复晨光白冷启动子窗四周黑边——`ThemedWindow` 基类构造写入的 `BackColor` 被派生类 `InitializeComponent` 的 Designer 占位色覆盖，新增 `protected virtual Color WindowBackColor`（默认 `BackgroundBottom`，`Warn_SlaveForm` / `Reset_SlaveForm` 覆写 `BackgroundTop`），`OnLoad` 与主题切换都按它刷新；晨光白 `WarnSurfaceTop/Bottom`、`WarnRailTop/Bottom` 由暖琥珀 / 深棕改为浅冷灰蓝（`#FFFFFF / #F0F6FC / #EAF1F9 / #DAE6F3`），新增派生色 `EdgeHighlight`（浅色取 `TextTertiary`，替换 Warn 自绘里浅色下近白的 `TextBright` 高光与刻度）；晨光白实机复核主窗 + 6 子窗 + Warn（注意态）、默认 / 石墨 Warn 回归；编译 0 错 0 警、`ui-audit.ps1` 20/20
-- 未提交改动（12-22 延续）：参数设置全量程按原始值显示、CMOS 实时轮廓 Y 轴固定 0~4095（Designer + 注释）、`DataWaveform` 暂停态缩放重画修复，叠加 12-24 功能与主题改动，均未 commit / push
 
 ## 下一步 / 遗留
 
 - 四主题全矩阵与 150% DPI 未逐张截图（本轮已核对晨光白主窗 + 6 子窗与 Warn 注意态、深色 Warn 回归）；Warn 其余三种级别（异常 / 成功 / 通知）未逐态实机触发；缺字体回退未在无字体机器实测
-- 根目录 `shot.png`（12-19 旧临时截图）未跟踪，发布提交时排除；`Publish/` 为 gitignore 的本地发布产物目录
+- `Publish/` 为 gitignore 的本地发布产物目录；根目录旧临时 `shot.png` 已不在
 - `S10` 拆分提交与 `v1.1-text` 标签未做
 
 ## 偏好与约束
@@ -50,7 +52,7 @@ updated: 2026-12-25
 1. `dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）
 2. `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）
 3. 启动真实 exe 逐窗体截图目视（96 DPI / 125% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 会截到上层窗口）
-4. `dotnet publish LG_Production_System\LG_Production_System.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o Publish`
+4. `dotnet publish LG_Production_System\LG_Production_System.csproj -p:PublishProfile=FolderProfile`（win-x86 自包含单文件，输出 `Publish\`；`Publish/` 已被 gitignore，不随提交）
 5. 启动 `Publish\LG_Production_System.exe` 复核
 
 ## 经验与踩坑
@@ -108,7 +110,7 @@ updated: 2026-12-25
 
 ### 版本发布收口（2026-12-22）
 
-- [ ] 发布顺序：编译（0 错 0 警）→ `ui-audit.ps1`（20/20 PASS）→ 真实 exe 实机截图（每窗体原生 + 最小窗口）→ `git add`（排除临时 `shot.png`）→ commit → `git tag vX.Y.Z` → `git push origin master` + `git push origin vX.Y.Z` → `dotnet publish ... -o Publish` → 启动 `Publish\LG_Production_System.exe` 复跑截图核对
+- [ ] 发布顺序：编译（0 错 0 警）→ `ui-audit.ps1`（20/20 PASS）→ 真实 exe 实机截图（每窗体原生 + 最小窗口）→ `git add`（排除临时 `shot.png`）→ commit → `git tag vX.Y.Z` → `git push origin master` + `git push origin vX.Y.Z` → `dotnet publish LG_Production_System\LG_Production_System.csproj -p:PublishProfile=FolderProfile`（2026-12-25 v1.3.1 实际用此 win-x86 单文件配置；`Publish/` 不在版本库）→ 启动 `Publish\LG_Production_System.exe` 复跑截图核对（v1.3.1 复核了晨光白主窗 + Up + Warn）
 - [ ] VS 再次重写 Designer 后会整批丢失颜色令牌注释（v1.3.0 为 1288 处）：按「同文件 HEAD 旧注释（控件.属性）+ 默认色板 RGB→令牌映射」批量补回；`DesignerSurfaceBinder` 同步改名后的控件（Up `segmentedItem3/4` → `segmentedItem1/2`），阶梯外字号吸附回合法档（Master 周期单位 `12F` → `11F`），再跑 `ui-audit.ps1` 确认 20/20
 - [ ] 96 DPI 最小窗口（minScale 0.85）下 24px 宽的 `mm` 单位标签（9pt，`LabelSensorAUnit` / `LabelSensorBUnit`）会把 `m m` 折成两行；加宽到 26px（与 `LabelSensorCUnit` 一致）修复；最小窗口回归要同时覆盖 96 DPI 与 125% DPI
 
@@ -169,6 +171,8 @@ updated: 2026-12-25
 - 2026-12-21 VS 设计器逐窗体保存回写 `Forms/*.Designer.cs`（旧布局、丢 `LabelHeaderKicker` 等 3 个控件、`.resx` 被重写）导致 `CS0103` 编译失败——已 `git checkout -- LG_Production_System/Forms` 恢复到 `ec9f60c` 并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机 6 窗体截图正常）；自绘 + 皮肤层窗体勿在 VS 设计器里保存。同日再查 `Set_SlaveForm` 设计器空白：根因是 `InitializeComponent` 只调 helper 方法，设计器只回放可序列化语句、不执行方法体；已把 `Set_SlaveForm.Designer.cs` 重写为标准设计器代码并复验（编译 0 错 0 警、`ui-audit.ps1` 20/20、实机截图与基线一致）；`Oscilloscope_SlaveForm.Designer.cs` 设计器回写删掉的令牌注释已从 HEAD 映射补回（只保留其 `LabelHeaderMeta` 位置 / 尺寸改动）
 - 2026-12-22 修复偏移值波形待采样点击闪烁（见本档案「经验与踩坑 · 波形交互闪烁：待采样态缺数据门禁」）；参数设置窗体全量程改为按设备原始值显示（0.001 mm 计数，不 ÷1000）：`SetSlaveFormSkin.SetFullRange` 读数 `FullRange.ToString("0")`、右侧标注「原始值」，`UpdateMetaLabels` 的「满量程」同步用原始值，并同步《参数设置窗体 UI 设计规范》两处；本机 COM3 无设备应答（0/17），用临时反射 harness 实例化 `Set_SlaveForm` 调 `Skin.SetConnected(17,17,12700 / 65535)` 截图核对（12700 / 65535 显示完整不溢出，未读取态仍为「— —」）；`ui-audit.ps1` 19/20（唯一 FAIL 为工作区既有 `Master_Form.Designer.cs` 未提交改动）
 - 2026-12-22 CMOS 波形窗：实时轮廓 Y 轴固定 0~4095（关闭自动量程，原 -30~2830 自动扩展），代码 / 注释 / 《CMOS 波形窗体 UI 设计规范》同步；修复「运行时能缩放、暂停后不能缩放」——`DataWaveform` 整图缓存未在滚轮 / 拖动 / 双击后失效（只有新帧 `SetData` 顺带刷新），三处改调 `InvalidateChart()`，通用经验写入 05；无实机用反射 harness 走真实暂停回调 + 真实滚轮 + 画面哈希复验（修复前索引变画面不变、修复后画面变），真实 exe 启动核对刻度 4,095 / 3,072 / 2,048 / 1,024 / 0
-- 2026-12-24 参数设置删除透明体示教方向（0x4008，17→16 项；检测卡 7 行 72px、测量卡 9 行重排，范围 01–07 / 08–16）；CMOS 波形读数 / 页脚去掉 LSB；二值化百分比进度条改可拖动滑轨（10–90，400ms 防抖写入，拖动中不提交）；寄存回读叠加按可见窗口绘制，随滚轮缩放 / 平移同步。实机 COM3@1250000 验证：16 项显示与读取、读数无 LSB、滑块 58→74→58 写入并恢复、2,048 点寄存波形叠加随 3 档滚轮放大；编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区改动未提交
+- 2026-12-24 参数设置删除透明体示教方向（0x4008，17→16 项；检测卡 7 行 72px、测量卡 9 行重排，范围 01–07 / 08–16）；CMOS 波形读数 / 页脚去掉 LSB；二值化百分比进度条改可拖动滑轨（10–90，400ms 防抖写入，拖动中不提交）；寄存回读叠加按可见窗口绘制，随滚轮缩放 / 平移同步。实机 COM3@1250000 验证：16 项显示与读取、读数无 LSB、滑块 58→74→58 写入并恢复、2,048 点寄存波形叠加随 3 档滚轮放大；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.1 发布
 - 2026-12-24 主题改造：侧栏新增「主题配色」入口，删除琥珀暖光、新增白天浅色「晨光白（daylight）」，点击主题卡片即自动保存至 `%LocalAppData%\LG_Production_System\theme.ini`、启动恢复；修复浅色下派生色与 AntdUI 原生控件（标题、开关、分段项、归零按钮）并删旧 amber 图标资源；晨光白实机核对 7 窗体、`default ↔ daylight` 热切换写盘与重启恢复，发布 `Publish\LG_Production_System.exe` 并复核；编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区改动未提交
-- 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；修复后实机截图复核（晨光白 Warn 注意态 + 固件升级 / 波特率复位无黑边 + 深色 Warn 无回退），编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区未提交
+- 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.1 发布
+- 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；修复后实机截图复核（晨光白 Warn 注意态 + 固件升级 / 波特率复位无黑边 + 深色 Warn 无回退），编译 0 错 0 警、`ui-audit.ps1` 20/20
+- 2026-12-25 发布 v1.3.1：全部积压改动（12-22 遗留 + 12-24 UI 迭代 / 四主题改造 + 12-25 两项修复）并入单次提交 `3333b89`（78 文件），tag `v1.3.1` 已 push 至 gitcode（master 与 tag 同指 `3333b89`）；README 源文件数 84→85 同步；`FolderProfile` 重发 `Publish\LG_Production_System.exe`（133,662,949 字节）并实机截图复核主窗「版本 1.3.1」+ 固件升级 + Warn 注意态
