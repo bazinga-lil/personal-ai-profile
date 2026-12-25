@@ -19,6 +19,7 @@ updated: 2026-12-25
 
 - 已搭建 Qt 6.11.1 与 VS Code 调试环境；v1.0.0 首发 2026-05-15（update_history）
 - 排查同一产品重复拟合生成多条数据库档案的问题，增加拟合波形重复写入判断，保证拟合记录不重复
+- **对光联调（2026-12-22–24，日报）**：切换型号时增加对光像素显示（12-22）；对光像素下发到控制板用于对光移动位置，控制板实时上报舵机角度（12-23）；排查拟合保存误报 0x3009 和对光超时问题（12-24）
 - **单条曲线拟合查重（2026-12-22 代码已完成，待上机实测）**：新增 `code/app/sql/app_sql_calibration.h/.cpp`（`AppSqlCalibration::saveRecord / mergeCurveRecord / mergeFittingResultText`），`AuiPageCalibration::AppSqlDataSave()` 改调 `saveRecord(temp, isAllandAlone==false, CurrentFittingCurveNumber, this)`：单曲线按 serial_number_T/R → hard_id_T/R 依次查已有记录，命中则替换该曲线的 `sampling_data`（第 2*idx、2*idx+1 组）/ `test_data`（第 idx 组）/ `fitting_result`（`曲线:N` 行）后按 ID `updateData`，未命中 / 全部拟合 / 标识全空直接 `saveData`；`sync` 保留原值（远程同步只 insert）
 - **感测头信息无显示修复（2026-12-22，未提交）**：`ElementCalibrationInfo::slotsUpdateInfoTrans()` 解析 `TR_ModleCode` 的字节序反了（原按低字节=系列、高字节=型号），改成**高字节=系列代码、低字节=型号代码**，并同步修正 `onPacketReceived` 里产品校验用的 `TempSeriesCode`；实机（EB03）验证「曲线校准」「精度测试」两页感测头信息均正常显示
 - **UI 美化设计方案 v1.1 + 可行性分析（2026-12-24，已归档）**：v1.0 方案经可行性分析（F1–F16 事实核验、S1–S12 修订）后升级为 v1.1——补上实时主题切换 `themeChanged` 通知（`resolveTokens` 不会刷新已建 `QPen/QColor/HTML`）、`bui_common.qss` 挂 `BuiToolPage` 落点（`loadStyleFile` 单控件只能登记 1 份 QSS）、`BuiCustomPlot::applyThemeTokens()`、`success-text` 浅色改 `#197A33`（`bg-base` 4.40→4.70）、WCAG 大字口径、圆角/门禁 G3–G7 修订、工作量 8.5–13 人天；第 8/9 页未截图原因改为「未证实，阶段 0 前按 §7.3 清单补拍/复现」。资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（含 7 张实机现状基线截图）
