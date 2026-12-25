@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>精度测试 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --chart-4:#7E2F8E; --chart-5:#77AC30; --chart-6:#4DBEEE;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.pb-state{font-size:12px; color:#8D97A3; letter-spacing:.3px; white-space:nowrap; padding-right:4px;}
+.pb-state b{color:#C9D1D9; font-weight:600;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 精度测试页 ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+
+/* 型号参数横条（与曲线校准改版同款：纵向参数平铺为 44px 横条） */
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.spec-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.spec-item{display:flex; align-items:baseline; gap:7px; padding-left:16px; border-left:1px solid #232A31; height:18px; line-height:18px;}
+.spec-item:first-child{border-left:none; padding-left:0;}
+.spec-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.spec-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.spec-item .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+
+.workspace{flex:1; min-height:0; display:flex; gap:12px;}
+
+/* ---------- 2.4 左侧：偏差曲线 + 运行信息表 ---------- */
+.charts{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:12px; position:relative;}
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+.chart-card{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:11px 16px 10px;}
+.chart-head{height:24px; flex:none; display:flex; align-items:center; gap:10px; margin-bottom:2px; min-width:0;}
+.chart-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg); white-space:nowrap; flex:none;}
+.chart-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.chart-legend{display:flex; align-items:center; gap:16px; font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; min-width:0;}
+.lg-grp{display:flex; align-items:center; gap:8px;}
+.lg-cap{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.lg{display:flex; align-items:center; gap:6px; font-family:var(--font-num); font-size:12px; color:var(--fg2); white-space:nowrap;}
+.lg .sw{width:16px; height:0; border-top:2px solid currentColor; border-radius:1px;}
+.sw.c1{color:var(--chart-1);} .sw.c2{color:var(--chart-2);} .sw.c3{color:var(--chart-3);}
+.sw.c4{color:var(--chart-4);} .sw.c5{color:var(--chart-5);} .sw.c6{color:var(--chart-6);}
+
+/* 实时读数：真值 / 读值（曲线标题栏右侧） */
+.live-readouts{margin-left:auto; display:flex; align-items:baseline; gap:18px; white-space:nowrap; padding-left:10px;}
+.ro{display:inline-flex; align-items:baseline; gap:6px;}
+.ro-k{font-size:11px; color:var(--fg2); letter-spacing:1.2px;}
+.ro-v{font-family:var(--font-num); font-size:20px; font-weight:600; line-height:22px; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.ro-u{font-size:11px; font-weight:500; color:var(--fg2);}
+.ro.dim .ro-v{color:var(--fg2);}
+.ro.dim .ro-u{display:none;}
+.ro.err .ro-v{color:var(--error); font-family:var(--font-ui); font-size:16px; font-weight:600; letter-spacing:2px;}
+.ro.err .ro-u{display:none;}
+
+.plot{flex:1; min-height:0; position:relative; overflow:hidden;}
+.empty-hint{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--fg2); letter-spacing:1px; pointer-events:none;}
+.empty-hint span{background:var(--bg-panel); padding:2px 12px; border-radius:4px;}
+.empty-hint.hidden{display:none;}
+.chart-svg{display:block;}
+.chart-svg .tk{font-family:var(--font-num); font-size:11px; fill:var(--fg2); font-variant-numeric:tabular-nums;}
+.chart-svg .ax-u{font-family:var(--font-ui); font-size:11px; fill:var(--fg2); letter-spacing:.6px;}
+
+/* 运行信息表（卡片化） */
+.table-card{flex:none; display:flex; flex-direction:column; padding:11px 16px 10px; gap:6px;}
+.table-head{height:22px; flex:none; display:flex; align-items:center; gap:10px;}
+.table-meta{margin-left:auto; font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.run-table-wrap{
+  position:relative; height:145px; flex:none;
+  overflow-x:auto; overflow-y:hidden;
+  border:1px solid var(--grid-line); border-radius:6px; background:var(--bg-base);
+  scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;
+}
+.run-table-wrap::-webkit-scrollbar{height:6px;}
+.run-table-wrap::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:3px;}
+.run-table-wrap::-webkit-scrollbar-track{background:transparent;}
+.run-table{border-collapse:separate; border-spacing:0; table-layout:fixed; width:max-content; margin:0; font-variant-numeric:tabular-nums;}
+.run-table-inner{width:max-content; padding-right:0;}
+.run-table th{
+  position:sticky; left:0; z-index:2;
+  width:104px; min-width:104px; max-width:104px; height:27px;
+  background:var(--bg-elevated); color:var(--fg2);
+  font-family:var(--font-ui); font-size:12px; font-weight:500; letter-spacing:.5px;
+  text-align:left; padding:0 10px; white-space:nowrap;
+  border-right:1px solid var(--border); border-bottom:1px solid var(--grid-line);
+}
+.run-table td{
+  width:66px; min-width:66px; height:27px;
+  text-align:center; font-family:var(--font-num); font-size:13px; font-weight:500;
+  color:var(--fg); letter-spacing:.2px; padding:0 4px; white-space:nowrap;
+  background:var(--bg-base);
+  border-right:1px solid var(--grid-line); border-bottom:1px solid var(--grid-line);
+}
+.run-table tr:nth-child(even) td{background:var(--bg-panel);}
+.run-table tr:last-child td, .run-table tr:last-child th{border-bottom:none;}
+.run-table td:last-child{border-right:none;}
+.run-table td.cur{background:rgba(47,129,214,.12);}
+.run-table tr:nth-child(even) td.cur{background:rgba(47,129,214,.17);}
+.run-table td.cur-hi{background:var(--warning-bg) !important; color:var(--fg); font-weight:700;}
+.table-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12.5px; color:var(--fg2); letter-spacing:.8px; pointer-events:none;}
+.table-empty.hidden{display:none;}
+
+/* ---------- 2.5 右侧控制台（固定 392px，不滚动） ---------- */
+.console{width:392px; flex:none; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.console .card{padding:11px 14px 10px; display:flex; flex-direction:column;}
+
+/* 身份条 + 感测头信息 */
+.identity{flex:none;}
+.id-top{height:26px; flex:none; display:flex; align-items:center; justify-content:space-between;}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+.pill-warn{background:var(--warning-bg); border:1px solid var(--warning); color:var(--warning); box-shadow:0 0 12px rgba(217,160,54,.18);}
+.btn-select-model{height:26px; padding:0 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12px; font-weight:500; letter-spacing:.5px; transition:all .12s;}
+.btn-select-model:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-select-model:active{background:var(--selection); transform:translateY(1px);}
+.id-chips{margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none;}
+.chip{height:38px; border-radius:8px; display:flex; align-items:center; gap:7px; padding:0 10px; color:#fff; min-width:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.25);}
+.chip-t{background:var(--accent);}
+.chip-r{background:var(--success);}
+.chip.off{background:var(--bg-hover); color:var(--fg2); box-shadow:none;}
+.chip.off .chip-tag{background:rgba(255,255,255,.07); color:var(--fg2);}
+.chip-tag{flex:none; font-size:11px; font-weight:600; letter-spacing:1px; padding:2px 5px; border-radius:4px; background:rgba(255,255,255,.18); line-height:1;}
+.chip-name{font-family:var(--font-num); font-size:17px; font-weight:700; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1; padding-top:1px;}
+
+.divider{height:1px; background:var(--border); margin:8px 0 7px; flex:none;}
+.sensor-kv{display:flex; flex-direction:column; flex:none;}
+.skv{display:flex; align-items:baseline; justify-content:space-between; gap:10px; height:18px; line-height:18px; white-space:nowrap;}
+.skv .k{font-size:11.5px; color:var(--fg2); letter-spacing:.4px; flex:none;}
+.skv .v.mono{font-family:var(--font-mono); font-size:11px; font-weight:500; color:#DCE2E8; letter-spacing:0; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis;}
+
+.sec-title{display:flex; align-items:center; height:15px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+
+/* 测试结果：2×2 数值卡 + 头尾距离页脚 */
+.results{flex:1.15 1 auto; min-height:0;}
+.metrics-head{display:flex; align-items:center; justify-content:space-between; height:20px; flex:none;}
+.result-badge{height:22px; padding:0 9px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-size:12px; font-weight:600; letter-spacing:.4px; line-height:20px; white-space:nowrap;}
+.result-badge[data-tone="ok"]{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.metric-grid{flex:1; margin-top:7px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; min-height:0;}
+.metric{
+  background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px;
+  padding:6px 11px 7px; display:flex; flex-direction:column; justify-content:center; gap:1px; min-height:0;
+}
+.metric .ml{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px;}
+.metric .mv{display:flex; align-items:baseline; gap:4px; font-family:var(--font-num); font-size:20px; font-weight:600; line-height:24px; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.metric .mv small{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); letter-spacing:.3px;}
+.metric .mv.dim{color:var(--fg2);}
+.metric .mv.dim small{display:none;}
+.kv-foot{display:flex; align-items:baseline; justify-content:space-between; height:20px; line-height:20px; white-space:nowrap; flex:none;}
+.kv-foot .k{font-size:12px; color:var(--fg2); letter-spacing:.4px;}
+.kv-foot .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.kv-foot .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+
+/* 测试设置：检测模式整行 + 精度模式二段 + 双距离输入 */
+.settings{flex:1 1 auto; min-height:0;}
+.set-body{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:8px; margin-top:2px; min-height:0;}
+.set-row{display:flex; gap:10px; min-width:0;}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.field.grow{flex:1.55 1 0;}
+.field.segfield{flex:1 1 0;}
+.field.half{flex:1 1 0;}
+.field .fl{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px; white-space:nowrap;}
+.select-wrap{position:relative; height:29px;}
+.select-wrap select{
+  appearance:none; -webkit-appearance:none; width:100%; height:29px;
+  background:var(--bg-input); border:1px solid var(--border); border-radius:6px;
+  color:var(--fg); font-family:var(--font-ui); font-size:13px; padding:0 26px 0 10px;
+  letter-spacing:.2px; outline:none; cursor:pointer; transition:border-color .12s, background .12s;
+}
+.select-wrap select:hover{border-color:var(--border-strong);}
+.select-wrap select:focus{border-color:var(--accent); background:#12161B;}
+.select-wrap::after{
+  content:""; position:absolute; right:11px; top:50%; width:6px; height:6px;
+  border-right:1.6px solid var(--fg2); border-bottom:1.6px solid var(--fg2);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none;
+}
+.seg-ctl{display:flex; height:29px; padding:2px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; gap:2px;}
+.seg-ctl button{flex:1; min-width:0; border:none; border-radius:4px; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.2px; padding:0; white-space:nowrap; transition:background .12s, color .12s;}
+.seg-ctl button:hover{color:var(--fg); background:var(--bg-hover);}
+.seg-ctl button:active{background:var(--selection); color:var(--fg);}
+.seg-ctl button.on{background:var(--accent); color:#fff;}
+.seg-ctl button.on:hover{background:var(--accent-h); color:#fff;}
+.seg-ctl button.on:active{background:var(--accent-p); color:#fff;}
+.input-wrap{display:flex; align-items:center; height:31px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:0 9px 0 10px; transition:border-color .12s, background .12s;}
+.input-wrap:hover{border-color:var(--accent);}
+.input-wrap:focus-within{border-color:var(--accent); background:#12161B;}
+.input-wrap input{flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--fg); font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:.4px;}
+.input-wrap input::placeholder{font-family:var(--font-ui); font-size:12.5px; font-weight:400; color:var(--fg2); letter-spacing:0;}
+.input-wrap i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:6px; flex:none;}
+
+/* ---------- 2.6 底部操作栏（常驻，不随内容滚动） ---------- */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; max-width:520px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap;}
+.status-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px; flex:none;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.status-ctx{margin-left:auto; padding-left:16px; font-size:12px; color:var(--fg2); letter-spacing:.3px; font-variant-numeric:tabular-nums; flex:none;}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:#7C8794;}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+.progress{height:4px; border-radius:2px; background:var(--bg-elevated); overflow:hidden;}
+.progress i{display:block; height:100%; width:39%; border-radius:2px; background:linear-gradient(90deg, var(--accent), var(--accent-h)); transition:width .45s ease, background .25s;}
+.status-line[data-tone="ok"] ~ .progress i{background:var(--success);}
+.status-line[data-tone="err"] ~ .progress i{background:var(--error);}
+.status-line[data-tone="idle"] ~ .progress i{width:0% !important;}
+
+.dock-actions{display:flex; align-items:center; gap:10px; flex:none; margin-left:auto;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 16px; border-radius:6px;
+  border:1px solid transparent; font-size:13px; font-weight:600; letter-spacing:.6px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:13px; height:13px; flex:none;}
+.btn-secondary{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-secondary:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-secondary:active{background:var(--selection);}
+.v-sep{width:1px; height:26px; background:var(--border); margin:0 4px;}
+.btn-stop{
+  width:108px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--error-bg); border-color:var(--error); color:var(--error);
+}
+.btn-stop:hover{background:var(--error); color:#fff;}
+.btn-stop:active{background:#C6433C; border-color:#C6433C; color:#fff;}
+.btn-start{
+  width:132px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  box-shadow:0 2px 10px rgba(47,129,214,.28);
+}
+.btn-start:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.btn-start:active{background:var(--accent-p); border-color:var(--accent-p);}
+
+/* ---------- 2.7 底部状态栏 24px ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-19px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .console [data-anno]::after{left:auto; right:8px;}
+.stage.show-anno .command-dock[data-anno]::after{top:auto; bottom:-19px; left:16px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+.notes-todo{margin-top:10px; font-size:12px; color:#8D97A3; line-height:1.8; background:#12151A; border:1px dashed #2E353E; border-radius:8px; padding:10px 14px;}
+.notes-todo b{color:#C9D1D9; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">精度测试界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌 · 与曲线校准改版同一骨架</span>
+  </div>
+  <div class="pb-right">
+    <span class="pb-state" id="stateLabel">当前状态：<b>运行中 · 第 2 次</b></span>
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="精度测试界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧导航（当前页：精度测试） -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item active" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 精度测试页 -->
+          <div class="page">
+
+            <!-- ① 型号参数横条 -->
+            <section class="spec-strip" data-anno="① 型号参数横条：7 项平铺 44px，原右栏 8 行文本 ≈ 170px">
+              <span class="spec-cap">型号参数</span>
+              <div class="spec-items">
+                <div class="spec-item"><span class="k">代号</span><span class="v">EB03</span></div>
+                <div class="spec-item"><span class="k">量程</span><span class="v">54–82<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">步长</span><span class="v">1<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">盲区</span><span class="v">0<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">速度</span><span class="v">20<i>mm/s</i></span></div>
+                <div class="spec-item"><span class="k">设备类型</span><span class="v">Ex_Fit001</span></div>
+                <div class="spec-item"><span class="k">对光像素</span><span class="v">1537</span></div>
+              </div>
+            </section>
+
+            <div class="workspace">
+              <!-- 左列：偏差曲线 + 运行信息表 -->
+              <div class="charts">
+
+                <!-- ⑥ 偏差曲线 -->
+                <section class="card chart-card" data-anno="⑥ 偏差曲线：标题 + 分组图例 + 真值/读值实时读数，曲线区弹性占满">
+                  <div class="chart-head">
+                    <div class="chart-title">偏差曲线</div>
+                    <div class="chart-legend" aria-label="曲线图例">
+                      <span class="lg-grp"><span class="lg-cap">运行1</span><span class="lg"><i class="sw c1"></i>+</span><span class="lg"><i class="sw c2"></i>−</span></span>
+                      <span class="lg-grp"><span class="lg-cap">运行2</span><span class="lg"><i class="sw c3"></i>+</span><span class="lg"><i class="sw c4"></i>−</span></span>
+                      <span class="lg-grp"><span class="lg-cap">运行3</span><span class="lg"><i class="sw c5"></i>+</span><span class="lg"><i class="sw c6"></i>−</span></span>
+                    </div>
+                    <div class="live-readouts" aria-label="实时读数">
+                      <div class="ro" id="roTrueWrap"><span class="ro-k">真值</span><span class="ro-v" id="roTrue">61.00</span><span class="ro-u">mm</span></div>
+                      <div class="ro" id="roReadWrap"><span class="ro-k">读值</span><span class="ro-v" id="roRead">61.0000</span><span class="ro-u">mm</span></div>
+                    </div>
+                  </div>
+                  <div class="plot" id="plotErr">
+                    <div class="empty-hint" id="emptyHint"><span>暂无测试数据</span></div>
+                  </div>
+                </section>
+
+                <!-- ⑦ 运行信息表 -->
+                <section class="card table-card" data-anno="⑦ 运行信息表：首列行标题固定，等宽数位，最新一列完整高亮">
+                  <div class="table-head">
+                    <div class="chart-title">运行信息</div>
+                    <span class="table-meta" id="tableMeta">共 181 列 · 3 次运行</span>
+                  </div>
+                  <div class="run-table-wrap" id="runTableWrap">
+                    <div class="run-table-inner" id="runTableInner">
+                      <table class="run-table" id="runTable"><tbody id="runTableBody"></tbody></table>
+                    </div>
+                    <div class="table-empty" id="tableEmpty">启动精度测试后，逐点写入运行信息</div>
+                  </div>
+                </section>
+
+              </div>
+
+              <!-- 右侧控制台：固定 392px，不滚动 -->
+              <aside class="console" aria-label="设备、结果与设置">
+
+                <!-- ② 身份条 + 感测头信息 -->
+                <section class="card identity" data-anno="② 身份条：连接 + 切换型号 + 双芯片 38px + 感测头三行">
+                  <div class="id-top">
+                    <span class="pill pill-ok" id="connPill"><i class="dot"></i><span id="connText">已连接</span></span>
+                    <button class="btn-select-model" type="button">切换型号</button>
+                  </div>
+                  <div class="id-chips">
+                    <div class="chip chip-t" id="chipT"><span class="chip-tag">发射</span><span class="chip-name">TEST261225_3</span></div>
+                    <div class="chip chip-r" id="chipR"><span class="chip-tag">接收</span><span class="chip-name">TEST261225_3</span></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="sensor-kv">
+                    <div class="skv"><span class="k">版本号</span><span class="v mono">T V0.42&nbsp;&nbsp;·&nbsp;&nbsp;R V0.42</span></div>
+                    <div class="skv"><span class="k">编译日期</span><span class="v mono">T 20261116&nbsp;&nbsp;·&nbsp;&nbsp;R 20261116</span></div>
+                    <div class="skv"><span class="k">T 硬件 ID</span><span class="v mono">33432030-50145542-43003c</span></div>
+                    <div class="skv"><span class="k">R 硬件 ID</span><span class="v mono">33363035-510f3433-3f0027</span></div>
+                  </div>
+                </section>
+
+                <!-- ③ 测试结果 -->
+                <section class="card results" data-anno="③ 测试结果：2×2 数值卡 + 头尾距离页脚 + 结果徽标">
+                  <div class="metrics-head">
+                    <div class="sec-title">测试结果</div>
+                    <span class="result-badge" id="resultBadge" data-tone="">未完成</span>
+                  </div>
+                  <div class="metric-grid">
+                    <div class="metric"><span class="ml">峰峰值</span><div class="mv" id="mvPP"><span id="kpiPP">—</span><small>μm</small></div></div>
+                    <div class="metric"><span class="ml">最大偏差</span><div class="mv" id="mvMax"><span id="kpiMax">—</span><small>μm</small></div></div>
+                    <div class="metric"><span class="ml">线性精度</span><div class="mv" id="mvLin"><span id="kpiLin">—</span><small>% FS</small></div></div>
+                    <div class="metric"><span class="ml">重复精度</span><div class="mv" id="mvRep"><span id="kpiRep">—</span><small>μm</small></div></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="kv-foot"><span class="k">头尾距离</span><span class="v"><span id="kpiTail">—</span><i>mm</i></span></div>
+                </section>
+
+                <!-- ④ 测试设置 -->
+                <section class="card settings" data-anno="④ 测试设置：检测模式整行 + 二段切换 + 双距离输入带单位">
+                  <div class="sec-title">测试设置</div>
+                  <div class="set-body">
+                    <div class="set-row">
+                      <label class="field grow"><span class="fl">检测模式</span>
+                        <div class="select-wrap">
+                          <select id="modeSelect" aria-label="检测模式">
+                            <option>NULL</option>
+                            <option>纠偏传感器——手动检验</option>
+                            <option selected>纠偏传感器——自动检验</option>
+                            <option>线性定位-单向</option>
+                            <option>线性定位-双向</option>
+                            <option>等阶梯定位-单向</option>
+                            <option>等阶梯定位-双向</option>
+                            <option>摆动定位-单向</option>
+                            <option>摆动定位-双向</option>
+                          </select>
+                        </div>
+                      </label>
+                      <div class="field segfield"><span class="fl">精度模式</span>
+                        <div class="seg-ctl" id="accSeg" role="group" aria-label="精度模式">
+                          <button class="on" type="button">动态精度</button>
+                          <button type="button">静态精度</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="set-row">
+                      <label class="field half"><span class="fl">工件距离</span>
+                        <span class="input-wrap"><input type="text" inputmode="numeric" maxlength="5" placeholder="请输入工件距离" aria-label="工件距离"><i>mm</i></span>
+                      </label>
+                      <label class="field half"><span class="fl">传感器距离</span>
+                        <span class="input-wrap"><input type="text" inputmode="numeric" maxlength="5" placeholder="请输入传感器距离" aria-label="传感器距离"><i>mm</i></span>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+              </aside>
+            </div>
+
+            <!-- ⑤ 底部操作栏（常驻） -->
+            <footer class="command-dock" data-anno="⑤ 操作底栏常驻：状态 + 当前测点上下文 + 进度条 + 4 个操作">
+              <div class="dock-status">
+                <div class="status-line" id="statusLine" data-tone="run">
+                  <span class="status-cap">当前状态</span>
+                  <i class="pulse"></i>
+                  <b id="statusText">精度测试运行中…</b>
+                  <span class="status-ctx" id="statusCtx">第 2 次运行 · 第 8 / 29 个目标 · 正向</span>
+                </div>
+                <div class="progress"><i id="progressBar" style="width:39%"></i></div>
+              </div>
+              <div class="dock-actions">
+                <button class="btn btn-secondary" type="button">电机控制</button>
+                <button class="btn btn-secondary" type="button">一键对准</button>
+                <span class="v-sep"></span>
+                <button class="btn btn-stop" type="button">
+                  <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.6" fill="currentColor"/></svg>停止
+                </button>
+                <button class="btn btn-start" type="button">
+                  <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2l8.3 4.8-8.3 4.8z" fill="currentColor"/></svg>启动
+                </button>
+              </div>
+            </footer>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 6ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:31:12</span>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>对应现状：右栏纵向堆叠溢出、底部表格被压到最小高度、7 个结果值同色同字号、“停止”用红色实底</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（代码证据）</h3>
+      <p>右栏宽 <code>300–400px</code> 内纵向叠 3 张卡：型号信息 8 行 + 感测头信息 5 行 + 7 个 KPI + 2 个下拉 + 2 个输入 + 2 行按钮 + 40px 状态块；1366×768 时页面可用高约 <code>674px</code>，底部表格被压到 <code>minimumHeight 220px</code>（现状基线截图只露第 1 行）。</p>
+      <p>7 个数值同为 18/19px 的 accent 蓝：实时量（真值 / 读值）与最终指标（峰峰值 / 最大偏差 / 线性精度 / 重复精度）混排，“头尾距离”落单第 7 格；状态块 <code>testInfoShowStatus[status="false"]</code> 用 <code>@error@</code> 实底红表示“停止”，红色与故障语义冲突。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：顶条 + 左图/表 + 右控 + 底栏</h3>
+      <p>与曲线校准改版同一骨架：7 项型号参数平铺为顶部 <b>44px 横条</b>；左列 = 偏差曲线（弹性）+ 运行信息表（固定 5 行）；右栏固定 <b>392px</b> 三张卡 = 身份卡（连接 / 型号 / 感测头）→ 测试结果 → 测试设置；操作整体移入 <b>60px 底部常驻栏</b>。</p>
+      <p>1366×768 与 1920×1080 均<b>零滚动</b>：1366×768 实测右栏三卡 183 + 203 + 140 = <b>526px</b>，加 20px 卡间距 = 546px，恰为页面可用高；1920×1080 由结果卡（370px）与设置卡（285px）按比例吃满多余高度，表格固定 196px 不拉伸，左侧偏差曲线区 338 → 650px。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>信息层级与可读性</h3>
+      <p>实时读数（真值 / 读值）上移到偏差曲线标题栏右侧：X 轴是目标位置、Y 轴是偏差（μm），读数与曲线同区；固定 2 / 4 位小数 + Bahnschrift 等宽数位，超量程时读值切 <code>@error@</code> 并显示“超 量 程”文字（颜色 + 文字双编码）。</p>
+      <p>测试结果 2×2 数值卡 + 头尾距离单行页脚；未完成时线性 / 重复精度显示“—”（代码里仅 <code>isFinish</code> 后才赋值），不再用 ±0.000 假装有数；完成后结果徽标切 success。图例按“运行 1/2/3 × 方向 +/−”分三组压成一行，沿用 <code>chart-1..6</code>；表格卡片化，首列行标题固定、等宽数位、滚动到最新测点并高亮最后一列目标值（保留原 warning 淡底）。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>操作与状态反馈</h3>
+      <p>状态条：运行 = 脉冲点 + 进度条 + 当前上下文（第 n 次运行 · 第 k / 29 个目标 · 方向）；完成 = success；待机 = 灰；异常 = error。红色只留给超量程 / 故障，不再表示正常停止。</p>
+      <p>操作底栏与曲线校准改版同构：电机控制 / 一键对准（次按钮）· 停止（红描边）/ 启动（accent 实底），保留 hover / pressed。检测模式占整行不被截断，动态 / 静态改二段切换；工件距离 / 传感器距离加标签与 mm 单位，聚焦边框切 accent。</p>
+    </article>
+  </div>
+  <p class="notes-todo"><b>待业务确认：</b>① 表格“方向”行现显示调度标志 0 / 1，建议业务侧映射为正向 / 反向并同步行名；② “头尾距离”当前版本未刷新（赋值被注释），设计保留占位显示“—”，待控制板回传后启用；③ 进度条与“第 k / 29 个目标”上下文按已写入列数 / 计划列数（181 列）估算，落地时需业务提供当前运行索引；④ 图例 6 条曲线沿用 chart-1..6 令牌（chart-4 紫色在深底对比偏低，如需提亮请先改主题令牌）。</p>
+  <p class="notes-ref"><b>参考设计原则：</b>Siemens《HMI Design Workbook》（按相关性与使用频率排布、分组与统一间距） · Eaton《Machinery OEM HMI Design Guide》（高频控件靠近操作者、分组加边框与标签、颜色不作唯一标识） · Softwell《HMI Screen Design Best Practices》（右侧上下文面板放命令与选中对象、留白 60%、状态带单位） · ABB《Operator Workplace and Process Graphics – Best Practice Guidelines》（显示层级、页面名称与导航一致） · ISA-101 High-Performance HMI（正常态安静、异常才用色、颜色双编码） · PLC Programming IO《HMI Design Best Practices》（趋势笔 ≤ 4–6 条、表格斑马纹 + 异常值高亮） · Golden Info Solutions《Dashboard UI Design》（用大小表达重要性，KPI 与明细表分层） · TofuPilot《Operator Interface for Manufacturing Test》（一眼看清进度与判定） · Renishaw Process Monitor（公差状态 + 特征明细表）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：窗口尺寸切换 / 图表与表格绘制 / 状态演示 / 标注开关
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放 ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    var avail = inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+    requestAnimationFrame(function(){ renderCharts(); renderTable(); });
+  }
+
+  /* ---------- 演示数据：型号量程 54–82mm、步长 1mm，3 次运行（正向 + / 反向 −） ---------- */
+  var X_MIN = 54, X_MAX = 82;
+  var RUN_DIRS = [
+    { run: 1, dir:  1, color: '#0072BD' },   // chart-1  运行1 +
+    { run: 1, dir: -1, color: '#D95319' },   // chart-2  运行1 −
+    { run: 2, dir:  1, color: '#EDB120' },   // chart-3  运行2 +
+    { run: 2, dir: -1, color: '#7E2F8E' },   // chart-4  运行2 −
+    { run: 3, dir:  1, color: '#77AC30' },   // chart-5  运行3 +
+    { run: 3, dir: -1, color: '#4DBEEE' }    // chart-6  运行3 −
+  ];
+
+  function errAt(x, run, dir){
+    var t = (x - X_MIN) / (X_MAX - X_MIN);
+    var base = 0.85 * Math.sin(t * Math.PI * 1.6 + run * 0.55) + 0.5 * Math.sin(t * Math.PI * 4.3 + run * 0.3);
+    var hyst = (dir > 0 ? 0.35 : -0.35) * Math.sin(t * Math.PI);
+    return base + hyst + (dir > 0 ? 0.25 : -0.15);
+  }
+
+  function seriesPts(run, dir, xFrom, xTo){
+    var pts = [];
+    for (var x = X_MIN; x <= X_MAX; x++){
+      if (x < xFrom - 1e-6 || x > xTo + 1e-6) continue;
+      pts.push([x, errAt(x, run, dir)]);
+    }
+    return pts;
+  }
+
+  /* ---------- 运行信息表计划：1 个起始 + 3 次运行 ×（起始越程 + 正向 29 点 + 结束越程 + 反向 29 点）= 181 列 ---------- */
+  var PLAN = (function(){
+    var cols = [];
+    cols.push({ run: 0, pos: 54, flag: 0, dir: 1 });
+    for (var r = 1; r <= 3; r++){
+      cols.push({ run: r, pos: 53, flag: 0, dir: 1 });
+      for (var p = 54; p <= 82; p++) cols.push({ run: r, pos: p, flag: 1, dir: 1 });
+      cols.push({ run: r, pos: 83, flag: 0, dir: -1 });
+      for (var q = 82; q >= 54; q--) cols.push({ run: r, pos: q, flag: 1, dir: -1 });
+    }
+    return cols;
+  })();
+
+  function colErr(i){
+    var v = 0.85 * Math.sin(i * 0.93 + 0.4) + 0.42 * Math.sin(i * 2.17 + 1.1);
+    return Math.round(v * 10) / 10;   // μm，保留 1 位
+  }
+
+  function kpiOf(n){
+    if (n <= 0) return { pp: '—', max: '—' };
+    var mx = -Infinity, mn = Infinity, absMax = 0;
+    for (var i = 1; i <= n; i++){
+      var e = colErr(i);
+      if (e > mx) mx = e;
+      if (e < mn) mn = e;
+      if (Math.abs(e) > absMax) absMax = Math.abs(e);
+    }
+    return { pp: (mx - mn).toFixed(1), max: absMax.toFixed(1) };
+  }
+
+  /* ---------- 状态定义 ---------- */
+  var FULL_RUNS = RUN_DIRS.map(function(s){ return { run: s.run, dir: s.dir, from: X_MIN, to: X_MAX }; });
+  var STATES = [
+    { label: '待机', tone: 'idle', text: '设备空闲 · 等待启动', ctx: '尚未开始', filled: 0, badge: '未开始', badgeTone: '', conn: 'ok', runs: [], over: false },
+    { label: '运行中 · 第 1 次', tone: 'run', text: '精度测试运行中…', ctx: '第 1 次运行 · 第 7 / 29 个目标 · 反向', filled: 39, badge: '未完成', badgeTone: '', conn: 'ok',
+      runs: [{ run: 1, dir: 1, from: X_MIN, to: X_MAX }, { run: 1, dir: -1, from: 76, to: X_MAX }], over: false },
+    { label: '运行中 · 第 2 次', tone: 'run', text: '精度测试运行中…', ctx: '第 2 次运行 · 第 8 / 29 个目标 · 正向', filled: 70, badge: '未完成', badgeTone: '', conn: 'ok',
+      runs: [{ run: 1, dir: 1, from: X_MIN, to: X_MAX }, { run: 1, dir: -1, from: X_MIN, to: X_MAX }, { run: 2, dir: 1, from: X_MIN, to: 61 }], over: false },
+    { label: '已完成', tone: 'ok', text: '精度测试完成', ctx: '3 次运行 · 181 个测点全部完成', filled: 181, badge: '已完成', badgeTone: 'ok', conn: 'ok', runs: FULL_RUNS, over: false, lin: '±0.012', rep: '±0.35' },
+    { label: '读值超量程', tone: 'err', text: '读值超量程 · 请检查安装距离', ctx: '第 2 次运行 · 第 8 / 29 个目标 · 正向', filled: 70, badge: '未完成', badgeTone: '', conn: 'ok',
+      runs: [{ run: 1, dir: 1, from: X_MIN, to: X_MAX }, { run: 1, dir: -1, from: X_MIN, to: X_MAX }, { run: 2, dir: 1, from: X_MIN, to: 61 }], over: true },
+    { label: '连接异常', tone: 'idle', text: '设备未就绪 · 发射头未连接', ctx: '等待设备连接', filled: 0, badge: '未开始', badgeTone: '', conn: 'partial', runs: [], over: false }
+  ];
+
+  var stateIdx = 2;
+
+  /* ---------- 图表绘制（按容器真实像素尺寸出图） ---------- */
+  function drawChart(el, cfg){
+    if (!el) return;
+    var W = el.clientWidth, H = el.clientHeight;
+    if (W < 80 || H < 60) return;
+    var pad = { l: 48, r: 18, t: 24, b: 24 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    function px(v){ return pad.l + (v - cfg.xMin) / (cfg.xMax - cfg.xMin) * pw; }
+    function py(v){ return pad.t + (1 - (v - cfg.yMin) / (cfg.yMax - cfg.yMin)) * ph; }
+
+    var parts = [];
+    parts.push('<svg class="chart-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">');
+
+    cfg.xTicks.forEach(function(t){
+      var X = px(t).toFixed(1);
+      parts.push('<line x1="' + X + '" y1="' + pad.t + '" x2="' + X + '" y2="' + (H - pad.b) + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + X + '" y="' + (H - pad.b + 17) + '" text-anchor="middle" class="tk">' + t + '</text>');
+    });
+    cfg.yTicks.forEach(function(t){
+      var Y = py(t).toFixed(1);
+      parts.push('<line x1="' + pad.l + '" y1="' + Y + '" x2="' + (W - pad.r) + '" y2="' + Y + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + (pad.l - 9) + '" y="' + (parseFloat(Y) + 4) + '" text-anchor="end" class="tk">' + t + '</text>');
+    });
+    /* 零位参考线（虚线，与网格拉开） */
+    if (cfg.yMin < 0 && cfg.yMax > 0){
+      var Y0 = py(0).toFixed(1);
+      parts.push('<line x1="' + pad.l + '" y1="' + Y0 + '" x2="' + (W - pad.r) + '" y2="' + Y0 + '" stroke="#3E4650" stroke-width="1" stroke-dasharray="5 4"/>');
+    }
+    /* 坐标轴单位（图区左上 / 右上角，不占刻度行） */
+    parts.push('<text x="' + (pad.l + 2) + '" y="13" class="ax-u">偏差 μm</text>');
+    parts.push('<text x="' + (W - pad.r) + '" y="13" text-anchor="end" class="ax-u">目标位置 mm</text>');
+
+    cfg.series.forEach(function(se){
+      if (!se.pts.length) return;
+      var d = '';
+      for (var i = 0; i < se.pts.length; i++){
+        d += (i ? ' L' : 'M') + px(se.pts[i][0]).toFixed(1) + ' ' + py(se.pts[i][1]).toFixed(1);
+      }
+      parts.push('<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="' + (se.w || 1.7) + '" stroke-linejoin="round" stroke-linecap="round"/>');
+      if (se.dot){
+        var last = se.pts[se.pts.length - 1];
+        var cx = px(last[0]).toFixed(1), cy = py(last[1]).toFixed(1);
+        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="none" stroke="' + se.color + '" stroke-width="1.4" opacity="0.55"/>');
+        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="3.2" fill="' + se.color + '" stroke="#14171B" stroke-width="1.2"/>');
+      }
+    });
+    parts.push('</svg>');
+    el.innerHTML = parts.join('') + '<div class="empty-hint' + (cfg.series.length ? ' hidden' : '') + '" id="emptyHint"><span>暂无测试数据</span></div>';
+  }
+
+  var plotEl = document.getElementById('plotErr');
+
+  function renderCharts(){
+    var st = STATES[stateIdx];
+    var series = [];
+    st.runs.forEach(function(se, idx){
+      var def = RUN_DIRS.filter(function(d){ return d.run === se.run && d.dir === se.dir; })[0];
+      var pts = seriesPts(se.run, se.dir, se.from, se.to);
+      if (!pts.length) return;
+      series.push({ pts: pts, color: def.color, w: 1.7, dot: idx === st.runs.length - 1 && (st.tone === 'run' || st.tone === 'err') });
+    });
+    drawChart(plotEl, {
+      xMin: X_MIN, xMax: X_MAX, yMin: -5, yMax: 5,
+      xTicks: [54, 58, 62, 66, 70, 74, 78, 82],
+      yTicks: [-5, -2.5, 0, 2.5, 5],
+      series: series
+    });
+  }
+
+  /* ---------- 运行信息表渲染 ---------- */
+  var tableBody = document.getElementById('runTableBody');
+  var tableWrap = document.getElementById('runTableWrap');
+  var tableEmpty = document.getElementById('tableEmpty');
+  var tableMeta = document.getElementById('tableMeta');
+  var ROW_LABELS = ['第#次运行', '第#个目标', '方 向', '目标 (mm)', 'XTX (μm)'];
+
+  function renderTable(){
+    var st = STATES[stateIdx];
+    var n = st.filled;
+    tableMeta.textContent = '共 ' + PLAN.length + ' 列 · 3 次运行 · 已写入 ' + n + ' 列';
+    if (n <= 0){
+      tableBody.innerHTML = '';
+      tableEmpty.classList.remove('hidden');
+      return;
+    }
+    tableEmpty.classList.add('hidden');
+    var rows = [[], [], [], [], []];
+    for (var i = 0; i < n; i++){
+      var c = PLAN[i];
+      var e = colErr(i + 1);
+      rows[0].push(String(c.run));
+      rows[1].push(String(c.pos));
+      rows[2].push(String(c.flag));
+      rows[3].push((c.pos + e / 1000).toFixed(4));
+      rows[4].push(e.toFixed(1));
+    }
+    var html = '';
+    for (var r = 0; r < 5; r++){
+      html += '<tr><th>' + ROW_LABELS[r] + '</th>';
+      for (var j = 0; j < n; j++){
+        var cls = (j === n - 1) ? (r === 3 ? ' class="cur-hi"' : ' class="cur"') : '';
+        html += '<td' + cls + '>' + rows[r][j] + '</td>';
+      }
+      html += '</tr>';
+    }
+    tableBody.innerHTML = html;
+    alignTableScroll();
+  }
+
+  /* 滚动到最新测点：右端按“整列”补一段留白，使可视区恰好落在整列边界上 —— 左侧不露半截数字，最新一列贴右完整可见 */
+  var LABEL_W = 104, COL_W = 66;
+  function alignTableScroll(){
+    var viewData = tableWrap.clientWidth - LABEL_W;
+    var padR = ((viewData % COL_W) + COL_W) % COL_W;
+    var innerEl = document.getElementById('runTableInner');
+    innerEl.style.paddingRight = padR + 'px';
+    tableWrap.scrollLeft = tableWrap.scrollWidth - tableWrap.clientWidth;
+  }
+
+  /* ---------- 状态应用 ---------- */
+  var statusLine = document.getElementById('statusLine');
+  var statusText = document.getElementById('statusText');
+  var statusCtx = document.getElementById('statusCtx');
+  var progressBar = document.getElementById('progressBar');
+  var resultBadge = document.getElementById('resultBadge');
+  var connPill = document.getElementById('connPill');
+  var connText = document.getElementById('connText');
+  var chipT = document.getElementById('chipT');
+  var roTrueWrap = document.getElementById('roTrueWrap'), roReadWrap = document.getElementById('roReadWrap');
+  var roTrue = document.getElementById('roTrue'), roRead = document.getElementById('roRead');
+  var kpiPP = document.getElementById('kpiPP'), kpiMax = document.getElementById('kpiMax');
+  var kpiLin = document.getElementById('kpiLin'), kpiRep = document.getElementById('kpiRep');
+  var mvPP = document.getElementById('mvPP'), mvMax = document.getElementById('mvMax'), mvLin = document.getElementById('mvLin'), mvRep = document.getElementById('mvRep');
+  var kpiTail = document.getElementById('kpiTail');
+  var stateLabel = document.getElementById('stateLabel');
+
+  function setMetric(mvEl, valEl, v){
+    valEl.textContent = v;
+    mvEl.classList.toggle('dim', v === '—');
+  }
+
+  function applyState(idx){
+    stateIdx = ((idx % STATES.length) + STATES.length) % STATES.length;
+    var st = STATES[stateIdx];
+
+    statusLine.dataset.tone = st.tone;
+    statusText.textContent = st.text;
+    statusCtx.textContent = st.ctx;
+    progressBar.style.width = Math.round(st.filled / PLAN.length * 100) + '%';
+
+    resultBadge.textContent = st.badge;
+    resultBadge.dataset.tone = st.badgeTone;
+
+    connPill.className = 'pill ' + (st.conn === 'ok' ? 'pill-ok' : 'pill-warn');
+    connText.textContent = st.conn === 'ok' ? '已连接' : '发射未连接';
+    chipT.classList.toggle('off', st.conn !== 'ok');
+
+    /* 实时读数：真值 = 当前目标位置；读值 = 目标 + 偏差(μm)/1000；与表格最后一列一致 */
+    if (st.filled > 0){
+      var last = PLAN[st.filled - 1];
+      roTrueWrap.classList.remove('dim');
+      roTrue.textContent = last.pos.toFixed(2);
+      if (st.over){
+        roReadWrap.classList.add('err');
+        roReadWrap.classList.remove('dim');
+        roRead.textContent = '超 量 程';
+      } else {
+        roReadWrap.classList.remove('err', 'dim');
+        roRead.textContent = (last.pos + colErr(st.filled) / 1000).toFixed(4);
+      }
+    } else {
+      roTrueWrap.classList.add('dim');
+      roReadWrap.classList.remove('err');
+      roReadWrap.classList.add('dim');
+      roTrue.textContent = '—';
+      roRead.textContent = '—';
+    }
+
+    var k = kpiOf(st.filled);
+    setMetric(mvPP, kpiPP, k.pp);
+    setMetric(mvMax, kpiMax, k.max);
+    setMetric(mvLin, kpiLin, st.lin || '—');
+    setMetric(mvRep, kpiRep, st.rep || '—');
+    kpiTail.textContent = '—';
+
+    stateLabel.innerHTML = '当前状态：<b>' + st.label + '</b>';
+
+    renderCharts();
+    renderTable();
+  }
+
+  /* ---------- 尺寸切换 ---------- */
+  var segBtns = document.querySelectorAll('.seg-btn');
+  function setSize(w, h){
+    cur = { w: w, h: h };
+    segBtns.forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.w, 10) === w && parseInt(b.dataset.h, 10) === h); });
+    fitStage();
+  }
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){ setSize(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10)); });
+  });
+
+  /* ---------- 标注开关 ---------- */
+  var annoBtn = document.getElementById('annoBtn');
+  function setAnno(on){
+    stage.classList.toggle('show-anno', on);
+    annoBtn.classList.toggle('on', on);
+  }
+  annoBtn.addEventListener('click', function(){ setAnno(!stage.classList.contains('show-anno')); });
+
+  /* ---------- 状态演示 ---------- */
+  document.getElementById('stateBtn').addEventListener('click', function(){ applyState(stateIdx + 1); });
+
+  /* ---------- 精度模式二段切换 ---------- */
+  var accSeg = document.getElementById('accSeg');
+  accSeg.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      accSeg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+
+  /* ---------- 初始参数（便于截图核对：?w=1920&h=1080&state=3&anno=1） ---------- */
+  var params = {};
+  location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(m, k, v){ params[k] = v; });
+  if (params.w && params.h) cur = { w: parseInt(params.w, 10), h: parseInt(params.h, 10) };
+  var initState = params.state !== undefined ? parseInt(params.state, 10) : 2;
+  if (isNaN(initState)) initState = 2;
+
+  /* ---------- 自检（控制台或 CDP 调用 window.__audit() 读取布局溢出数据） ---------- */
+  window.__audit = function(){
+    function m(el){
+      var r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth };
+    }
+    var page = document.querySelector('.page');
+    var con = document.querySelector('.console');
+    var cards = Array.prototype.map.call(con.children, function(c){
+      var r = c.getBoundingClientRect();
+      return { cls: c.className, h: Math.round(r.height), sh: c.scrollHeight, ch: c.clientHeight, sw: c.scrollWidth, cw: c.clientWidth };
+    });
+    var chartCard = document.querySelector('.chart-card');
+    var tableCard = document.querySelector('.table-card');
+    var dock = document.querySelector('.command-dock');
+    var sb = document.querySelector('.statusbar');
+    return JSON.stringify({
+      stage: { w: stage.clientWidth, h: stage.clientHeight },
+      page: m(page),
+      workspace: m(document.querySelector('.workspace')),
+      console: { h: con.clientHeight, sh: con.scrollHeight, cards: cards },
+      chartCard: m(chartCard),
+      plot: m(plotEl),
+      tableCard: m(tableCard),
+      tableWrap: { cw: tableWrap.clientWidth, sw: tableWrap.scrollWidth, ch: tableWrap.clientHeight, sh: tableWrap.scrollHeight },
+      dock: { h: dock.clientHeight, sh: dock.scrollHeight, sw: dock.scrollWidth, cw: dock.clientWidth },
+      statusbar: { h: sb.clientHeight, sw: sb.scrollWidth, cw: sb.clientWidth },
+      bodyOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    });
+  };
+
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+  setSize(cur.w, cur.h);
+  applyState(initState);
+  if (params.anno === '1') setAnno(true);
+})();
+</script>
+</body>
+</html>
