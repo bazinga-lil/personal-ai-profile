@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图像显示 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --chart-4:#7E2F8E; --chart-5:#77AC30; --chart-6:#4DBEEE;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.pb-state{font-size:12px; color:#8D97A3; letter-spacing:.3px; white-space:nowrap; padding-right:4px;}
+.pb-state b{color:#C9D1D9; font-weight:600;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 图像显示页：与曲线校准 / 精度测试同骨架 ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+
+/* 型号参数横条（同款 44px 平铺） */
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.spec-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.spec-item{display:flex; align-items:baseline; gap:7px; padding-left:16px; border-left:1px solid #232A31; height:18px; line-height:18px;}
+.spec-item:first-child{border-left:none; padding-left:0;}
+.spec-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.spec-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.spec-item .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+.spec-item .v.text{font-family:var(--font-ui); font-size:13px; letter-spacing:.3px;}
+
+.workspace{flex:1; min-height:0; display:flex; gap:12px;}
+
+/* ---------- 2.4 左侧：单卡主图（CMOS 曲线） ---------- */
+.charts{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; position:relative;}
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+.chart-card{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:11px 16px 10px;}
+.chart-head{height:24px; flex:none; display:flex; align-items:center; gap:10px; margin-bottom:2px; min-width:0;}
+.chart-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg); white-space:nowrap; flex:none;}
+.chart-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.chart-legend{display:flex; align-items:center; gap:16px; font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; min-width:0;}
+.lg{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--fg2); white-space:nowrap;}
+.lg .sw{width:16px; height:0; border-top:2px solid currentColor; border-radius:1px;}
+.lg .sw.blue{color:var(--chart-1);}
+.lg .sw.dash-target{color:#7C8794; border-top-style:dashed;}
+.lg .dot-peak{width:7px; height:7px; border-radius:50%; background:var(--chart-3); box-shadow:0 0 0 2px rgba(237,177,32,.2); flex:none;}
+
+/* 光标读数：图区右上角 */
+.live-readouts{margin-left:auto; display:flex; align-items:baseline; gap:16px; white-space:nowrap; padding-left:8px; flex:none;}
+.ro{display:inline-flex; align-items:baseline; gap:5px;}
+.ro-k{font-size:11px; color:var(--fg2); letter-spacing:1.2px;}
+.ro-v{font-family:var(--font-num); font-size:19px; font-weight:600; line-height:22px; color:var(--fg); letter-spacing:.2px; font-variant-numeric:tabular-nums; min-width:34px; text-align:right;}
+.ro-v.dim{color:var(--fg2);}
+.ro-u{font-size:11px; font-weight:500; color:var(--fg2);}
+
+.plot{flex:1; min-height:0; position:relative; overflow:hidden;}
+.chart-svg{display:block;}
+.chart-svg .tk{font-family:var(--font-num); font-size:11px; fill:var(--fg2); font-variant-numeric:tabular-nums;}
+.chart-svg .ax-u{font-family:var(--font-ui); font-size:11px; fill:var(--fg2); letter-spacing:.6px;}
+.chart-svg .mark-txt{font-family:var(--font-ui); font-size:11.5px; font-weight:600; fill:var(--fg); stroke:var(--bg-panel); stroke-width:3; paint-order:stroke; stroke-linejoin:round;}
+.chart-svg .mark-sub{font-family:var(--font-ui); font-size:11px; fill:var(--fg2); stroke:var(--bg-panel); stroke-width:3; paint-order:stroke; stroke-linejoin:round;}
+.chart-svg .mark-accent{font-family:var(--font-num); font-size:11.5px; font-weight:600; fill:var(--accent-h); stroke:var(--bg-panel); stroke-width:3; paint-order:stroke; stroke-linejoin:round;}
+.chart-svg .mark-warn{font-family:var(--font-num); font-size:11.5px; font-weight:600; fill:var(--warning); stroke:var(--bg-panel); stroke-width:3; paint-order:stroke; stroke-linejoin:round;}
+
+/* 空态 / 异常态（居中卡片，覆盖网格） */
+.empty-state{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+.empty-state.hidden{display:none;}
+.empty-box{
+  min-width:286px; max-width:360px; padding:20px 26px 19px;
+  background:rgba(28,32,38,.94); border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 12px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px;
+}
+.empty-icon{
+  width:52px; height:52px; border-radius:12px; margin-bottom:4px;
+  background:var(--bg-base); border:1px solid var(--border);
+  display:grid; place-items:center; color:var(--accent-h);
+}
+.empty-title{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px;}
+.empty-desc{font-size:12.5px; color:var(--fg2); line-height:1.65; letter-spacing:.2px;}
+.empty-state[data-tone="warn"] .empty-icon{color:var(--warning); border-color:rgba(217,160,54,.55); background:var(--warning-bg);}
+.empty-state[data-tone="warn"] .empty-title{color:var(--warning);}
+.empty-state[data-tone="err"] .empty-icon{color:var(--error); border-color:rgba(240,86,78,.55); background:var(--error-bg);}
+.empty-state[data-tone="err"] .empty-title{color:var(--error);}
+
+/* ---------- 2.5 右侧控制台（固定 392px，不滚动） ---------- */
+.console{width:392px; flex:none; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.console .card{padding:11px 14px 10px; display:flex; flex-direction:column;}
+
+/* 设备与型号（同款身份条 + 双芯片 + 三行键值） */
+.identity{flex:none;}
+.id-top{height:26px; flex:none; display:flex; align-items:center; justify-content:space-between;}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+.pill-warn{background:var(--warning-bg); border:1px solid var(--warning); color:var(--warning); box-shadow:0 0 12px rgba(217,160,54,.18);}
+.pill-err{background:var(--error-bg); border:1px solid var(--error); color:var(--error); box-shadow:0 0 12px rgba(240,86,78,.18);}
+.btn-select-model{height:26px; padding:0 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12px; font-weight:500; letter-spacing:.5px; transition:all .12s;}
+.btn-select-model:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-select-model:active{background:var(--selection); transform:translateY(1px);}
+.id-chips{margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none;}
+.chip{height:38px; border-radius:8px; display:flex; align-items:center; gap:7px; padding:0 10px; color:#fff; min-width:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.25);}
+.chip-t{background:var(--accent);}
+.chip-r{background:var(--success);}
+.chip.off{background:var(--bg-hover); color:var(--fg2); box-shadow:none;}
+.chip.off .chip-tag{background:rgba(255,255,255,.07); color:var(--fg2);}
+.chip-tag{flex:none; font-size:11px; font-weight:600; letter-spacing:1px; padding:2px 5px; border-radius:4px; background:rgba(255,255,255,.18); line-height:1;}
+.chip-name{font-family:var(--font-num); font-size:17px; font-weight:700; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1; padding-top:1px;}
+.divider{height:1px; background:var(--border); margin:8px 0 7px; flex:none;}
+.sensor-kv{display:flex; flex-direction:column; flex:none;}
+.skv{display:flex; align-items:baseline; justify-content:space-between; gap:10px; height:18px; line-height:18px; white-space:nowrap;}
+.skv .k{font-size:11.5px; color:var(--fg2); letter-spacing:.4px; flex:none;}
+.skv .v{font-family:var(--font-num); font-size:13px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.skv .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+
+.sec-title{display:flex; align-items:center; height:15px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+
+/* 波形读数：2×2 数值卡 + 对光偏差页脚 */
+.readings{flex:1.6 1 auto; min-height:0;}
+.metrics-head{display:flex; align-items:center; justify-content:space-between; height:22px; flex:none;}
+.result-badge{height:22px; padding:0 9px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-size:12px; font-weight:600; letter-spacing:.4px; line-height:20px; white-space:nowrap;}
+.result-badge[data-tone="ok"]{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.result-badge[data-tone="warn"]{background:var(--warning-bg); border-color:var(--warning); color:var(--warning);}
+.result-badge[data-tone="err"]{background:var(--error-bg); border-color:var(--error); color:var(--error);}
+.metric-grid{flex:1; margin-top:7px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; min-height:0;}
+.metric{
+  background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px;
+  padding:6px 11px 7px; display:flex; flex-direction:column; justify-content:center; gap:1px; min-height:0;
+}
+.metric .ml{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px; white-space:nowrap;}
+.metric .mv{display:flex; align-items:baseline; gap:4px; font-family:var(--font-num); font-size:20px; font-weight:600; line-height:24px; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.metric .mv small{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); letter-spacing:.3px;}
+.metric .mv.dim{color:var(--fg2);}
+.metric .mv.dim small{display:none;}
+.metric.hl-warn .mv{color:var(--warning);}
+.kv-foot{display:flex; align-items:baseline; justify-content:space-between; height:20px; line-height:20px; white-space:nowrap; flex:none;}
+.kv-foot .k{font-size:12px; color:var(--fg2); letter-spacing:.4px;}
+.kv-foot .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.kv-foot .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+.kv-foot .v .target{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:7px; letter-spacing:.2px;}
+.kv-foot[data-tone="warn"] .v{color:var(--warning);}
+.kv-foot[data-tone="warn"] .v .target{color:var(--fg2);}
+.kv-foot[data-tone="dim"] .v{color:var(--fg2);}
+.kv-foot[data-tone="dim"] .v i{display:none;}
+
+/* 图像信息：2×2 紧凑键值盒 + 保存内容页脚 */
+.info-card{flex:.8 1 auto; min-height:0;}
+.info-head{display:flex; align-items:center; justify-content:space-between; height:22px; flex:none;}
+.info-time{font-size:11.5px; color:var(--fg2); letter-spacing:.2px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.info-time b{font-family:var(--font-num); font-weight:600; color:#C9D1D9; letter-spacing:.3px;}
+.info-grid{flex:1; margin-top:7px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; min-height:0;}
+.info-cell{
+  background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px;
+  padding:4px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:29px;
+}
+.info-cell .ik{font-size:11.5px; color:var(--fg2); letter-spacing:.4px; white-space:nowrap;}
+.info-cell .iv{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.info-cell .iv small{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+.info-cell .iv.text{font-family:var(--font-ui); font-size:13px; letter-spacing:.3px;}
+.info-cell .iv.accent{color:var(--accent-h);}
+.save-foot .v{font-family:var(--font-ui); font-size:12px; font-weight:500; color:#C9D1D9; letter-spacing:.2px;}
+
+/* ---------- 2.6 底部操作栏（常驻，不随内容滚动） ---------- */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; max-width:520px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap;}
+.status-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px; flex:none;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.status-ctx{margin-left:auto; padding-left:14px; font-size:12px; color:var(--fg2); letter-spacing:.3px; font-variant-numeric:tabular-nums; flex:none;}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:#7C8794;}
+.status-line[data-tone="warn"] b{color:var(--warning);}
+.status-line[data-tone="warn"] .pulse{animation:none; background:var(--warning); box-shadow:0 0 0 3px rgba(217,160,54,.22);}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+.progress{height:4px; border-radius:2px; background:var(--bg-elevated); overflow:hidden;}
+.progress i{display:block; height:100%; width:0%; border-radius:2px; background:linear-gradient(90deg, var(--accent), var(--accent-h)); transition:width .45s ease, background .25s;}
+.status-line[data-tone="ok"] ~ .progress i{background:var(--success);}
+.status-line[data-tone="warn"] ~ .progress i{background:var(--warning);}
+.status-line[data-tone="err"] ~ .progress i{background:var(--error);}
+.status-line[data-tone="idle"] ~ .progress i{width:0% !important;}
+.status-line[data-tone="err"] ~ .progress i{width:0% !important;}
+
+.dock-actions{display:flex; align-items:center; gap:10px; flex:none; margin-left:auto;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 16px; border-radius:6px;
+  border:1px solid transparent; font-size:13px; font-weight:600; letter-spacing:.6px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:13px; height:13px; flex:none;}
+.btn-secondary{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-secondary:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-secondary:active{background:var(--selection);}
+.btn-secondary.recommend{background:var(--warning-bg); border-color:var(--warning); color:var(--warning);}
+.btn-secondary.recommend:hover{background:var(--warning); border-color:var(--warning); color:#14171B;}
+.btn-secondary.recommend:active{background:#B98626; border-color:#B98626; color:#14171B;}
+.btn-secondary:disabled,
+.btn-primary:disabled{
+  background:var(--bg-base); border-color:var(--border); color:var(--fg-dis);
+  cursor:not-allowed; transform:none; box-shadow:none;
+}
+.v-sep{width:1px; height:26px; background:var(--border); margin:0 4px;}
+.btn-primary{
+  width:132px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  box-shadow:0 2px 10px rgba(47,129,214,.28);
+}
+.btn-primary:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.btn-primary:active{background:var(--accent-p); border-color:var(--accent-p);}
+.btn-primary svg{width:14px; height:14px;}
+
+/* ---------- 2.7 底部状态栏 24px ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ---------- 2.8 图像设置弹窗（点击「图像设置」预览） ---------- */
+.modal-layer{
+  position:absolute; inset:0; z-index:60;
+  background:rgba(6,8,11,.66);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .16s ease;
+}
+.modal-layer.open{opacity:1; pointer-events:auto;}
+.modal{
+  width:484px; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:10px;
+  box-shadow:0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.04);
+  overflow:hidden; transform:translateY(6px) scale(.985); transition:transform .16s ease;
+}
+.modal-layer.open .modal{transform:none;}
+.modal-head{height:44px; padding:0 12px 0 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border);}
+.modal-title{font-size:14px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.modal-x{width:30px; height:28px; border:none; border-radius:5px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.modal-x:hover{background:var(--bg-hover); color:var(--fg);}
+.modal-x:active{background:var(--selection);}
+.modal-body{padding:18px 18px 16px;}
+.modal-desc{font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.2px; margin-bottom:10px;}
+.mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.mode-opt{
+  position:relative; height:58px; padding:0 12px; border-radius:8px;
+  background:var(--bg-input); border:1px solid var(--border); color:var(--fg);
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;
+  text-align:left; transition:border-color .12s, background .12s, transform .06s;
+}
+.mode-opt:hover{border-color:var(--border-strong); background:#12161B;}
+.mode-opt:active{transform:translateY(1px); background:var(--selection);}
+.mode-opt .mo-name{font-size:14px; font-weight:600; letter-spacing:.5px; line-height:20px;}
+.mode-opt .mo-sub{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px;}
+.mode-opt .mo-check{
+  position:absolute; right:11px; top:50%; transform:translateY(-50%);
+  width:18px; height:18px; border-radius:50%; border:1.5px solid var(--border-strong);
+  display:grid; place-items:center; color:transparent;
+}
+.mode-opt .mo-check svg{width:11px; height:11px; display:block;}
+.mode-opt.selected{border-color:var(--accent); background:rgba(47,129,214,.16); box-shadow:inset 0 0 0 1px var(--accent);}
+.mode-opt.selected .mo-name{color:#fff;}
+.mode-opt.selected .mo-check{border-color:var(--accent); background:var(--accent); color:#fff;}
+.modal-note{margin-top:10px; font-size:11.5px; color:var(--fg2); line-height:1.65; letter-spacing:.2px;}
+.modal-foot{height:56px; padding:0 18px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:flex-end; gap:8px;}
+.modal .btn{height:34px; padding:0 16px; font-size:13px; border-radius:6px; letter-spacing:.5px;}
+.modal .btn-primary{width:88px; box-shadow:none;}
+
+/* ---------- 2.9 舞台内轻提示 ---------- */
+.stage-toast{
+  position:absolute; left:50%; bottom:104px; z-index:55;
+  transform:translateX(-50%) translateY(8px); opacity:0; pointer-events:none;
+  height:34px; padding:0 14px; border-radius:8px;
+  background:#101317; border:1px solid var(--border-strong); color:var(--fg);
+  display:flex; align-items:center; gap:8px; font-size:12.5px; letter-spacing:.2px; white-space:nowrap;
+  box-shadow:0 12px 34px rgba(0,0,0,.5); transition:opacity .18s ease, transform .18s ease;
+}
+.stage-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.stage-toast .tdot{width:6px; height:6px; border-radius:50%; background:var(--accent-h); flex:none;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-19px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .console [data-anno]::after{left:auto; right:8px;}
+.stage.show-anno .command-dock[data-anno]::after{top:-19px; bottom:auto; left:16px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-todo{margin-top:10px; font-size:12px; color:#8D97A3; line-height:1.8; background:#12151A; border:1px dashed #2E353E; border-radius:8px; padding:10px 14px;}
+.notes-todo b{color:#C9D1D9; font-weight:600;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+  .pb-state{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">图像显示界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌 · 与曲线校准 / 精度测试同一骨架</span>
+  </div>
+  <div class="pb-right">
+    <span class="pb-state" id="stateLabel">当前状态：<b>已获取 · 已对准</b></span>
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="图像显示界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧导航（当前页：图像显示） -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item active" type="button" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 图像显示页 -->
+          <div class="page">
+
+            <!-- ① 型号参数横条 -->
+            <section class="spec-strip" data-anno="① 型号参数横条：7 项图像相关参数平铺 44px，合并模式随设置同步">
+              <span class="spec-cap">型号参数</span>
+              <div class="spec-items">
+                <div class="spec-item"><span class="k">代号</span><span class="v">EB03</span></div>
+                <div class="spec-item"><span class="k">量程</span><span class="v">54–82<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">像素点</span><span class="v">2048<i>px</i></span></div>
+                <div class="spec-item"><span class="k">数值范围</span><span class="v">0–255</span></div>
+                <div class="spec-item"><span class="k">合并模式</span><span class="v text" id="specMode">原生</span></div>
+                <div class="spec-item"><span class="k">数据大小</span><span class="v">2.0<i>KB</i></span></div>
+                <div class="spec-item"><span class="k">对光像素</span><span class="v">1537</span></div>
+              </div>
+            </section>
+
+            <div class="workspace">
+              <!-- ⑥ 主图区：CMOS 曲线 -->
+              <div class="charts">
+                <section class="card chart-card" data-anno="⑥ CMOS 主图：单卡吃满高度；标题栏放图例与光标读数，图内保留对光参考线与峰值标注">
+                  <div class="chart-head">
+                    <div class="chart-title">CMOS 曲线</div>
+                    <div class="chart-legend" aria-label="曲线图例">
+                      <span class="lg"><i class="sw blue"></i>CMOS 曲线</span>
+                      <span class="lg"><i class="sw dash-target"></i>对光像素 1537</span>
+                      <span class="lg"><i class="dot-peak"></i>峰值</span>
+                    </div>
+                    <div class="live-readouts" aria-label="光标读数">
+                      <div class="ro"><span class="ro-k">光标</span><span class="ro-v dim" id="cursorX">—</span><span class="ro-u">px</span></div>
+                      <div class="ro"><span class="ro-k">强度</span><span class="ro-v dim" id="cursorY">—</span></div>
+                    </div>
+                  </div>
+                  <div class="plot" id="plot">
+                    <div class="empty-state hidden" id="chartEmpty" data-tone="idle">
+                      <div class="empty-box">
+                        <div class="empty-icon">
+                          <svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M3 22h4l3-7 4 3 4-11 3 9 3 3h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="empty-title" id="emptyTitle">暂无图像数据</div>
+                        <div class="empty-desc" id="emptyDesc">点击下方「读取图像」获取 CMOS 曲线</div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- 右侧控制台：392px 固定，不滚动 -->
+              <aside class="console" aria-label="设备、波形读数与图像信息">
+
+                <!-- ② 设备与型号 -->
+                <section class="card identity" data-anno="② 设备与型号：连接状态 + 切换型号 + 双芯片 38px + 三行型号参数">
+                  <div class="id-top">
+                    <span class="pill pill-ok" id="connPill"><i class="dot"></i><span id="connText">已连接</span></span>
+                    <button class="btn-select-model" type="button">切换型号</button>
+                  </div>
+                  <div class="id-chips">
+                    <div class="chip chip-t" id="chipT"><span class="chip-tag">发射</span><span class="chip-name">TEST261225_3</span></div>
+                    <div class="chip chip-r" id="chipR"><span class="chip-tag">接收</span><span class="chip-name">TEST261225_3</span></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="sensor-kv">
+                    <div class="skv"><span class="k">型号代号</span><span class="v">EB03</span></div>
+                    <div class="skv"><span class="k">量程范围</span><span class="v">54–82<i>mm</i></span></div>
+                    <div class="skv"><span class="k">对光像素</span><span class="v">1537<i>px</i></span></div>
+                  </div>
+                </section>
+
+                <!-- ③ 波形读数 -->
+                <section class="card readings" data-anno="③ 波形读数：2×2 数值卡 + 对光偏差页脚">
+                  <div class="metrics-head">
+                    <div class="sec-title">波形读数</div>
+                    <span class="result-badge" id="readBadge">已对准</span>
+                  </div>
+                  <div class="metric-grid">
+                    <div class="metric" id="mPeakCell"><span class="ml">峰值像素</span><div class="mv" id="mPeak"><span>1537</span><small>px</small></div></div>
+                    <div class="metric"><span class="ml">峰值强度</span><div class="mv" id="mPeakVal"><span>218</span></div></div>
+                    <div class="metric"><span class="ml">基线均值</span><div class="mv" id="mBase"><span>31</span></div></div>
+                    <div class="metric"><span class="ml">饱和像素</span><div class="mv" id="mSat"><span>0</span><small>个</small></div></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="kv-foot" id="deltaFoot" data-tone="ok">
+                    <span class="k">对光偏差</span>
+                    <span class="v"><span id="deltaVal">0</span><i>px</i><span class="target">目标 1537 px</span></span>
+                  </div>
+                </section>
+
+                <!-- ④ 图像信息 -->
+                <section class="card info-card" data-anno="④ 图像信息：真实 1D 像元字段，替换写死元数据">
+                  <div class="info-head">
+                    <div class="sec-title">图像信息</div>
+                    <span class="info-time">最近读取 <b id="lastRead">10:42:18</b></span>
+                  </div>
+                  <div class="info-grid">
+                    <div class="info-cell"><span class="ik">像素点</span><span class="iv">2048<small>px</small></span></div>
+                    <div class="info-cell"><span class="ik">合并模式</span><span class="iv text accent" id="infoMode">原生</span></div>
+                    <div class="info-cell"><span class="ik">数值范围</span><span class="iv">0–255</span></div>
+                    <div class="info-cell"><span class="ik">数据大小</span><span class="iv">2.0<small>KB</small></span></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="kv-foot save-foot">
+                    <span class="k">保存内容</span>
+                    <span class="v">CSV + 波形 PNG</span>
+                  </div>
+                </section>
+
+              </aside>
+            </div>
+
+            <!-- ⑤ 底部操作栏（常驻） -->
+            <footer class="command-dock" data-anno="⑤ 操作底栏常驻：状态 + 接收上下文 + 进度条；图像设置 / 一键对准 / 保存图像为次按钮，读取图像为唯一主按钮">
+              <div class="dock-status">
+                <div class="status-line" id="statusLine" data-tone="ok">
+                  <span class="status-cap">当前状态</span>
+                  <i class="pulse"></i>
+                  <b id="statusText">获取图像成功</b>
+                  <span class="status-ctx" id="statusCtx">峰值 1537 px · 已对准 · 最近读取 10:42:18</span>
+                </div>
+                <div class="progress"><i id="progressBar" style="width:100%"></i></div>
+              </div>
+              <div class="dock-actions">
+                <button class="btn btn-secondary" id="btnSettings" type="button">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6M10.5 4H12M2 10h1.5M6 10h6"/><circle cx="9" cy="4" r="1.5"/><circle cx="4.5" cy="10" r="1.5"/></svg>图像设置
+                </button>
+                <button class="btn btn-secondary" id="btnAlign" type="button">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/><path d="M7 0.8v2M7 11.2v2M0.8 7h2M11.2 7h2"/></svg>一键对准
+                </button>
+                <button class="btn btn-secondary" id="btnSave" type="button">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v6.2M4.6 6l2.4 2.4L9.4 6"/><path d="M2.2 10.5v1.2h9.6v-1.2"/></svg>保存图像
+                </button>
+                <span class="v-sep"></span>
+                <button class="btn btn-primary" id="btnRead" type="button">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.7 7a4.7 4.7 0 11-1.35-3.3"/><path d="M11.7 2.4v2.7H9"/></svg><span id="btnReadLabel">读取图像</span>
+                </button>
+              </div>
+            </footer>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 6ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:42:18</span>
+        </div>
+
+        <!-- 图像设置弹窗（点击底栏「图像设置」打开） -->
+        <div class="modal-layer" id="settingsModal" aria-hidden="true">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head">
+              <div class="modal-title" id="modalTitle">CMOS 图像设置</div>
+              <button class="modal-x" id="modalClose" type="button" aria-label="关闭">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              <div class="modal-desc">图像合并模式</div>
+              <div class="mode-grid" id="modeGrid" role="radiogroup" aria-label="图像合并模式">
+                <button class="mode-opt selected" type="button" role="radio" aria-checked="true" data-mode="0">
+                  <span class="mo-name">原生</span><span class="mo-sub">模式值 0</span>
+                  <span class="mo-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button class="mode-opt" type="button" role="radio" aria-checked="false" data-mode="1">
+                  <span class="mo-name">二合并</span><span class="mo-sub">模式值 1</span>
+                  <span class="mo-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button class="mode-opt" type="button" role="radio" aria-checked="false" data-mode="2">
+                  <span class="mo-name">四合并</span><span class="mo-sub">模式值 2</span>
+                  <span class="mo-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button class="mode-opt" type="button" role="radio" aria-checked="false" data-mode="3">
+                  <span class="mo-name">八合并</span><span class="mo-sub">模式值 3</span>
+                  <span class="mo-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+              </div>
+              <div class="modal-note">确认后将向设备发送所选合并模式，读取图像时生效。</div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn btn-secondary" id="modalCancel" type="button">取消</button>
+              <button class="btn btn-primary" id="modalOk" type="button">确认</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 舞台内轻提示 -->
+        <div class="stage-toast" id="stageToast"><i class="tdot"></i><span id="toastText"></span></div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>对应现状：空坐标图无空态、4 个同权蓝按钮、信息卡写死 1920×1080 / JPEG / 2.5MB</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（截图 + 代码证据）</h3>
+      <p>主图实际是 <b>1D CMOS 曲线</b>（<code>pixCount</code> 个 <code>uint8_t</code> 像素值），不是 2D 图片。现状截图里只有 0–5 的空坐标网格：<code>chartEmptyHint</code> 创建后未显示在空图中央；底部 4 个 180–200px 全宽按钮同为蓝色实底，读取 / 对准 / 保存 / 设置没有主次。</p>
+      <p>信息卡写死 <code>1920x1080 / JPEG / 2.5MB</code>，与真实数据无关；<code>slotsUpdatePlots</code> 在全零帧仍提示“获取图像成功！”，且不覆盖 <code>g_CMOS_Data</code>；<code>m_btn_align</code> 只创建未 <code>connect</code>（第 465–467 行仅接了读取 / 设置 / 保存）。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：同骨架，主图独占左列</h3>
+      <p>沿用曲线校准 / 精度测试同一骨架：顶部 <b>44px 型号参数横条</b>（7 项，含合并模式）+ 左侧弹性主图 + 右侧固定 <b>392px</b> 三卡（设备与型号 → 波形读数 → 图像信息）+ 底部 <b>60px</b> 常驻操作栏，去掉底部“按钮列 + 信息卡”横排。</p>
+      <p>1366×768 下主图绘图区实测约 <b>800×497px</b>，右栏三卡总高 <b>546px</b>（165 + 208 + 153 + 20px 间距）恰好占满可用高，零滚动；1920×1080 主图拉伸到实测约 <b>1354×809px</b>，读数卡与信息卡按 2 : 1 分配多余高度（416 / 257px）。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>信息层级与可读性</h3>
+      <p>静态伪信息换成真实口径：<b>像素点 2048 px、合并模式、数值范围 0–255、数据大小 2.0 KB</b>（按 <code>pixCount × 1 byte</code> 估算）；保存内容写明为 CSV + 波形 PNG，对应 <code>saveCSV_ImageData()</code> 的实际行为。</p>
+      <p>曲线区保留对光参考线（1537）与峰值标注，标题栏右侧放鼠标悬停的 <b>光标 px / 强度</b> 读数；数值统一 Bahnschrift 等宽数位，中文走 UI 字体，不放装饰性英文。底部「读取图像」为唯一 accent 主按钮，其余三项为次按钮。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>状态与操作反馈</h3>
+      <p>6 个演示状态：待机 → 读取中 → 已获取·已对准 → 峰值偏移 → 数据全零 → 连接异常。红色只给通信异常；琥珀色给峰值偏移 / 全零数据 / 合并模式强调；状态同时用文字、徽标、进度条和图表标注表达，不只靠颜色。</p>
+      <p>读取中显示部分曲线与已接收点数；峰值偏移时右侧“对光偏差”切琥珀色并推荐「一键对准」；无数据时禁用保存，断线时禁用全部操作。图像设置弹窗改为 2×2 模式卡，确认后同步顶部横条与图像信息卡。</p>
+    </article>
+  </div>
+  <p class="notes-todo"><b>待业务确认：</b>①「一键对准」在源码中尚未连接槽函数，落地前需补业务实现；② 图像信息由写死的分辨率 / 格式 / 大小替换为像元数 / 合并模式 / 数值范围 / 数据大小，字段口径需确认；③ 峰值强度、基线均值、饱和像素、对光偏差为本次新增的建议读数，阈值与算法待确认；④ 全零帧建议从“获取图像成功”拆成告警态，并同步确认是否覆盖 <code>g_CMOS_Data</code>。</p>
+  <p class="notes-ref"><b>参考设计原则：</b>Eaton《Machinery OEM HMI Design Guide》（高频控件靠近操作者、同类成组、按钮有形状与状态色） · Siemens《HMI Design Workbook》（按相关性与使用频率排布、分组与统一间距） · Softwell《HMI Screen Design Best Practices》（固定顶栏 / 右侧上下文面板 / 留白与颜色语义） · ISA-101 / ISA《Design Tips to Create a More Effective HMI》（正常态安静、颜色不作唯一标识） · Keyence XG-X 波形查看器 / CV-5000（参考波形与轮廓读法） · Aurora Vision HMI Controls（图像显示与检查结果分区） · Tektronix 3 Series MDO（右侧 Results Bar 与分析读数） · Zurich Instruments LabOne（光标读数与峰值测量）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：舞台缩放 / 波形绘制 / 光标读数 / 状态演示 / 设置弹窗 / 标注
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放 ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    var avail = inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+    requestAnimationFrame(function(){ drawChart(); });
+  }
+
+  /* ---------- 工具 ---------- */
+  function seeded(seed){
+    var t = seed >>> 0;
+    return function(){
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+  /* ---------- 演示数据：2048 像素，8 位强度 0–255 ---------- */
+  var N_PIX = 2048, TARGET_X = 1537, LOAD_VISIBLE = 1740;
+  var MODE_NAMES = ['原生', '二合并', '四合并', '八合并'];
+
+  function buildWave(peak, peakVal, baseline, seed){
+    var N = N_PIX, arr = new Array(N), rnd = seeded(seed);
+    var sigma = 48, shShift = 155, shSigma = 92, shAmp = 0.055;
+    function shape(i){
+      var g = Math.exp(-0.5 * Math.pow((i - peak) / sigma, 2));
+      var sh = shAmp * Math.exp(-0.5 * Math.pow((i - (peak - shShift)) / shSigma, 2));
+      return g + sh;
+    }
+    var maxShape = shape(peak);
+    for (var i = 0; i < N; i++){
+      var g = Math.exp(-0.5 * Math.pow((i - peak) / sigma, 2));
+      var v = baseline + (peakVal - baseline) * (shape(i) / maxShape);
+      var noiseAmp = 2.6 * (1 - 0.92 * Math.min(1, g * 1.18));
+      v += (rnd() * 2 - 1) * noiseAmp;
+      arr[i] = clamp(Math.round(v), 0, 255);
+    }
+    arr[peak] = peakVal;
+    for (var k = -4; k <= 4; k++){
+      if (!k) continue;
+      var idx = peak + k;
+      if (idx >= 0 && idx < N) arr[idx] = Math.min(arr[idx], peakVal - 2);
+    }
+    return arr;
+  }
+
+  function analyzeWave(arr){
+    var peakIdx = 0, peakVal = -1, sat = 0, sum = 0, cnt = 0;
+    for (var i = 0; i < arr.length; i++){
+      if (arr[i] > peakVal){ peakVal = arr[i]; peakIdx = i; }
+      if (arr[i] >= 255) sat++;
+    }
+    var lo = Math.max(0, peakIdx - 180), hi = Math.min(arr.length - 1, peakIdx + 180);
+    for (var j = 0; j < arr.length; j++){
+      if (j < lo || j > hi){ sum += arr[j]; cnt++; }
+    }
+    return { peakIdx: peakIdx, peakVal: peakVal, base: Math.round(sum / Math.max(1, cnt)), sat: sat };
+  }
+
+  var WAVE_ALIGNED = buildWave(TARGET_X, 218, 30, 20261225);
+  var WAVE_SHIFTED = buildWave(1218, 216, 32, 20261226);
+  var AN_ALIGNED = analyzeWave(WAVE_ALIGNED);
+  var AN_SHIFTED = analyzeWave(WAVE_SHIFTED);
+
+  /* ---------- 状态定义 ---------- */
+  var STATES = [
+    { key:'idle', label:'待机', tone:'idle', text:'等待读取图像', ctx:'尚无图像数据',
+      badge:'未读取', badgeTone:'', progress:0, connOk:true, mode:'empty',
+      canRead:true, canAlign:true, canSave:false,
+      empty:{ tone:'idle', title:'暂无图像数据', desc:'点击下方「读取图像」获取 CMOS 曲线' } },
+    { key:'reading', label:'读取中', tone:'run', text:'正在读取图像…', ctx:'已接收 ' + LOAD_VISIBLE + ' / ' + N_PIX + ' 点',
+      badge:'读取中', badgeTone:'', progress:85, connOk:true, mode:'loading', wave:WAVE_ALIGNED, visible:LOAD_VISIBLE,
+      canRead:false, canAlign:false, canSave:false },
+    { key:'aligned', label:'已获取 · 已对准', tone:'ok', text:'获取图像成功', ctx:'峰值 1537 px · 已对准 · 最近读取 10:42:18',
+      badge:'已对准', badgeTone:'ok', progress:100, connOk:true, mode:'data', wave:WAVE_ALIGNED, analysis:AN_ALIGNED,
+      canRead:true, canAlign:true, canSave:true },
+    { key:'shifted', label:'峰值偏移', tone:'warn', text:'峰值偏移 · 建议一键对准', ctx:'峰值 ' + AN_SHIFTED.peakIdx + ' px · 偏差 ' + fmtSigned(AN_SHIFTED.peakIdx - TARGET_X) + ' px',
+      badge:'峰值偏移', badgeTone:'warn', progress:100, connOk:true, mode:'data', wave:WAVE_SHIFTED, analysis:AN_SHIFTED,
+      canRead:true, canAlign:true, canSave:true, recommendAlign:true },
+    { key:'zero', label:'数据全零', tone:'warn', text:'未获取到有效图像', ctx:'2048 点全部为 0 · 请检查曝光或连接',
+      badge:'无有效数据', badgeTone:'warn', progress:100, connOk:true, mode:'empty',
+      canRead:true, canAlign:true, canSave:false,
+      empty:{ tone:'warn', title:'未获取到有效图像', desc:'回读 2048 点全部为 0 · 请检查曝光或连接' } },
+    { key:'offline', label:'连接异常', tone:'err', text:'设备未就绪 · 通信未连接', ctx:'无法读取图像',
+      badge:'连接异常', badgeTone:'err', progress:0, connOk:false, mode:'empty',
+      canRead:false, canAlign:false, canSave:false,
+      empty:{ tone:'err', title:'通信未就绪', desc:'检查设备连接后重新读取图像' } }
+  ];
+
+  function fmtSigned(v){
+    if (v === 0) return '0';
+    return (v > 0 ? '+' : '−') + Math.abs(v);
+  }
+
+  var stateIdx = 2;
+  var currentMode = 0;
+  var pendingMode = 0;
+  var hoverIdx = null;
+  var chartGeom = null;
+  var readTimer = null;
+  var toastTimer = null;
+
+  /* ---------- DOM ---------- */
+  var plotEl = document.getElementById('plot');
+  var emptyEl = document.getElementById('chartEmpty');
+  var emptyTitle = document.getElementById('emptyTitle');
+  var emptyDesc = document.getElementById('emptyDesc');
+  var cursorXEl = document.getElementById('cursorX');
+  var cursorYEl = document.getElementById('cursorY');
+  var stateLabel = document.getElementById('stateLabel');
+  var statusLine = document.getElementById('statusLine');
+  var statusText = document.getElementById('statusText');
+  var statusCtx = document.getElementById('statusCtx');
+  var progressBar = document.getElementById('progressBar');
+  var connPill = document.getElementById('connPill');
+  var connText = document.getElementById('connText');
+  var chipT = document.getElementById('chipT');
+  var chipR = document.getElementById('chipR');
+  var readBadge = document.getElementById('readBadge');
+  var mPeak = document.getElementById('mPeak');
+  var mPeakVal = document.getElementById('mPeakVal');
+  var mBase = document.getElementById('mBase');
+  var mSat = document.getElementById('mSat');
+  var mPeakCell = document.getElementById('mPeakCell');
+  var deltaFoot = document.getElementById('deltaFoot');
+  var deltaVal = document.getElementById('deltaVal');
+  var specMode = document.getElementById('specMode');
+  var infoMode = document.getElementById('infoMode');
+  var lastRead = document.getElementById('lastRead');
+  var btnRead = document.getElementById('btnRead');
+  var btnReadLabel = document.getElementById('btnReadLabel');
+  var btnAlign = document.getElementById('btnAlign');
+  var btnSave = document.getElementById('btnSave');
+  var btnSettings = document.getElementById('btnSettings');
+  var modal = document.getElementById('settingsModal');
+  var modeGrid = document.getElementById('modeGrid');
+  var toast = document.getElementById('stageToast');
+  var toastText = document.getElementById('toastText');
+
+  /* ---------- 轻提示 ---------- */
+  function showToast(msg){
+    toastText.textContent = msg;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 图表绘制 ---------- */
+  function drawChart(){
+    if (!plotEl) return;
+    var W = plotEl.clientWidth, H = plotEl.clientHeight;
+    if (W < 80 || H < 60) return;
+    var st = STATES[stateIdx];
+    var pad = { l: 46, r: 18, t: 28, b: 28 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    function px(v){ return pad.l + (v / (N_PIX - 1)) * pw; }
+    function py(v){ return pad.t + (1 - (v / 255)) * ph; }
+
+    var parts = [];
+    parts.push('<svg class="chart-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">');
+    parts.push('<defs><linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2F81D6" stop-opacity=".26"/><stop offset="72%" stop-color="#0072BD" stop-opacity=".07"/><stop offset="100%" stop-color="#0072BD" stop-opacity="0"/></linearGradient></defs>');
+
+    /* 网格 + 刻度 */
+    var xTicks = [0, 256, 512, 768, 1024, 1280, 1537, 1792, 2047];
+    var yTicks = [0, 64, 128, 192, 255];
+    xTicks.forEach(function(t){
+      var X = px(t).toFixed(1);
+      parts.push('<line x1="' + X + '" y1="' + pad.t + '" x2="' + X + '" y2="' + (H - pad.b) + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + X + '" y="' + (H - pad.b + 17) + '" text-anchor="middle" class="tk">' + t + '</text>');
+    });
+    yTicks.forEach(function(t){
+      var Y = py(t).toFixed(1);
+      parts.push('<line x1="' + pad.l + '" y1="' + Y + '" x2="' + (W - pad.r) + '" y2="' + Y + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + (pad.l - 9) + '" y="' + (parseFloat(Y) + 4) + '" text-anchor="end" class="tk">' + t + '</text>');
+    });
+    parts.push('<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (H - pad.b) + '" stroke="#3E4650" stroke-width="1"/>');
+    parts.push('<line x1="' + pad.l + '" y1="' + (H - pad.b) + '" x2="' + (W - pad.r) + '" y2="' + (H - pad.b) + '" stroke="#3E4650" stroke-width="1"/>');
+
+    /* 坐标轴单位 */
+    parts.push('<text x="' + (pad.l + 2) + '" y="14" class="ax-u">强度</text>');
+    parts.push('<text x="' + (W - pad.r) + '" y="14" text-anchor="end" class="ax-u">像素位置 px</text>');
+
+    var hasWave = (st.mode === 'data' || st.mode === 'loading') && st.wave;
+    var visibleN = st.mode === 'loading' ? st.visible : N_PIX;
+
+    if (hasWave){
+      /* 对光参考线 */
+      var tx = px(TARGET_X).toFixed(1);
+      parts.push('<line x1="' + tx + '" y1="' + pad.t + '" x2="' + tx + '" y2="' + (H - pad.b) + '" stroke="#7C8794" stroke-width="1.1" stroke-dasharray="5 4" opacity=".9"/>');
+      parts.push('<text x="' + tx + '" y="' + (pad.t - 7) + '" text-anchor="middle" class="mark-sub">对光 ' + TARGET_X + '</text>');
+
+      /* 曲线 + 面积 */
+      var lineD = '', areaD = '';
+      for (var i = 0; i < visibleN; i++){
+        var X = px(i).toFixed(1), Y = py(st.wave[i]).toFixed(1);
+        lineD += (i ? ' L' : 'M') + X + ' ' + Y;
+        areaD += (i ? ' L' : 'M') + X + ' ' + Y;
+      }
+      areaD += ' L' + px(visibleN - 1).toFixed(1) + ' ' + (H - pad.b) + ' L' + px(0).toFixed(1) + ' ' + (H - pad.b) + ' Z';
+      parts.push('<path d="' + areaD + '" fill="url(#waveFill)"/>');
+      parts.push('<path d="' + lineD + '" fill="none" stroke="#0072BD" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>');
+
+      /* 峰值标注（仅已完成数据） */
+      if (st.mode === 'data' && st.analysis){
+        var pk = st.analysis.peakIdx, pv = st.analysis.peakVal;
+        var PX = px(pk), PY = py(pv);
+        var isShift = pk !== TARGET_X;
+        parts.push('<line x1="' + PX.toFixed(1) + '" y1="' + (PY - 6).toFixed(1) + '" x2="' + PX.toFixed(1) + '" y2="' + (H - pad.b) + '" stroke="' + (isShift ? '#D9A036' : '#EDB120') + '" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>');
+        parts.push('<circle cx="' + PX.toFixed(1) + '" cy="' + PY.toFixed(1) + '" r="7.5" fill="none" stroke="' + (isShift ? '#D9A036' : '#EDB120') + '" stroke-width="1.3" opacity=".5"/>');
+        parts.push('<circle cx="' + PX.toFixed(1) + '" cy="' + PY.toFixed(1) + '" r="3.4" fill="' + (isShift ? '#D9A036' : '#EDB120') + '" stroke="#1C2026" stroke-width="1.4"/>');
+        var label = '峰值 ' + pv;
+        var lx = PX + 12;
+        var anchor = 'start';
+        if (lx > W - pad.r - 94){ lx = PX - 12; anchor = 'end'; }
+        var ly = Math.max(pad.t + 16, PY - 10);
+        parts.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" class="' + (isShift ? 'mark-warn' : 'mark-txt') + '">' + label + '</text>');
+      }
+
+      /* 读取中：接收终点 + 点数标注 */
+      if (st.mode === 'loading'){
+        var endI = visibleN - 1;
+        var EX = px(endI), EY = py(st.wave[endI]);
+        parts.push('<line x1="' + EX.toFixed(1) + '" y1="' + pad.t + '" x2="' + EX.toFixed(1) + '" y2="' + (H - pad.b) + '" stroke="#4593E4" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>');
+        parts.push('<circle cx="' + EX.toFixed(1) + '" cy="' + EY.toFixed(1) + '" r="4" fill="#4593E4" stroke="#14171B" stroke-width="1.4"/>');
+        parts.push('<circle cx="' + EX.toFixed(1) + '" cy="' + EY.toFixed(1) + '" r="4" fill="none" stroke="#4593E4" stroke-width="1.5" opacity=".7"><animate attributeName="r" values="4;10;4" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".75;0;.75" dur="1.4s" repeatCount="indefinite"/></circle>');
+        var loadLbl = '读取中 · ' + visibleN + ' / ' + N_PIX + ' 点';
+        parts.push('<text x="' + (pad.l + 12).toFixed(1) + '" y="' + (pad.t + 18).toFixed(1) + '" text-anchor="start" class="mark-accent">' + loadLbl + '</text>');
+      }
+
+      /* 光标悬停层 */
+      parts.push('<g id="hoverLayer" style="display:none"><line id="hoverLine" x1="0" y1="' + pad.t + '" x2="0" y2="' + (H - pad.b) + '" stroke="#4593E4" stroke-width="1"/><circle id="hoverDot" cx="0" cy="0" r="4" fill="#4593E4" stroke="#14171B" stroke-width="1.4"/></g>');
+    }
+
+    parts.push('</svg>');
+    Array.prototype.slice.call(plotEl.children).forEach(function(el){
+      if (el.classList && el.classList.contains('chart-svg')) el.remove();
+    });
+    plotEl.insertAdjacentHTML('afterbegin', parts.join(''));
+
+    chartGeom = { W: W, H: H, pad: pad, pw: pw, ph: ph, hasWave: !!hasWave, visibleN: visibleN, wave: st.wave || null };
+
+    /* 空态 */
+    if (st.mode === 'data' || st.mode === 'loading'){
+      emptyEl.classList.add('hidden');
+    } else {
+      emptyEl.classList.remove('hidden');
+      var e = st.empty || { tone:'idle', title:'暂无图像数据', desc:'点击下方「读取图像」获取 CMOS 曲线' };
+      emptyEl.dataset.tone = e.tone;
+      emptyTitle.textContent = e.title;
+      emptyDesc.textContent = e.desc;
+    }
+
+    /* 光标读数复位 */
+    hoverIdx = null;
+    setCursorReadout(null, null);
+  }
+
+  function setCursorReadout(x, y){
+    if (x === null){
+      cursorXEl.textContent = '—'; cursorYEl.textContent = '—';
+      cursorXEl.classList.add('dim'); cursorYEl.classList.add('dim');
+    } else {
+      cursorXEl.textContent = x; cursorYEl.textContent = y;
+      cursorXEl.classList.remove('dim'); cursorYEl.classList.remove('dim');
+    }
+  }
+
+  function plotMouseMove(ev){
+    if (!chartGeom || !chartGeom.hasWave) return;
+    /* 用舞台坐标换算，兼容 transform:scale */
+    var stageRect = stage.getBoundingClientRect();
+    var scale = stageRect.width / cur.w;
+    var pxInStage = (ev.clientX - stageRect.left) / scale;
+    var pyInStage = (ev.clientY - stageRect.top) / scale;
+    var plotLeft = plotEl.getBoundingClientRect().left - stageRect.left;
+    plotLeft = plotLeft / scale;
+    var plotTop = (plotEl.getBoundingClientRect().top - stageRect.top) / scale;
+    var lx = pxInStage - plotLeft;
+    var ly = pyInStage - plotTop;
+    var g = chartGeom;
+    if (lx < g.pad.l || lx > g.W - g.pad.r || ly < g.pad.t || ly > g.H - g.pad.b){
+      hideHover(); return;
+    }
+    var idx = Math.round(((lx - g.pad.l) / g.pw) * (N_PIX - 1));
+    idx = clamp(idx, 0, g.visibleN - 1);
+    var val = g.wave[idx];
+    var hx = g.pad.l + (idx / (N_PIX - 1)) * g.pw;
+    var hy = g.pad.t + (1 - val / 255) * g.ph;
+    var layer = document.getElementById('hoverLayer');
+    var line = document.getElementById('hoverLine');
+    var dot = document.getElementById('hoverDot');
+    if (layer && line && dot){
+      layer.style.display = '';
+      line.setAttribute('x1', hx.toFixed(1)); line.setAttribute('x2', hx.toFixed(1));
+      dot.setAttribute('cx', hx.toFixed(1)); dot.setAttribute('cy', hy.toFixed(1));
+    }
+    hoverIdx = idx;
+    setCursorReadout(idx, val);
+  }
+
+  function hideHover(){
+    var layer = document.getElementById('hoverLayer');
+    if (layer) layer.style.display = 'none';
+    hoverIdx = null;
+    setCursorReadout(null, null);
+  }
+
+  plotEl.addEventListener('mousemove', plotMouseMove);
+  plotEl.addEventListener('mouseleave', hideHover);
+
+  /* ---------- 状态更新 ---------- */
+  function setReadMetric(el, value, unit){
+    if (value === null){
+      el.innerHTML = '<span>—</span>';
+      el.classList.add('dim');
+      return;
+    }
+    el.classList.remove('dim');
+    el.innerHTML = '<span>' + value + '</span>' + (unit ? '<small>' + unit + '</small>' : '');
+  }
+
+  function setState(idx, opts){
+    opts = opts || {};
+    if (!opts.keepTimer && readTimer){ clearTimeout(readTimer); readTimer = null; }
+    stateIdx = idx;
+    var st = STATES[idx];
+
+    stateLabel.innerHTML = '当前状态：<b>' + st.label + '</b>';
+    statusLine.dataset.tone = st.tone;
+    statusText.textContent = st.text;
+    statusCtx.textContent = st.ctx;
+    progressBar.style.width = st.progress + '%';
+
+    /* 连接状态 */
+    connPill.className = 'pill ' + (st.connOk ? 'pill-ok' : 'pill-err');
+    connText.textContent = st.connOk ? '已连接' : '未连接';
+    chipT.classList.toggle('off', !st.connOk);
+    chipR.classList.toggle('off', !st.connOk);
+
+    /* 读数徽标与指标 */
+    readBadge.textContent = st.badge;
+    readBadge.dataset.tone = st.badgeTone || '';
+    var an = st.mode === 'data' ? st.analysis : null;
+    if (an){
+      setReadMetric(mPeak, an.peakIdx, 'px');
+      setReadMetric(mPeakVal, an.peakVal, '');
+      setReadMetric(mBase, an.base, '');
+      setReadMetric(mSat, an.sat, '个');
+      mPeakCell.classList.toggle('hl-warn', an.peakIdx !== TARGET_X);
+      var delta = an.peakIdx - TARGET_X;
+      deltaVal.textContent = fmtSigned(delta);
+      deltaFoot.dataset.tone = delta === 0 ? 'ok' : 'warn';
+    } else {
+      setReadMetric(mPeak, null); setReadMetric(mPeakVal, null);
+      setReadMetric(mBase, null); setReadMetric(mSat, null);
+      mPeakCell.classList.remove('hl-warn');
+      deltaVal.textContent = '—';
+      deltaFoot.dataset.tone = 'dim';
+    }
+
+    /* 最近读取时间 */
+    lastRead.textContent = (st.mode === 'data') ? '10:42:18' : '—';
+
+    /* 按钮状态 */
+    btnRead.disabled = !st.canRead || !st.connOk;
+    btnAlign.disabled = !st.canAlign || !st.connOk;
+    btnSave.disabled = !st.canSave || !st.connOk;
+    btnSettings.disabled = !st.connOk;
+    btnReadLabel.textContent = st.key === 'reading' ? '读取中…' : '读取图像';
+    btnAlign.classList.toggle('recommend', !!st.recommendAlign);
+    btnAlign.setAttribute('aria-label', st.recommendAlign ? '一键对准，推荐操作' : '一键对准');
+
+    if (!st.connOk) closeModal(true);
+    drawChart();
+  }
+
+  /* ---------- 读取图像：演示一次读取过程 ---------- */
+  function startRead(){
+    var st = STATES[stateIdx];
+    if (!st.canRead || !st.connOk) return;
+    setState(1);
+    readTimer = setTimeout(function(){
+      readTimer = null;
+      setState(2);
+      showToast('读取完成 · 峰值位于对光像素 1537');
+    }, 1500);
+  }
+
+  /* ---------- 设置弹窗 ---------- */
+  function syncModeUI(){
+    var name = MODE_NAMES[currentMode];
+    specMode.textContent = name;
+    infoMode.textContent = name;
+  }
+
+  function renderModeSelection(){
+    modeGrid.querySelectorAll('.mode-opt').forEach(function(btn){
+      var on = parseInt(btn.dataset.mode, 10) === pendingMode;
+      btn.classList.toggle('selected', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  function openModal(){
+    if (!STATES[stateIdx].connOk) return;
+    pendingMode = currentMode;
+    renderModeSelection();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal(silent){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!silent) { /* 取消不改值 */ }
+  }
+
+  modeGrid.addEventListener('click', function(ev){
+    var btn = ev.target.closest ? ev.target.closest('.mode-opt') : null;
+    if (!btn) return;
+    pendingMode = parseInt(btn.dataset.mode, 10);
+    renderModeSelection();
+  });
+
+  document.getElementById('modalClose').addEventListener('click', function(){ closeModal(); });
+  document.getElementById('modalCancel').addEventListener('click', function(){ closeModal(); });
+  document.getElementById('modalOk').addEventListener('click', function(){
+    currentMode = pendingMode;
+    syncModeUI();
+    closeModal();
+    showToast('合并模式已切换为「' + MODE_NAMES[currentMode] + '」');
+  });
+  modal.addEventListener('click', function(ev){
+    if (ev.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  /* ---------- 底栏操作 ---------- */
+  btnRead.addEventListener('click', startRead);
+  btnAlign.addEventListener('click', function(){
+    if (btnAlign.disabled) return;
+    if (readTimer){ clearTimeout(readTimer); readTimer = null; }
+    if (stateIdx === 3 || stateIdx === 0){
+      setState(2);
+      showToast('演示：对准完成，峰值已回到对光像素 1537');
+    } else {
+      showToast('峰值已在目标位置，无需调整');
+    }
+  });
+  btnSave.addEventListener('click', function(){
+    if (btnSave.disabled) return;
+    showToast('演示：已保存 CSV 与波形 PNG');
+  });
+  btnSettings.addEventListener('click', function(){
+    if (btnSettings.disabled) return;
+    openModal();
+  });
+
+  /* ---------- 状态演示 / 尺寸 / 标注 ---------- */
+  document.getElementById('stateBtn').addEventListener('click', function(){
+    setState((stateIdx + 1) % STATES.length);
+  });
+
+  var segBtns = document.querySelectorAll('.seg-btn');
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      segBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      cur = { w: parseInt(btn.dataset.w, 10), h: parseInt(btn.dataset.h, 10) };
+      fitStage();
+    });
+  });
+
+  var annoBtn = document.getElementById('annoBtn');
+  annoBtn.addEventListener('click', function(){
+    var on = stage.classList.toggle('show-anno');
+    annoBtn.classList.toggle('on', on);
+  });
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fitStage, 80);
+  });
+
+  /* ---------- 启动 ---------- */
+  syncModeUI();
+  setState(2);
+  fitStage();
+})();
+</script>
+</body>
+</html>
