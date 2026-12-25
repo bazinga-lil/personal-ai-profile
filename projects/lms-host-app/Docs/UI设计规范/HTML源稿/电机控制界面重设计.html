@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电机控制 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+html.shot-mode, html.shot-mode body{background:var(--bg-base); min-height:0;}
+html.shot-mode .preview-bar, html.shot-mode .notes{display:none;}
+html.shot-mode .preview-main{padding:0;}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 电机控制页 ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+
+/* 轴总览横条（同款 44px 顶条：把原右栏「轴状态」4 卡压成 6 个执行机构一行） */
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.ov-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.ov-item{display:flex; align-items:center; gap:6px; padding-left:13px; border-left:1px solid #232A31; height:18px; line-height:18px; white-space:nowrap; min-width:0;}
+.ov-item:first-child{border-left:none; padding-left:0;}
+.ov-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.ov-item .st{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; letter-spacing:.3px;}
+.ov-item .st .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.ov-item .st.ok{color:var(--success);}
+.ov-item .st.off{color:var(--fg-dis);}
+.ov-item .st.err{color:var(--error);}
+.ov-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.ov-item .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+
+.workspace{flex:1; min-height:0; display:flex; gap:12px;}
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+
+/* ---------- 2.4 左侧轴卡区（上排 3 张全功能轴卡 / 下排 2 张简洁轴卡） ---------- */
+.axis-area{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:12px;}
+.axis-row{display:flex; gap:12px; min-height:0;}
+.axis-row.top, .axis-row.bottom{flex:1 1 0;}
+.axis-card{flex:1 1 0; min-width:0; min-height:0; padding:9px 12px 10px; display:flex; flex-direction:column; transition:border-color .15s;}
+.axis-card[data-fault="1"]{border-color:rgba(240,86,78,.55);}
+.axis-card.running{border-color:rgba(47,129,214,.55);}
+
+.axis-head{height:22px; flex:none; display:flex; align-items:center; gap:6px; white-space:nowrap;}
+.axis-title{display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg);}
+.axis-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent); flex:none;}
+.axis-title .code{font-family:var(--font-num); font-size:10.5px; font-weight:700; letter-spacing:.5px; color:var(--fg2); background:var(--bg-elevated); border:1px solid var(--border); border-radius:4px; padding:1px 5px; line-height:13px;}
+.axis-head .spacer{flex:1;}
+.mini-chip{display:inline-flex; align-items:center; height:20px; padding:0 6px; border-radius:4px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg2); font-size:11px; font-weight:600; letter-spacing:.3px;}
+.state-pill{display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; font-size:11.5px; font-weight:600; letter-spacing:.4px; border:1px solid transparent;}
+.state-pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.state-pill.on{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.state-pill.off{background:var(--bg-elevated); border-color:var(--border); color:var(--fg2);}
+.state-pill.err{background:var(--error-bg); border-color:var(--error); color:var(--error);}
+
+.axis-readout{flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;}
+.pos-blk{display:flex; flex-direction:column; justify-content:center; min-width:0;}
+.pos-label{font-size:11px; color:var(--fg2); letter-spacing:1.2px; line-height:13px; white-space:nowrap;}
+.pos-val{display:flex; align-items:baseline; gap:4px; font-family:var(--font-num); font-size:24px; font-weight:600; line-height:26px; letter-spacing:.3px; color:var(--fg); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.pos-val small{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); letter-spacing:.3px;}
+.flag-grid{display:flex; flex-wrap:wrap; justify-content:flex-end; align-content:center; gap:3px 4px; width:112px; flex:none;}
+.flag-grid.hz{width:auto; flex-wrap:nowrap; justify-content:flex-start; gap:5px;}
+.flag{display:inline-flex; align-items:center; gap:3px; height:18px; padding:0 5px; border-radius:4px; border:1px solid var(--grid-line); background:var(--bg-base); color:var(--fg2); font-size:11px; font-weight:600; letter-spacing:.2px; white-space:nowrap;}
+.flag::before{content:""; width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.7; flex:none;}
+.flag.on{border-color:var(--error); background:var(--error-bg); color:var(--error);}
+.flag.on::before{opacity:1;}
+.btn-mini{height:18px; padding:0 6px; border-radius:4px; border:1px solid var(--error); background:transparent; color:var(--error); font-size:11px; font-weight:600; letter-spacing:.2px; line-height:16px; transition:background .12s, color .12s;}
+.btn-mini:hover{background:var(--error); color:#fff;}
+.btn-mini:active{background:#C6433C; border-color:#C6433C; color:#fff;}
+.btn-mini[hidden]{display:none;}
+
+.divider{height:1px; background:var(--border); margin:7px 0 6px; flex:none;}
+
+.axis-ctl{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:4px; min-height:0;}
+.axis-card[data-enabled="0"] [data-lock]{opacity:.34;}
+.axis-card[data-enabled="0"] .jog-row[data-lock],
+.axis-card[data-enabled="0"] .param-row[data-lock],
+.axis-card[data-enabled="0"] .field[data-lock],
+.axis-card[data-enabled="0"] .time-f[data-lock]{pointer-events:none;}
+.axis-card[data-enabled="0"] .input-wrap{cursor:not-allowed;}
+.ctl-pair{display:flex; gap:6px;}
+.ctl-row3{display:flex; align-items:flex-end; gap:8px;}
+.btn-m{
+  flex:1 1 0; height:29px; padding:0 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg);
+  font-size:12.5px; font-weight:600; letter-spacing:.5px; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn-m:hover{background:var(--bg-hover); border-color:var(--accent); color:#fff;}
+.btn-m:active{background:var(--selection); transform:translateY(1px);}
+.btn-m .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.btn-m.en{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.btn-m.en:hover{background:var(--success); border-color:var(--success); color:#0E1410;}
+.btn-m.en:active{background:var(--success-bg); color:var(--success); transform:translateY(1px);}
+.btn-m.en.on{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-m.en.on:hover{background:var(--bg-hover); border-color:var(--accent); color:#fff;}
+.btn-m.en.on:active{background:var(--selection); color:var(--fg);}
+.ctl-row3 .field{flex:1.3 1 0;}
+
+.jog-row{display:flex; gap:6px; height:36px; flex:none;}
+.axis-card.simple .jog-row{height:44px;}
+.btn-jog{
+  flex:1; min-width:0; height:100%; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-elevated); color:var(--fg);
+  font-family:var(--font-num); font-size:14.5px; font-weight:700; letter-spacing:.5px; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn-jog .chev{font-style:normal; font-family:var(--font-num); font-size:18px; line-height:1; font-weight:600; color:var(--fg2); transform:translateY(-1px);}
+.btn-jog:hover{background:var(--bg-hover); border-color:var(--accent); color:#fff;}
+.btn-jog:hover .chev{color:var(--accent-h);}
+.btn-jog:active{background:var(--selection); transform:translateY(1px);}
+.mode-tog{
+  flex:none; width:56px; height:100%; padding:0; border-radius:6px; border:1px solid var(--border); background:var(--bg-input); color:var(--accent-h);
+  font-size:12.5px; font-weight:700; letter-spacing:.6px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.mode-tog::before{content:"⇄"; font-family:var(--font-ui); font-size:11px; font-weight:600; margin-right:3px; color:var(--fg2);}
+.mode-tog:hover{border-color:var(--accent); background:#12161B; color:#fff;}
+.mode-tog:active{background:var(--selection); transform:translateY(1px);}
+.mode-tog.abs{border-color:var(--warning); background:var(--warning-bg); color:var(--warning);}
+.mode-tog.abs::before{content:"⇄"; color:var(--warning);}
+.mode-tog.abs:hover{border-color:var(--warning); background:rgba(217,160,54,.24); color:var(--warning);}
+.mode-tog.abs:active{background:var(--warning); color:#14171B;}
+
+.field{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 0;}
+.field .fl{font-size:11px; color:var(--fg2); letter-spacing:.6px; line-height:13px; white-space:nowrap;}
+.param-row{display:flex; gap:8px;}
+.input-wrap{display:flex; align-items:center; height:31px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:0 8px 0 9px; transition:border-color .12s, background .12s;}
+.axis-card .input-wrap{height:29px;}
+.input-wrap:hover{border-color:var(--accent);}
+.input-wrap:focus-within{border-color:var(--accent); background:#12161B;}
+.input-wrap input{flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--fg); font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:.4px; font-variant-numeric:tabular-nums;}
+.input-wrap i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:5px; flex:none;}
+.auto-row{display:flex; align-items:center; gap:6px; height:29px;}
+.auto-row .time-f{flex:none; display:flex; align-items:center; gap:5px;}
+.auto-row .time-f .fl{font-size:11px; color:var(--fg2); letter-spacing:.4px; line-height:1; white-space:nowrap;}
+.auto-row .time-f .input-wrap{width:84px; flex:none; padding:0 6px 0 7px;}
+.auto-row .time-f input{font-size:13px;}
+.auto-row .time-f i{margin-left:4px;}
+.btn-auto{flex:1 1 0; height:29px; padding:0 4px;}
+.btn-auto svg{width:11px; height:11px; flex:none;}
+.btn-auto.running{background:var(--error-bg); border-color:var(--error); color:var(--error);}
+.btn-auto.running:hover{background:var(--error); border-color:var(--error); color:#fff;}
+.btn-auto.running:active{background:#C6433C; border-color:#C6433C; color:#fff;}
+
+/* 简洁轴卡（X / Z）：左读数面板 + 右控制列，同款组件横向布宽 */
+.axis-card.simple{display:grid; grid-template-columns:minmax(146px, 34%) minmax(0, 1fr); grid-template-rows:22px minmax(0, 1fr); column-gap:12px; row-gap:6px;}
+.axis-card.simple .axis-head{grid-column:1 / -1;}
+.pos-tile{display:flex; flex-direction:column; justify-content:space-between; gap:6px; min-height:0; min-width:0; background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px; padding:8px 10px 9px;}
+.pos-tile .pos-val{font-size:27px; line-height:29px;}
+.tile-flags{display:flex; flex-direction:column; align-items:flex-start; gap:4px;}
+.tile-flags .flag{flex:none;}
+.axis-card.simple .axis-ctl{min-height:0; justify-content:space-evenly; gap:5px;}
+.axis-card.simple .axis-ctl > .field{flex:none;}
+.axis-card.simple .jog-row{height:auto; flex:1 1 auto; min-height:44px; max-height:76px;}
+
+/* ---------- 2.5 右侧控制台（固定 392px，不滚动） ---------- */
+.console{width:392px; flex:none; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.console .card{padding:11px 14px 10px; display:flex; flex-direction:column;}
+.sec-title{display:flex; align-items:center; height:15px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.metrics-head{display:flex; align-items:center; justify-content:space-between; height:22px; flex:none;}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+
+/* 舵机角度 */
+.servo-read{flex:1 1 0; min-height:0;}
+.servo-main-wrap{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; min-height:0; margin-top:2px;}
+.servo-main{display:flex; align-items:flex-end; justify-content:space-between; gap:10px;}
+.servo-val{display:flex; align-items:baseline; gap:5px; font-family:var(--font-num); font-size:42px; font-weight:600; line-height:44px; letter-spacing:.5px; color:var(--fg); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.servo-val small{font-family:var(--font-ui); font-size:18px; font-weight:500; color:var(--fg2);}
+.servo-cap{display:flex; flex-direction:column; align-items:flex-end; gap:2px; padding-bottom:5px; white-space:nowrap;}
+.servo-cap b{font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.2px;}
+.gauge{position:relative; height:44px; flex:none; margin:2px 4px 0;}
+.gauge-track{position:absolute; left:0; right:0; top:9px; height:6px; border-radius:3px; background:var(--bg-input); border:1px solid var(--grid-line); overflow:hidden;}
+.gauge-band{position:absolute; left:0; top:0; bottom:0; width:50%; background:rgba(47,129,214,.16); border-right:1px solid rgba(47,129,214,.55);}
+.gauge-fill{position:absolute; left:0; top:0; bottom:0; width:50%; background:linear-gradient(90deg, rgba(47,129,214,.45), var(--accent-h)); transition:width .18s ease;}
+.gauge-mark{position:absolute; top:3px; width:2px; height:18px; margin-left:-1px; left:50%; background:#fff; border-radius:1px; box-shadow:0 0 0 1.5px var(--bg-panel), 0 0 8px rgba(255,255,255,.35); transition:left .18s ease;}
+.gauge-mark::before{content:""; position:absolute; left:-3px; top:-5px; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid #fff;}
+.gauge-tick{position:absolute; top:18px; width:1px; height:4px; margin-left:-.5px; background:var(--border-strong);}
+.gauge-tick.major{top:17px; height:6px; background:var(--fg2);}
+.gauge-lab{position:absolute; top:25px; font-family:var(--font-num); font-size:11px; color:var(--fg2); transform:translateX(-50%); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.gauge-cap{display:flex; align-items:center; justify-content:space-between; height:16px; flex:none; font-size:11px; color:var(--fg2); letter-spacing:.4px; white-space:nowrap;}
+.gauge-cap b{font-weight:600; color:var(--fg);}
+
+/* 舵机控制 */
+.servo-ctl{flex:1 1 0; min-height:0;}
+.servo-body{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:7px; margin-top:2px; min-height:0;}
+.preset-row{display:flex; gap:8px;}
+.btn-preset{
+  flex:1; height:38px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-elevated); color:var(--fg);
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:13px; font-weight:600; letter-spacing:.5px; white-space:nowrap;
+  transition:background .12s, border-color .12s, transform .06s;
+}
+.btn-preset b{font-family:var(--font-num); font-size:15px; font-weight:700; color:var(--accent-h); letter-spacing:.3px;}
+.btn-preset:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-preset:active{background:var(--selection); transform:translateY(1px);}
+.nudge-row{display:flex; gap:8px; align-items:center;}
+.btn-nudge{flex:none; width:56px; height:36px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-elevated); color:var(--fg); font-family:var(--font-num); font-size:20px; font-weight:600; line-height:1; display:grid; place-items:center; transition:background .12s, border-color .12s, transform .06s;}
+.btn-nudge:hover{background:var(--bg-hover); border-color:var(--accent); color:#fff;}
+.btn-nudge:active{background:var(--selection); transform:translateY(1px);}
+.input-wrap.nudge-input{flex:1; height:36px; min-width:0;}
+.nudge-input .il{font-size:11px; color:var(--fg2); letter-spacing:.8px; margin-right:8px; flex:none;}
+.nudge-input input{font-size:15px; flex:1 1 0; width:0;}
+.hint{font-size:11px; color:var(--fg2); letter-spacing:.3px; line-height:15px; white-space:nowrap;}
+
+/* 操作前提（代码内已有联锁） */
+.interlock{flex:.9 1 0; min-height:0;}
+.il-list{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:6px; margin-top:2px; min-height:0;}
+.il-item{display:flex; gap:8px; align-items:flex-start; min-width:0;}
+.il-item em{flex:none; width:18px; height:18px; margin-top:0; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-family:var(--font-num); font-size:11px; font-weight:700; font-style:normal; display:grid; place-items:center;}
+.il-item b{display:block; font-size:12.5px; font-weight:600; color:var(--fg); letter-spacing:.4px; line-height:17px; white-space:nowrap;}
+.il-item span{display:block; font-size:11.5px; color:var(--fg2); line-height:16px; white-space:nowrap;}
+
+/* ---------- 2.6 底部操作栏（常驻，不随内容滚动） ---------- */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; max-width:620px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap;}
+.status-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px; flex:none;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.status-sub{font-size:12px; color:var(--fg2); letter-spacing:.3px; line-height:17px; white-space:nowrap; font-variant-numeric:tabular-nums; padding-left:2px;}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:#7C8794;}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+
+.dock-actions{display:flex; align-items:center; gap:8px; flex:none; margin-left:auto;}
+.dock-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:4px; flex:none;}
+.btn-ghost{
+  height:32px; padding:0 12px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--fg2);
+  font-size:12px; font-weight:600; letter-spacing:.4px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn-ghost:hover{background:var(--bg-elevated); border-color:var(--border-strong); color:var(--fg);}
+.btn-ghost:active{background:var(--selection); border-color:var(--accent); color:#fff; transform:translateY(1px);}
+
+/* ---------- 2.7 底部状态栏 24px ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ============================================================================
+   2.8 1920×1080 档：仅放大本页卡片内字号与触控高度，不改变骨架与令牌
+   ============================================================================ */
+.stage.hd .axis-card{padding:12px 15px;}
+.stage.hd .axis-head{height:24px;}
+.stage.hd .axis-title{font-size:16px;}
+.stage.hd .mini-chip{height:22px; font-size:12px; padding:0 7px;}
+.stage.hd .state-pill{height:24px; font-size:12px; padding:0 10px;}
+.stage.hd .axis-title .code{font-size:11.5px; padding:1px 6px;}
+.stage.hd .pos-label{font-size:12px; line-height:15px;}
+.stage.hd .pos-val{font-size:30px; line-height:32px;}
+.stage.hd .pos-val small{font-size:12px;}
+.stage.hd .flag-grid{width:126px;}
+.stage.hd .flag{height:21px; font-size:12px; padding:0 7px;}
+.stage.hd .btn-mini{height:21px; font-size:12px; line-height:19px; padding:0 8px;}
+.stage.hd .divider{margin:8px 0 7px;}
+.stage.hd .btn-m{height:34px; font-size:13.5px;}
+.stage.hd .jog-row{height:44px;}
+.stage.hd .btn-jog{font-size:16px;}
+.stage.hd .mode-tog{width:64px; font-size:14px;}
+.stage.hd .field .fl{font-size:12px; line-height:15px;}
+.stage.hd .axis-card .input-wrap{height:34px;}
+.stage.hd .input-wrap input{font-size:15px;}
+.stage.hd .auto-row{height:34px;}
+.stage.hd .auto-row .time-f .fl{font-size:12px;}
+.stage.hd .auto-row .time-f .input-wrap{width:96px;}
+.stage.hd .btn-auto{height:34px; font-size:13.5px;}
+.stage.hd .pos-tile{padding:12px 14px 13px; gap:18px; justify-content:center;}
+.stage.hd .pos-tile .pos-val{font-size:36px; line-height:38px;}
+.stage.hd .tile-flags{gap:5px;}
+.stage.hd .axis-card.simple .axis-ctl{justify-content:center; gap:18px;}
+.stage.hd .axis-card.simple .jog-row{height:80px; flex:none;}
+.stage.hd .console .card{padding:13px 16px 12px;}
+.stage.hd .servo-val{font-size:50px; line-height:52px;}
+.stage.hd .servo-val small{font-size:20px;}
+.stage.hd .servo-cap b{font-size:12.5px;}
+.stage.hd .gauge{height:50px; margin-top:4px;}
+.stage.hd .gauge-tick{top:20px;}
+.stage.hd .gauge-tick.major{top:19px;}
+.stage.hd .gauge-lab{top:27px; font-size:12px;}
+.stage.hd .gauge-cap{font-size:12px; height:18px;}
+.stage.hd .btn-preset{height:42px; font-size:14px;}
+.stage.hd .btn-preset b{font-size:16px;}
+.stage.hd .btn-nudge{height:40px; width:60px;}
+.stage.hd .input-wrap.nudge-input{height:40px;}
+.stage.hd .nudge-input .il{font-size:12px;}
+.stage.hd .nudge-input input{font-size:16px;}
+.stage.hd .hint{font-size:12px; line-height:17px;}
+.stage.hd .il-item em{width:20px; height:20px; font-size:12px;}
+.stage.hd .il-item b{font-size:13.5px; line-height:19px;}
+.stage.hd .il-item span{font-size:12.5px; line-height:18px;}
+.stage.hd .status-sub{font-size:12.5px;}
+.stage.hd .btn-ghost{height:34px; font-size:13px;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-19px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .console [data-anno]::after{left:auto; right:8px;}
+.stage.show-anno .command-dock[data-anno]::after{top:auto; bottom:-19px; left:16px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+.notes-todo{margin-top:10px; font-size:12px; color:#8D97A3; line-height:1.8; background:#12151A; border:1px dashed #2E353E; border-radius:8px; padding:10px 14px;}
+.notes-todo b{color:#C9D1D9; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">电机控制界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌 · 同款骨架</span>
+  </div>
+  <div class="pb-right">
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="电机控制界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧导航 -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item active" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 电机控制页 -->
+          <div class="page">
+
+            <!-- ① 轴总览横条 -->
+            <section class="spec-strip" data-anno="① 轴总览横条：6 个执行机构 名称 + 状态 + 实时位置（原右栏 4 卡）">
+              <span class="spec-cap">轴总览</span>
+              <div class="ov-items">
+                <div class="ov-item" data-ov="y1"><span class="k">左Y轴</span><span class="st ok"><i class="dot"></i><span>已使能</span></span><span class="v">42.000<i>mm</i></span></div>
+                <div class="ov-item" data-ov="m"><span class="k">主轴</span><span class="st ok"><i class="dot"></i><span>已使能</span></span><span class="v">0.0000<i>mm</i></span></div>
+                <div class="ov-item" data-ov="y2"><span class="k">右Y轴</span><span class="st ok"><i class="dot"></i><span>已使能</span></span><span class="v">42.000<i>mm</i></span></div>
+                <div class="ov-item" data-ov="x"><span class="k">X轴</span><span class="st ok"><i class="dot"></i><span>已使能</span></span><span class="v">3.77<i>mm</i></span></div>
+                <div class="ov-item" data-ov="z"><span class="k">Z轴</span><span class="st ok"><i class="dot"></i><span>已使能</span></span><span class="v">0.08<i>mm</i></span></div>
+                <div class="ov-item" data-ov="servo"><span class="k">舵机</span><span class="st ok"><i class="dot"></i><span>反馈有效</span></span><span class="v">90.0<i>°</i></span></div>
+              </div>
+            </section>
+
+            <div class="workspace">
+              <!-- 左侧轴卡区 -->
+              <div class="axis-area">
+
+                <!-- 上排：3 张全功能轴卡 -->
+                <div class="axis-row top">
+
+                  <!-- 左Y轴 -->
+                  <section class="card axis-card" data-axis="y1" data-anno="② 全功能轴卡：读数带 + 使能 / 回零 / 点动 / 自动运行同卡">
+                    <div class="axis-head">
+                      <div class="axis-title">左Y轴<span class="code">Y1</span></div>
+                      <span class="spacer"></span>
+                      <span class="mini-chip" data-role="homed">已回零</span>
+                      <span class="state-pill on" data-role="pill"><i class="dot"></i><span>已使能</span></span>
+                    </div>
+                    <div class="axis-readout">
+                      <div class="pos-blk">
+                        <span class="pos-label">当前位置</span>
+                        <div class="pos-val"><span data-role="pos">42.000</span><small>mm</small></div>
+                      </div>
+                      <div class="flag-grid">
+                        <span class="flag" data-flag="neg">−限位</span>
+                        <span class="flag" data-flag="pos">+限位</span>
+                        <span class="flag" data-flag="fault">故障码 0</span>
+                        <button class="btn-mini" data-role="reset" type="button" hidden>复位</button>
+                      </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="axis-ctl">
+                      <div class="ctl-pair">
+                        <button class="btn-m en on" data-role="en" type="button">失能</button>
+                        <button class="btn-m" data-role="home" data-lock type="button">回零</button>
+                      </div>
+                      <div class="jog-row" data-lock>
+                        <button class="btn-jog" data-role="jogMinus" type="button"><i class="chev">‹</i>Y1−</button>
+                        <button class="mode-tog" data-role="mode" type="button" title="点击切换 相对 / 绝对">相对</button>
+                        <button class="btn-jog" data-role="jogPlus" type="button">Y1+<i class="chev">›</i></button>
+                      </div>
+                      <div class="param-row" data-lock>
+                        <label class="field"><span class="fl">步进</span><span class="input-wrap"><input data-role="step" type="text" inputmode="decimal" value="1.0" aria-label="左Y轴步进"><i>mm</i></span></label>
+                        <label class="field"><span class="fl">速度</span><span class="input-wrap"><input data-role="speed" type="text" inputmode="decimal" value="100.0" aria-label="左Y轴速度"><i>mm/s</i></span></label>
+                      </div>
+                      <div class="auto-row">
+                        <label class="time-f" data-lock><span class="fl">停止时间</span><span class="input-wrap"><input data-role="stopTime" type="text" inputmode="decimal" value="500.0" aria-label="左Y轴停止时间"><i>ms</i></span></label>
+                        <button class="btn-m btn-auto" data-role="auto" data-lock type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg><span>自动运行</span></button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- 主轴 -->
+                  <section class="card axis-card" data-axis="m" data-anno="② 主轴（故障态徽标切红，旁出「复位」）">
+                    <div class="axis-head">
+                      <div class="axis-title">主轴<span class="code">M</span></div>
+                      <span class="spacer"></span>
+                      <span class="mini-chip" data-role="homed">已回零</span>
+                      <span class="state-pill on" data-role="pill"><i class="dot"></i><span>已使能</span></span>
+                    </div>
+                    <div class="axis-readout">
+                      <div class="pos-blk">
+                        <span class="pos-label">当前位置</span>
+                        <div class="pos-val"><span data-role="pos">0.0000</span><small>mm</small></div>
+                      </div>
+                      <div class="flag-grid">
+                        <span class="flag" data-flag="neg">−限位</span>
+                        <span class="flag" data-flag="pos">+限位</span>
+                        <span class="flag" data-flag="fault">故障码 0</span>
+                        <button class="btn-mini" data-role="reset" type="button" hidden>复位</button>
+                      </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="axis-ctl">
+                      <div class="ctl-pair">
+                        <button class="btn-m en on" data-role="en" type="button">失能</button>
+                        <button class="btn-m" data-role="home" data-lock type="button">回零</button>
+                      </div>
+                      <div class="jog-row" data-lock>
+                        <button class="btn-jog" data-role="jogMinus" type="button"><i class="chev">‹</i>M−</button>
+                        <button class="mode-tog" data-role="mode" type="button" title="点击切换 相对 / 绝对">相对</button>
+                        <button class="btn-jog" data-role="jogPlus" type="button">M+<i class="chev">›</i></button>
+                      </div>
+                      <div class="param-row" data-lock>
+                        <label class="field"><span class="fl">步进</span><span class="input-wrap"><input data-role="step" type="text" inputmode="decimal" value="1.0" aria-label="主轴步进"><i>mm</i></span></label>
+                        <label class="field"><span class="fl">速度</span><span class="input-wrap"><input data-role="speed" type="text" inputmode="decimal" value="100.0" aria-label="主轴速度"><i>mm/s</i></span></label>
+                      </div>
+                      <div class="auto-row">
+                        <label class="time-f" data-lock><span class="fl">停止时间</span><span class="input-wrap"><input data-role="stopTime" type="text" inputmode="decimal" value="500.0" aria-label="主轴停止时间"><i>ms</i></span></label>
+                        <button class="btn-m btn-auto" data-role="auto" data-lock type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg><span>自动运行</span></button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- 右Y轴 -->
+                  <section class="card axis-card" data-axis="y2" data-anno="② 右Y轴（与左Y轴同构，逐行对齐）">
+                    <div class="axis-head">
+                      <div class="axis-title">右Y轴<span class="code">Y2</span></div>
+                      <span class="spacer"></span>
+                      <span class="mini-chip" data-role="homed">已回零</span>
+                      <span class="state-pill on" data-role="pill"><i class="dot"></i><span>已使能</span></span>
+                    </div>
+                    <div class="axis-readout">
+                      <div class="pos-blk">
+                        <span class="pos-label">当前位置</span>
+                        <div class="pos-val"><span data-role="pos">42.000</span><small>mm</small></div>
+                      </div>
+                      <div class="flag-grid">
+                        <span class="flag" data-flag="neg">−限位</span>
+                        <span class="flag" data-flag="pos">+限位</span>
+                        <span class="flag" data-flag="fault">故障码 0</span>
+                        <button class="btn-mini" data-role="reset" type="button" hidden>复位</button>
+                      </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="axis-ctl">
+                      <div class="ctl-pair">
+                        <button class="btn-m en on" data-role="en" type="button">失能</button>
+                        <button class="btn-m" data-role="home" data-lock type="button">回零</button>
+                      </div>
+                      <div class="jog-row" data-lock>
+                        <button class="btn-jog" data-role="jogMinus" type="button"><i class="chev">‹</i>Y2−</button>
+                        <button class="mode-tog" data-role="mode" type="button" title="点击切换 相对 / 绝对">相对</button>
+                        <button class="btn-jog" data-role="jogPlus" type="button">Y2+<i class="chev">›</i></button>
+                      </div>
+                      <div class="param-row" data-lock>
+                        <label class="field"><span class="fl">步进</span><span class="input-wrap"><input data-role="step" type="text" inputmode="decimal" value="1.0" aria-label="右Y轴步进"><i>mm</i></span></label>
+                        <label class="field"><span class="fl">速度</span><span class="input-wrap"><input data-role="speed" type="text" inputmode="decimal" value="100.0" aria-label="右Y轴速度"><i>mm/s</i></span></label>
+                      </div>
+                      <div class="auto-row">
+                        <label class="time-f" data-lock><span class="fl">停止时间</span><span class="input-wrap"><input data-role="stopTime" type="text" inputmode="decimal" value="500.0" aria-label="右Y轴停止时间"><i>ms</i></span></label>
+                        <button class="btn-m btn-auto" data-role="auto" data-lock type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg><span>自动运行</span></button>
+                      </div>
+                    </div>
+                  </section>
+
+                </div>
+
+                <!-- 下排：2 张简洁轴卡 -->
+                <div class="axis-row bottom">
+
+                  <!-- X轴 -->
+                  <section class="card axis-card simple" data-axis="x" data-anno="③ 简洁轴卡：左读数面板 + 右控制列（X / Z 无自动运行）">
+                    <div class="axis-head">
+                      <div class="axis-title">X轴</div>
+                      <span class="spacer"></span>
+                      <span class="mini-chip" data-role="homed">已回零</span>
+                      <span class="state-pill on" data-role="pill"><i class="dot"></i><span>已使能</span></span>
+                    </div>
+                    <div class="pos-tile">
+                      <div class="pos-blk">
+                        <span class="pos-label">当前位置</span>
+                        <div class="pos-val"><span data-role="pos">3.77</span><small>mm</small></div>
+                      </div>
+                      <div class="tile-flags">
+                        <span class="flag" data-flag="neg">−限位</span>
+                        <span class="flag" data-flag="pos">+限位</span>
+                        <span class="flag" data-flag="fault">故障码 0</span>
+                        <button class="btn-mini" data-role="reset" type="button" hidden>复位</button>
+                      </div>
+                    </div>
+                    <div class="axis-ctl">
+                      <div class="ctl-pair">
+                        <button class="btn-m en on" data-role="en" type="button">失能</button>
+                        <button class="btn-m" data-role="home" data-lock type="button">回零</button>
+                      </div>
+                      <label class="field" data-lock><span class="fl">步进</span><span class="input-wrap"><input data-role="step" type="text" inputmode="decimal" value="1.0" aria-label="X轴步进"><i>mm</i></span></label>
+                      <div class="jog-row" data-lock>
+                        <button class="btn-jog" data-role="jogMinus" type="button"><i class="chev">‹</i>X−</button>
+                        <button class="btn-jog" data-role="jogPlus" type="button">X+<i class="chev">›</i></button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- Z轴 -->
+                  <section class="card axis-card simple" data-axis="z" data-anno="③ Z轴（与 X 轴同构，吃满 834px，无左下空洞）">
+                    <div class="axis-head">
+                      <div class="axis-title">Z轴</div>
+                      <span class="spacer"></span>
+                      <span class="mini-chip" data-role="homed">已回零</span>
+                      <span class="state-pill on" data-role="pill"><i class="dot"></i><span>已使能</span></span>
+                    </div>
+                    <div class="pos-tile">
+                      <div class="pos-blk">
+                        <span class="pos-label">当前位置</span>
+                        <div class="pos-val"><span data-role="pos">0.08</span><small>mm</small></div>
+                      </div>
+                      <div class="tile-flags">
+                        <span class="flag" data-flag="neg">−限位</span>
+                        <span class="flag" data-flag="pos">+限位</span>
+                        <span class="flag" data-flag="fault">故障码 0</span>
+                        <button class="btn-mini" data-role="reset" type="button" hidden>复位</button>
+                      </div>
+                    </div>
+                    <div class="axis-ctl">
+                      <div class="ctl-pair">
+                        <button class="btn-m en on" data-role="en" type="button">失能</button>
+                        <button class="btn-m" data-role="home" data-lock type="button">回零</button>
+                      </div>
+                      <label class="field" data-lock><span class="fl">步进</span><span class="input-wrap"><input data-role="step" type="text" inputmode="decimal" value="1.0" aria-label="Z轴步进"><i>mm</i></span></label>
+                      <div class="jog-row" data-lock>
+                        <button class="btn-jog" data-role="jogMinus" type="button"><i class="chev">‹</i>Z−</button>
+                        <button class="btn-jog" data-role="jogPlus" type="button">Z+<i class="chev">›</i></button>
+                      </div>
+                    </div>
+                  </section>
+
+                </div>
+              </div>
+
+              <!-- 右侧控制台：392px 固定，不滚动 -->
+              <aside class="console" aria-label="舵机与操作前提">
+
+                <!-- ④ 舵机角度 -->
+                <section class="card servo-read" data-anno="④ 舵机角度：读数 + 0–180° 刻度尺（0–90° 高亮）">
+                  <div class="metrics-head">
+                    <div class="sec-title">舵机角度</div>
+                    <span class="pill pill-ok"><i class="dot"></i>反馈有效</span>
+                  </div>
+                  <div class="servo-main-wrap">
+                    <div class="servo-main">
+                      <div class="servo-val"><span id="servoVal">90.0</span><small>°</small></div>
+                      <div class="servo-cap"><b>当前角度</b></div>
+                    </div>
+                    <div class="gauge" id="gauge" aria-hidden="true"></div>
+                    <div class="gauge-cap"><span>控制范围 <b>0–90°</b></span><span>反馈刻度 <b>0–180°</b></span></div>
+                  </div>
+                </section>
+
+                <!-- ⑤ 舵机控制 -->
+                <section class="card servo-ctl" data-anno="⑤ 舵机控制：高 / 低角度预设 + 步进增减">
+                  <div class="sec-title">舵机控制</div>
+                  <div class="servo-body">
+                    <div class="preset-row">
+                      <button class="btn-preset" data-set="90" type="button"><span>高角度</span><b>90°</b></button>
+                      <button class="btn-preset" data-set="0" type="button"><span>低角度</span><b>0°</b></button>
+                    </div>
+                    <div class="nudge-row">
+                      <button class="btn-nudge" id="servoDec" type="button" aria-label="减小角度">−</button>
+                      <label class="input-wrap nudge-input"><span class="il">步进</span><input id="servoStep" type="text" inputmode="decimal" value="1.0" aria-label="舵机角度步进"><i>°</i></label>
+                      <button class="btn-nudge" id="servoInc" type="button" aria-label="增大角度">+</button>
+                    </div>
+                    <p class="hint">按步进值增减角度，超出 0–90° 自动限幅</p>
+                  </div>
+                </section>
+
+                <!-- ⑥ 操作前提 -->
+                <section class="card interlock" data-anno="⑥ 操作前提（三条既有联锁，只读）">
+                  <div class="sec-title">操作前提</div>
+                  <div class="il-list">
+                    <div class="il-item"><em>1</em><div><b>使能</b><span>点动、回零、自动运行前，轴须先使能</span></div></div>
+                    <div class="il-item"><em>2</em><div><b>主轴回零</b><span>左 / 右Y轴点动前，主轴须已回零</span></div></div>
+                    <div class="il-item"><em>3</em><div><b>30 mm</b><span>左 / 右Y轴回零前，主轴位置须 ≤ 30 mm</span></div></div>
+                  </div>
+                </section>
+
+              </aside>
+            </div>
+
+            <!-- ⑦ 底部操作栏（常驻） -->
+            <footer class="command-dock" data-anno="⑦ 底栏常驻：状态摘要 + 调试测试按钮 1–4">
+              <div class="dock-status">
+                <div class="status-line" id="statusLine" data-tone="ok">
+                  <span class="status-cap">当前状态</span>
+                  <i class="pulse"></i>
+                  <b id="statusText">设备已使能 · 待机</b>
+                </div>
+                <div class="status-sub" id="statusSub">5 / 5 轴已使能 · 自动运行 0 路 · 无故障</div>
+              </div>
+              <div class="dock-actions">
+                <span class="dock-cap">调试</span>
+                <button class="btn-ghost" type="button">测试按钮1</button>
+                <button class="btn-ghost" type="button">测试按钮2</button>
+                <button class="btn-ghost" type="button">测试按钮3</button>
+                <button class="btn-ghost" type="button">测试按钮4</button>
+              </div>
+            </footer>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 5ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:38:47</span>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>对应现状：控制与状态左右分屏、左下空洞与下排卡片大片留白、故障码 0 也标红、全部按钮同尺寸无主次</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（基线截图 + 代码证据）</h3>
+      <p>左「轴控制」上排 3 张宽卡（左Y / 主轴 / 右Y）每张 6 行、行距 <code>setSpacing(30)</code>；下排仅 3 张 3/4 宽卡（X / Z / 舵机）且<b>左下角空一格</b>，内容只占约 200px，卡片被拉到约 700px 高，下方大片空白。</p>
+      <p><b>控制与状态分屏</b>：左 6 卡只放按钮 / 输入，位置、限位、故障码、复位全在右「轴状态」4 卡——按 Y1+ 要跨屏看 Y1 的位置与限位。右栏「复位」回调为空实现（<code>qDebug</code>），Y2 / Z 行还是 <code>QLabel("复位")</code> 占位；「当前角度」被推到右下卡片最底部。</p>
+      <p><b>颜色与层级</b>：所有故障码 <code>0</code> 都是红框红字（正常态也像报警）；使能 / 回零 / 点动 / 相对绝对 / 自动运行 / 舵机预设全部同尺寸描边或实底，无主次；自动运行与点动同尺寸相邻；「停止时间ms」标签贴输入框无间距。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：顶总览 + 左轴卡 + 右舵机 / 前提 + 底栏</h3>
+      <p>沿用曲线校准 / 精度测试同一骨架：<b>44px 顶条</b>（「轴总览」把原右栏 4 张轴状态卡压成 6 个执行机构的 名称 + 状态 + 实时位置）→ 左区 <b>上排 3 张全功能轴卡</b>（左Y / 主轴 / 右Y，270×267）+ <b>下排 2 张简洁轴卡</b>（X / Z，411×267）→ 右栏固定 <b>392px</b> 三卡（舵机角度 → 舵机控制 → 操作前提）→ 底部 <b>60px 常驻栏</b>（状态摘要 + 调试测试按钮 1–4）。</p>
+      <p>每张轴卡自带「当前位置 + 限位 + 故障码 + 回零 / 使能」读数带，读数与控制同卡。实测（<code>__audit()</code>）：1366×768 上排 <code>270×267 ×3</code>、下排 <code>411×267 ×2</code>、右栏三卡 <code>181 / 181 / 165</code>；1920×1080 上排 <code>455×423 ×3</code>、下排 <code>688×423 ×2</code>、右栏三卡 <code>288 / 288 / 262</code>；两档 4 个状态演示均<b>零滚动、零裁切</b>。1920 档通过 <code>.stage.hd</code> 只放大卡片内字号与触控高度（骨架与令牌不变），下排左读数面板、右控制列各自居中成组，不再空白堆叠。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>信息层级与可读性</h3>
+      <p>位置读数是每卡最大字号（Bahnschrift 等宽数位，上排 24px / 下排 28px），小数位沿用原格式：主轴 <code>0.0000</code>、Y 轴 <code>42.000</code>、X / Z <code>3.77 / 0.08</code>、舵机 <code>90.0°</code>；位置色由仪表青改回 <code>--fg</code>，只让数字本身说话。</p>
+      <p>限位与故障码做成带文字的小徽标：正常态中性灰（<b>故障码 0 不再发红</b>），限位触发 / 故障码非 0 才切 <code>--error</code> 红并保留文字与圆点（颜色 + 文字双编码）。状态胶囊三态：已使能（success）/ 未使能（中性）/ 故障（error）；表头加只读「已回零 / 未回零」徽标（取状态字 <code>HomedInit</code>）。</p>
+      <p>舵机从「左下控制卡 + 右下大片空卡」改为右栏独立仪表：42px 当前角度 + 0–180° 刻度尺（<b>0–90° 控制范围高亮</b>，取自 <code>SERVO_ANGLE_MIN/MAX</code> 与反馈上限 <code>INFO_S_VA 0–1800</code>）+ 高 / 低角度预设（90° / 0°）+ 步进增减。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>操作与状态反馈</h3>
+      <p>轴卡自上而下：读数带 → <b>使能 / 回零</b> → <b>点动三件套</b>（Y1− / 相对·绝对 / Y1+）→ <b>步进 · 速度</b> → <b>停止时间 · 自动运行</b>。相对 / 绝对二态切换放在点动正中，绝对态切 <code>--warning</code> 琥珀色（绝对模式下点动 = 走到 ±步进 的目标位置，风险更高）。</p>
+      <p>自动运行：待机「▶ 自动运行」次按钮 → 运行中切红描边「■ 停止」并给卡片加 accent 描边，底栏同步「自动运行中 · 左Y轴」。未使能时除「使能」外的控件统一压到 34% 并禁点（与代码 <code>updateModuleControlButtonsState</code> 一致）；故障时故障码徽标变红、卡片描边变红并在旁出现「复位」。</p>
+      <p>调试按钮收进底栏右侧 ghost 样式，不再占用 150px 高的底部通栏；所有按钮补全 hover / active 反馈，禁用态无手势。</p>
+    </article>
+  </div>
+  <p class="notes-todo"><b>待业务确认：</b>① 使能按钮文案建议随状态切换（未使能显示「使能」、已使能显示「失能」），原按钮固定「Y1使能」点击为切换；如不允许改文案可保留固定文案。② 表头「已回零 / 未回零」取状态字 <code>statusBits.HomedInit</code>，现有代码只用于联锁校验、界面未显示。③ 故障态「复位」按钮原回调为空实现（<code>qDebug</code>），Y2 / Z 行为 <code>QLabel</code> 占位；本稿放在故障码徽标旁，待业务接线。④ 位置小数位（主轴 4 / Y 3 / X·Z 2 / 舵机 1）沿用原显示格式；位置色由 teal 改为 <code>--fg</code>。⑤ 舵机反馈可到 180°（<code>INFO_S_VA 0~1800</code>），下发角度限幅 0–90°，刻度尺按此绘制；若控制板上报值超出 180° 请业务补充处理。</p>
+  <p class="notes-ref"><b>参考设计原则：</b>Sienci《Using gSender — Jogging and Presets》（十字点动盘、X−/X+ 成对、步进与速度预设、停止键居中） · Duet3D《Duet Web Control Manual — Machine Movement》（每轴独立回零 + 步进移动、轴状态与移动同一区域） · 汇川《SV660N 系列伺服调试手册》/ 驱动调试平台（伺服 ON → 正反转点动、JOG 状态） · TDL《ISA-101 HMI: Display Levels, Style Guide》（正常态安静，异常才用色，颜色不作唯一标识） · PLC Programming IO《HMI Design Best Practices》（状态色语义表：正常灰 / 故障红 / 警告琥珀 / 手动蓝 / 目标青） · Softwell《HMI Screen Design Best Practices》（右侧上下文面板、状态带单位、红绿双编码） · 前两张视觉源稿《曲线校准界面重设计.html》《精度测试界面重设计.html》（同骨架、同令牌、同组件）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：窗口尺寸切换 / 舵机刻度尺 / 交互演示 / 状态演示 / 标注开关 / 自检
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放 ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+  var KEYS = ['y1', 'm', 'y2', 'x', 'z'];
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    var avail = document.documentElement.classList.contains('shot-mode') ? cur.w : inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+  }
+
+  /* ---------- 数据 ---------- */
+  var DEFAULT = {
+    y1: { name: '左Y轴', dec: 3, pos: 42.000, enabled: true, homed: true, fault: 0, negLimit: false, posLimit: false, mode: 'rel', auto: false },
+    m:  { name: '主轴',  dec: 4, pos: 0.0000, enabled: true, homed: true, fault: 0, negLimit: false, posLimit: false, mode: 'rel', auto: false },
+    y2: { name: '右Y轴', dec: 3, pos: 42.000, enabled: true, homed: true, fault: 0, negLimit: false, posLimit: false, mode: 'rel', auto: false },
+    x:  { name: 'X轴',   dec: 2, pos: 3.77,   enabled: true, homed: true, fault: 0, negLimit: false, posLimit: false, mode: 'rel', auto: false },
+    z:  { name: 'Z轴',   dec: 2, pos: 0.08,   enabled: true, homed: true, fault: 0, negLimit: false, posLimit: false, mode: 'rel', auto: false }
+  };
+  var axes = {};
+  var servo = { angle: 90.0, step: 1.0 };
+  var stateIdx = 0;
+
+  function cloneAxes(){
+    var o = {};
+    KEYS.forEach(function(k){ o[k] = Object.assign({}, DEFAULT[k]); });
+    return o;
+  }
+  function card(k){ return stage.querySelector('.axis-card[data-axis="' + k + '"]'); }
+  function ovItem(k){ return stage.querySelector('.ov-item[data-ov="' + k + '"]'); }
+  function fmt(v, dec){ return Number(v).toFixed(dec); }
+
+  /* ---------- 渲染：轴卡 + 顶条 ---------- */
+  function renderAxis(k){
+    var a = axes[k], c = card(k), o = ovItem(k);
+    if (!c) return;
+    c.dataset.enabled = a.enabled ? '1' : '0';
+    c.dataset.fault = a.fault > 0 ? '1' : '0';
+    c.classList.toggle('running', !!a.auto);
+
+    c.querySelector('[data-role="pos"]').textContent = fmt(a.pos, a.dec);
+    var homed = c.querySelector('[data-role="homed"]');
+    homed.textContent = a.homed ? '已回零' : '未回零';
+
+    var pill = c.querySelector('[data-role="pill"]');
+    var stText, stCls, ovText, ovCls;
+    if (a.fault > 0){ stText = '故障'; stCls = 'err'; ovText = '故障'; ovCls = 'err'; }
+    else if (a.enabled){ stText = '已使能'; stCls = 'on'; ovText = '已使能'; ovCls = 'ok'; }
+    else { stText = '未使能'; stCls = 'off'; ovText = '未使能'; ovCls = 'off'; }
+    pill.className = 'state-pill ' + stCls;
+    pill.querySelector('span').textContent = stText;
+
+    c.querySelector('[data-flag="neg"]').classList.toggle('on', !!a.negLimit);
+    c.querySelector('[data-flag="pos"]').classList.toggle('on', !!a.posLimit);
+    var ff = c.querySelector('[data-flag="fault"]');
+    ff.classList.toggle('on', a.fault > 0);
+    ff.textContent = '故障码 ' + a.fault;
+    var rst = c.querySelector('[data-role="reset"]');
+    if (rst) rst.hidden = !(a.fault > 0);
+
+    var en = c.querySelector('[data-role="en"]');
+    en.classList.toggle('on', a.enabled);
+    en.innerHTML = a.enabled ? '失能' : '<i class="dot"></i><span>使能</span>';
+
+    var mode = c.querySelector('[data-role="mode"]');
+    if (mode){
+      var abs = (a.mode === 'abs');
+      mode.textContent = abs ? '绝对' : '相对';
+      mode.classList.toggle('abs', abs);
+    }
+
+    var au = c.querySelector('[data-role="auto"]');
+    if (au){
+      au.classList.toggle('running', !!a.auto);
+      au.innerHTML = a.auto
+        ? '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.4" fill="currentColor"/></svg><span>停止</span>'
+        : '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg><span>自动运行</span>';
+    }
+
+    if (o){
+      o.querySelector('.st').className = 'st ' + ovCls;
+      o.querySelector('.st span').textContent = ovText;
+      o.querySelector('.v').innerHTML = fmt(a.pos, a.dec) + '<i>mm</i>';
+    }
+  }
+
+  /* ---------- 渲染：舵机读数 + 刻度尺 ---------- */
+  function buildGauge(){
+    var g = document.getElementById('gauge');
+    if (!g) return;
+    var html = '<div class="gauge-track"><i class="gauge-band"></i><i class="gauge-fill" id="gaugeFill"></i></div>'
+             + '<i class="gauge-mark" id="gaugeMark"></i>';
+    for (var a = 0; a <= 180; a += 30){
+      var major = (a % 90 === 0);
+      html += '<i class="gauge-tick' + (major ? ' major' : '') + '" style="left:' + (a / 180 * 100) + '%"></i>';
+    }
+    html += '<span class="gauge-lab" style="left:0; transform:none">0°</span>';
+    html += '<span class="gauge-lab" style="left:50%">90°</span>';
+    html += '<span class="gauge-lab" style="right:0; left:auto; transform:none">180°</span>';
+    g.innerHTML = html;
+  }
+  function renderServo(){
+    document.getElementById('servoVal').textContent = servo.angle.toFixed(1);
+    var pct = Math.max(0, Math.min(180, servo.angle)) / 180 * 100;
+    var gf = document.getElementById('gaugeFill');
+    var gm = document.getElementById('gaugeMark');
+    if (gf) gf.style.width = pct + '%';
+    if (gm) gm.style.left = pct + '%';
+    document.getElementById('servoStep').value = servo.step.toFixed(1);
+    var o = ovItem('servo');
+    if (o) o.querySelector('.v').innerHTML = servo.angle.toFixed(1) + '<i>°</i>';
+  }
+  function setServo(v){
+    if (!isFinite(v)) return;
+    servo.angle = Math.max(0, Math.min(90, Math.round(v * 10) / 10));
+    renderServo();
+  }
+
+  /* ---------- 渲染：底栏状态摘要 ---------- */
+  function updateDock(){
+    var en = 0, au = 0, fault = 0, lim = 0, faultName = '', autoName = '';
+    KEYS.forEach(function(k){
+      var a = axes[k];
+      if (a.enabled) en++;
+      if (a.auto){ au++; if (!autoName) autoName = a.name; }
+      if (a.fault > 0){ fault++; if (!faultName) faultName = a.name; }
+      if (a.negLimit || a.posLimit) lim++;
+    });
+    var tone, main;
+    if (fault > 0){ tone = 'err'; main = '存在故障 · ' + faultName; }
+    else if (au > 0){ tone = 'run'; main = '自动运行中 · ' + autoName; }
+    else if (en === 0){ tone = 'idle'; main = '设备未使能 · 待机'; }
+    else { tone = 'ok'; main = '设备已使能 · 待机'; }
+    document.getElementById('statusLine').dataset.tone = tone;
+    document.getElementById('statusText').textContent = main;
+    var parts = [en + ' / 5 轴已使能', '自动运行 ' + au + ' 路', fault > 0 ? ('故障 ' + fault) : '无故障'];
+    if (lim > 0) parts.push('限位触发 ' + lim);
+    document.getElementById('statusSub').textContent = parts.join(' · ');
+  }
+
+  function renderAll(){
+    KEYS.forEach(renderAxis);
+    renderServo();
+    updateDock();
+  }
+
+  /* ---------- 状态演示：0 待机 / 1 自动运行 / 2 故障·未使能·限位 / 3 全部未使能 ---------- */
+  function applyState(idx){
+    stateIdx = ((idx % 4) + 4) % 4;
+    axes = cloneAxes();
+    servo.angle = 90.0;
+    if (stateIdx === 1){
+      axes.y1.auto = true;
+      axes.y1.pos = 43.000;
+    } else if (stateIdx === 2){
+      axes.m.fault = 12;
+      axes.y1.enabled = false;
+      axes.y1.homed = false;
+      axes.y1.negLimit = true;
+    } else if (stateIdx === 3){
+      KEYS.forEach(function(k){ axes[k].enabled = false; axes[k].homed = false; });
+    }
+    renderAll();
+  }
+
+  /* ---------- 交互（仅演示反馈，不接业务） ---------- */
+  KEYS.forEach(function(k){
+    var c = card(k);
+    if (!c) return;
+    c.addEventListener('click', function(e){
+      var t = e.target.closest ? e.target.closest('[data-role]') : null;
+      if (!t || !c.contains(t)) return;
+      var role = t.dataset.role, a = axes[k];
+      if (role === 'en'){
+        a.enabled = !a.enabled;
+        if (!a.enabled) a.auto = false;
+      } else if (role === 'home'){
+        if (!a.enabled) return;
+        a.pos = 0;
+        a.homed = true;
+      } else if (role === 'mode'){
+        if (!a.enabled) return;
+        a.mode = (a.mode === 'rel') ? 'abs' : 'rel';
+      } else if (role === 'jogMinus' || role === 'jogPlus'){
+        if (!a.enabled) return;
+        var stepEl = c.querySelector('[data-role="step"]');
+        var step = parseFloat(stepEl.value);
+        if (!isFinite(step)) step = 0;
+        var sign = (role === 'jogMinus') ? -1 : 1;
+        a.pos = (a.mode === 'abs') ? sign * step : a.pos + sign * step;
+      } else if (role === 'auto'){
+        if (!a.enabled) return;
+        a.auto = !a.auto;
+      } else if (role === 'reset'){
+        a.fault = 0;
+      } else {
+        return;
+      }
+      renderAxis(k);
+      updateDock();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-preset'), function(b){
+    b.addEventListener('click', function(){ setServo(parseFloat(b.dataset.set)); });
+  });
+  document.getElementById('servoDec').addEventListener('click', function(){
+    setServo(servo.angle - servo.step);
+  });
+  document.getElementById('servoInc').addEventListener('click', function(){
+    setServo(servo.angle + servo.step);
+  });
+  document.getElementById('servoStep').addEventListener('change', function(){
+    var s = parseFloat(this.value);
+    if (isFinite(s) && s > 0) servo.step = s;
+    renderServo();
+  });
+
+  /* ---------- 尺寸切换 ---------- */
+  var segBtns = document.querySelectorAll('.seg-btn');
+  function setSize(w, h){
+    cur = { w: w, h: h };
+    segBtns.forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.w, 10) === w && parseInt(b.dataset.h, 10) === h); });
+    stage.classList.toggle('hd', h >= 1000);
+    fitStage();
+  }
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){ setSize(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10)); });
+  });
+
+  /* ---------- 标注开关 ---------- */
+  var annoBtn = document.getElementById('annoBtn');
+  function setAnno(on){
+    stage.classList.toggle('show-anno', on);
+    annoBtn.classList.toggle('on', on);
+  }
+  annoBtn.addEventListener('click', function(){ setAnno(!stage.classList.contains('show-anno')); });
+
+  /* ---------- 状态演示按钮 ---------- */
+  document.getElementById('stateBtn').addEventListener('click', function(){ applyState(stateIdx + 1); });
+
+  /* ---------- 自检 ---------- */
+  window.__audit = function(){
+    function m(el){
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth };
+    }
+    var cards = Array.prototype.map.call(document.querySelectorAll('.axis-card'), function(c){
+      var r = c.getBoundingClientRect();
+      return { axis: c.dataset.axis, w: Math.round(r.width), h: Math.round(r.height), sh: c.scrollHeight, ch: c.clientHeight, sw: c.scrollWidth, cw: c.clientWidth };
+    });
+    var con = document.querySelector('.console');
+    var conCards = Array.prototype.map.call(con.children, function(c){
+      var r = c.getBoundingClientRect();
+      return { cls: c.className, h: Math.round(r.height), sh: c.scrollHeight, ch: c.clientHeight, sw: c.scrollWidth, cw: c.clientWidth };
+    });
+    var strip = document.querySelector('.spec-strip');
+    var ovs = Array.prototype.map.call(document.querySelectorAll('.ov-item'), function(c){
+      return { ov: c.dataset.ov, w: Math.round(c.getBoundingClientRect().width), sw: c.scrollWidth, cw: c.clientWidth };
+    });
+    var dock = document.querySelector('.command-dock');
+    var sb = document.querySelector('.statusbar');
+    var clipped = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.stage .axis-head, .stage .pos-val, .stage .flag, .stage .btn-m, .stage .btn-jog, .stage .mode-tog, .stage .btn-preset, .stage .hint, .stage .il-item, .stage .gauge-cap, .stage .status-line, .stage .status-sub, .stage .ov-item, .stage .servo-main'), function(el){
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1){
+        clipped.push((el.className || el.tagName) + ' | ' + (el.dataset.role || el.textContent.trim().slice(0, 8)) + ' | ' + el.scrollWidth + '>' + el.clientWidth + ' / ' + el.scrollHeight + '>' + el.clientHeight);
+      }
+    });
+    return JSON.stringify({
+      stage: { w: stage.clientWidth, h: stage.clientHeight },
+      page: m(document.querySelector('.page')),
+      workspace: m(document.querySelector('.workspace')),
+      axisArea: m(document.querySelector('.axis-area')),
+      cards: cards,
+      console: { h: con.clientHeight, sh: con.scrollHeight, cards: conCards },
+      strip: { h: strip.clientHeight, sw: strip.scrollWidth, cw: strip.clientWidth, items: ovs },
+      dock: { h: dock.clientHeight, sh: dock.scrollHeight, sw: dock.scrollWidth, cw: dock.clientWidth },
+      statusbar: { h: sb.clientHeight, sw: sb.scrollWidth, cw: sb.clientWidth },
+      clipped: clipped,
+      flagGrids: Array.prototype.map.call(document.querySelectorAll('.axis-card .flag-grid, .axis-card .tile-flags'), function(g){
+        return { axis: g.closest('.axis-card').dataset.axis, h: g.clientHeight, w: g.clientWidth, sw: g.scrollWidth };
+      }),
+      overConsole: (function(){
+        var out = [];
+        Array.prototype.forEach.call(document.querySelectorAll('.console *'), function(el){
+          if (el.scrollWidth > el.clientWidth + 1) out.push((el.className || el.tagName) + ' ' + el.scrollWidth + '>' + el.clientWidth);
+        });
+        return out;
+      })(),
+      bodyOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    });
+  };
+
+  /* ---------- 初始参数（?w=1920&h=1080&state=1&anno=1&shot=1&audit=1） ---------- */
+  var params = {};
+  location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(m0, k, v){ params[k] = v; });
+  if (params.shot === '1') document.documentElement.classList.add('shot-mode');
+  if (params.w && params.h) cur = { w: parseInt(params.w, 10), h: parseInt(params.h, 10) };
+  var initState = (params.state !== undefined) ? parseInt(params.state, 10) : 0;
+  if (isNaN(initState)) initState = 0;
+
+  buildGauge();
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+  setSize(cur.w, cur.h);
+  applyState(initState);
+  if (params.anno === '1') setAnno(true);
+  if (params.audit === '1') document.title = 'AUDIT:' + window.__audit();
+})();
+</script>
+</body>
+</html>
