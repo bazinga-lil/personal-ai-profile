@@ -3,7 +3,7 @@ type: project
 title: LMS 上位机（LMS 纠偏上位机）
 description: LMS 纠偏上位机的日常维护、功能更新与数据问题修复档案（含仓库、技术栈与提交状态）；涉及该项目时读
 status: maintaining
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # LMS 上位机（LMS 纠偏上位机）
@@ -29,6 +29,8 @@ updated: 2026-12-24
 
 - **代码规范 v1.0（2026-12-24，仅归档 AI 档案 `projects/lms-host-app/CODE_STYLE.md`，不入项目仓库）**：参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写（10 章 + 附录 A/B/C）——文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志（`DrvLogQ` → glog）/ 界面（43 令牌、`:pressed` P1–P6、G1–G10、信息暴露边界）/ 自动校验；含实测基线（`f803163`：235 个手写源文件、43 令牌、41 个 QSS、`NULL` 43 处、`SIGNAL/SLOT` 0 处）与存量整改清单
 
+- **曲线校准页布局改版 HTML 视觉源稿（2026-12-25，仅归档 AI 档案 `projects/lms-host-app/Docs/UI设计规范/HTML源稿/曲线校准界面重设计.html`，不入项目目录）**：针对「右边显示不全、要滚轮上下翻」——代码定位：右栏 `calibrationInfoScroll` 定宽 340–420px + 内容 `minimumHeight 860`，默认 1366×768 窗口可用高约 640px 必出滚动条；停止/启动与状态「光轴对准中…」在滚动区最底部被挤出视口，18px+1px 字距的型号名输入框被滚动条占位裁切。改版为「左图右控 + 顶部 44px 型号参数横条 + 右侧 392px 固定三卡（身份条 / 感测头与序列号名称 / 2×2 拟合数值卡）+ 底部 60px 常驻操作栏（状态 + 进度 + 电机控制 / 使能 / 复位 + 停止 / 启动）」；1366×768 实测右栏三卡 546px = 可用高、零溢出，1920×1080 弹性拉伸；源稿支持 1366/1920 切换、布局标注、状态演示；在线稿已发布（`app_17mmta4v0pe`）；尚未改 Qt 工程代码
+
 ## 下一步
 
 - **【进行中 · 2026-12-24 已开工】** 已提交 2 个 commit：`f803163` 阶段 0R（43 令牌、`bui_common.qss`、标题栏/侧栏/状态栏/消息框/输入框/菜单/图表/设置项对齐 LDS，全量令牌改名）；`724c02f` 第 1/3/4/6/7/8 页对齐 LDS 并补按下反馈（校准页 `buttonMotorEN` 改 `motorState` 动态属性、测试页实底状态块、数据库头部 10px accent 条、电机页 Enable/RelativeAbsolute/回零 pressed、登录页按下反馈与开关、设备页照 LDS）。已实机启动截图核对：深色主题、校准/测试/数据库/更改数据/电机/设置页与按下反馈（启动键按下变深）。**剩余**：第 2 页图像、第 5 页更改数据细化、第 4 页库内详情卡按 LDS 重做、第 9 页设置与公共弹窗逐页核对、浅色主题与全页 pressed 截图验收；业务未提交改动未混入。
@@ -41,6 +43,7 @@ updated: 2026-12-24
 - UI 逻辑与功能代码分离；高端工业仪器科技感；改动后必须实际运行核对界面；数据写入做幂等判断
 - UI 美化以 LDS 上位机为同风格基准（令牌名 + 值、组件形态、字体字号、圆角、状态色用法逐项照 LDS QSS；验收与 LDS 对应页并排截图），按页面逐个推进；只改 UI 层（QSS / 令牌 / 控件样式与布局常数），不改业务逻辑代码
 - 修改代码一律按《LMS_Production_System 代码规范》v1.0 执行（`projects/lms-host-app/CODE_STYLE.md`）：函数 Doxygen 注释与 `@author`、`m_`/`s_` 命名、`nullptr`/`override`/`enum class`、日志 `【类别】对象：内容`、界面只走 QSS + 43 令牌 + `:pressed` P1–P6；提交前跑规范第 10 节校验
+- UI 设计稿一律归档 AI 档案（`projects/lms-host-app/Docs/UI设计规范/`，HTML 源稿放 `HTML源稿/`），不放进 LMS 项目目录
 
 ## 经验与踩坑
 
@@ -58,7 +61,7 @@ updated: 2026-12-24
 
 - 2026 年度述职报告（第 3 条成绩）；2026 全年工作日报（邮件）
 - 工程内 `README.md`、`update_history.md`、`待修改.md`、`doc/架构与安全评估报告.md`、`doc/页面.drawio`、`doc/帮助文档/开发者文档/设置系统/设置系统说明.md`
-- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.1 对齐 LDS 同风格 + 按键按下反馈 + 可行性分析 v2.0 + 现状基线截图 `视觉稿/现状基线_20261224/`）
+- UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.1 对齐 LDS 同风格 + 按键按下反馈 + 可行性分析 v2.0 + 现状基线截图 `视觉稿/现状基线_20261224/` + 曲线校准页改版 HTML 视觉源稿 `HTML源稿/曲线校准界面重设计.html`）
 - 代码规范：`projects/lms-host-app/CODE_STYLE.md`（v1.0，2026-12-24；仅归档 AI 档案，不入项目仓库）
 
 ## 反馈记录

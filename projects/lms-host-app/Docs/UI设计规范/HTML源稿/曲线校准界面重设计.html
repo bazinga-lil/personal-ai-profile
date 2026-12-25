@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曲线校准 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 曲线校准页 ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+
+/* 型号参数横条（新增：把纵向 8 行参数平铺为 44px 横条） */
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.spec-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.spec-item{display:flex; align-items:baseline; gap:7px; padding-left:16px; border-left:1px solid #232A31; height:18px; line-height:18px;}
+.spec-item:first-child{border-left:none; padding-left:0;}
+.spec-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.spec-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.spec-item .v i{font-style:normal; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); margin-left:2px;}
+
+.workspace{flex:1; min-height:0; display:flex; gap:12px;}
+
+/* ---------- 2.4 图表区 ---------- */
+.charts{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:12px; position:relative;}
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+.chart-card{min-height:0; display:flex; flex-direction:column; padding:11px 16px 10px;}
+.chart-card.err{flex:3 1 0;}
+.chart-card.fit{flex:2 1 0;}
+.chart-head{height:24px; flex:none; display:flex; align-items:center; gap:10px; margin-bottom:2px;}
+.chart-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg); white-space:nowrap;}
+.chart-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.chart-legend{margin-left:auto; display:flex; align-items:center; gap:16px; font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.lg{display:flex; align-items:center; gap:6px; white-space:nowrap;}
+.lg .sw{width:16px; height:0; border-top:2px solid currentColor; border-radius:1px;}
+.lg .sw.blue{color:var(--chart-1);}
+.lg .sw.orange{color:var(--chart-2);}
+.lg .sw.dash{color:var(--error); border-top-style:dashed; border-top-width:2px;}
+.plot{flex:1; min-height:0; position:relative; overflow:hidden;}
+.chart-svg{display:block;}
+.chart-svg .tk{font-family:var(--font-num); font-size:11px; fill:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ---------- 2.5 右侧控制台（固定 392px，不滚动） ---------- */
+.console{width:392px; flex:none; display:flex; flex-direction:column; gap:10px; min-height:0;}
+.console .card{padding:11px 14px; display:flex; flex-direction:column;}
+
+/* 身份条 */
+.identity{flex:none;}
+.id-top{height:26px; display:flex; align-items:center; justify-content:space-between;}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+.btn-select-model{height:26px; padding:0 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12px; font-weight:500; letter-spacing:.5px; transition:all .12s;}
+.btn-select-model:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-select-model:active{background:var(--selection); transform:translateY(1px);}
+.id-chips{margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.chip{height:38px; border-radius:8px; display:flex; align-items:center; gap:7px; padding:0 10px; color:#fff; min-width:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.25);}
+.chip-t{background:var(--accent);}
+.chip-r{background:var(--success);}
+.chip-tag{flex:none; font-size:11px; font-weight:600; letter-spacing:1px; padding:2px 5px; border-radius:4px; background:rgba(255,255,255,.18); line-height:1;}
+.chip-name{font-family:var(--font-num); font-size:17px; font-weight:700; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1; padding-top:1px;}
+
+/* 感测头 + 序列号 / 名称 */
+.sensor{flex:1.35 1 auto; min-height:0;}
+.sec-title{display:flex; align-items:center; height:15px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.kv-list{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; min-height:0; margin-top:3px;}
+.kv{display:flex; align-items:baseline; justify-content:space-between; gap:10px; height:19px; line-height:19px; white-space:nowrap;}
+.kv .k{font-size:12px; color:var(--fg2); letter-spacing:.4px;}
+.kv .v{font-family:var(--font-num); font-size:13.5px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.kv .v.mono{font-family:var(--font-mono); font-size:11.5px; font-weight:500; letter-spacing:0; color:#DCE2E8;}
+.divider{height:1px; background:var(--border); margin:8px 0 7px; flex:none;}
+.fields{display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; flex:none;}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.field .fl{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px; white-space:nowrap;}
+.box{height:29px; padding:0 9px; border-radius:6px; background:var(--bg-input); border:1px solid var(--border); display:flex; align-items:center; font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:.4px; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.box.accent{color:var(--accent-h);}
+.box.input{height:31px; font-weight:500; font-size:13.5px; letter-spacing:.3px; cursor:text; transition:border-color .12s, background .12s;}
+.box.input:hover{border-color:var(--accent); background:#12161B;}
+.box.input.success{color:var(--success);}
+
+/* 拟合数据 */
+.metrics{flex:1 1 auto;}
+.metrics-head{display:flex; align-items:center; justify-content:space-between; height:20px; flex:none;}
+.result-badge{height:22px; padding:0 9px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2); font-size:12px; font-weight:600; letter-spacing:.4px; line-height:20px; white-space:nowrap;}
+.metric-grid{flex:1; margin-top:7px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; min-height:0;}
+.metric{
+  background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px;
+  padding:6px 11px 7px; display:flex; flex-direction:column; justify-content:center; gap:1px; min-height:0;
+}
+.metric .ml{font-size:11px; color:var(--fg2); letter-spacing:.5px; line-height:14px;}
+.metric .mv{display:flex; align-items:baseline; gap:4px; font-family:var(--font-num); font-size:20px; font-weight:600; line-height:24px; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.metric .mv small{font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--fg2); letter-spacing:.3px;}
+
+/* ---------- 2.6 底部操作栏（常驻，不随内容滚动） ---------- */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; max-width:430px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap;}
+.status-cap{font-size:11px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:#7C8794;}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+.progress{height:4px; border-radius:2px; background:var(--bg-elevated); overflow:hidden;}
+.progress i{display:block; height:100%; width:38%; border-radius:2px; background:linear-gradient(90deg, var(--accent), var(--accent-h)); transition:width .45s ease, background .25s;}
+.status-line[data-tone="ok"] ~ .progress i{background:var(--success);}
+.status-line[data-tone="err"] ~ .progress i{background:var(--error);}
+.status-line[data-tone="idle"] ~ .progress i{width:0% !important;}
+
+.dock-actions{display:flex; align-items:center; gap:10px; flex:none; margin-left:auto;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 16px; border-radius:6px;
+  border:1px solid transparent; font-size:13px; font-weight:600; letter-spacing:.6px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:13px; height:13px; flex:none;}
+.btn-secondary{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-secondary:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-secondary:active{background:var(--selection);}
+.btn-en{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.btn-en .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.btn-en:hover{background:var(--success); color:#0E1410;}
+.btn-en:active{background:var(--success-bg); color:var(--success);}
+.v-sep{width:1px; height:26px; background:var(--border); margin:0 4px;}
+.btn-stop{
+  width:108px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--error-bg); border-color:var(--error); color:var(--error);
+}
+.btn-stop:hover{background:var(--error); color:#fff;}
+.btn-stop:active{background:#C6433C; border-color:#C6433C; color:#fff;}
+.btn-start{
+  width:132px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  box-shadow:0 2px 10px rgba(47,129,214,.28);
+}
+.btn-start:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.btn-start:active{background:var(--accent-p); border-color:var(--accent-p);}
+
+/* ---------- 2.7 底部状态栏 24px ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-19px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .console [data-anno]::after{left:auto; right:8px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">曲线校准界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌</span>
+  </div>
+  <div class="pb-right">
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="曲线校准界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧导航 -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item active" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 曲线校准页 -->
+          <div class="page">
+
+            <!-- ① 型号参数横条 -->
+            <section class="spec-strip" data-anno="① 型号参数横条：8 项参数平铺 44px 高，原右栏 8 行文本 ≈ 120px">
+              <span class="spec-cap">型号参数</span>
+              <div class="spec-items">
+                <div class="spec-item"><span class="k">代号</span><span class="v">EB03</span></div>
+                <div class="spec-item"><span class="k">量程</span><span class="v">28<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">盲区</span><span class="v">0<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">起始</span><span class="v">54<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">终止</span><span class="v">82<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">步进</span><span class="v">0.2<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">速度</span><span class="v">50<i>mm</i></span></div>
+                <div class="spec-item"><span class="k">对光像素</span><span class="v">1537</span></div>
+              </div>
+            </section>
+
+            <div class="workspace">
+              <!-- 图表区 -->
+              <div class="charts" data-anno="⑥ 图表区：弹性占满剩余宽度，偏差 : 拟合 = 3 : 2，卡片化标题 + 图例">
+                <section class="card chart-card err">
+                  <div class="chart-head">
+                    <div class="chart-title">偏差曲线</div>
+                    <div class="chart-legend">
+                      <span class="lg"><i class="sw blue"></i>偏差 1</span>
+                      <span class="lg"><i class="sw orange"></i>偏差 2</span>
+                      <span class="lg"><i class="sw dash"></i>阈值线</span>
+                    </div>
+                  </div>
+                  <div class="plot" id="plotErr"></div>
+                </section>
+
+                <section class="card chart-card fit">
+                  <div class="chart-head">
+                    <div class="chart-title">拟合曲线</div>
+                    <div class="chart-legend">
+                      <span class="lg"><i class="sw orange"></i>拟合曲线</span>
+                    </div>
+                  </div>
+                  <div class="plot" id="plotFit"></div>
+                </section>
+              </div>
+
+              <!-- 右侧控制台：392px 固定，不滚动 -->
+              <aside class="console" aria-label="设备与拟合信息">
+
+                <!-- ② 身份条 -->
+                <section class="card identity" data-anno="② 身份条：已连接 + 切换型号 + 双型号芯片并排 38px（原两条通栏横幅 ≈ 110px）">
+                  <div class="id-top">
+                    <span class="pill pill-ok"><i class="dot"></i>已连接</span>
+                    <button class="btn-select-model" type="button">切换型号</button>
+                  </div>
+                  <div class="id-chips">
+                    <div class="chip chip-t"><span class="chip-tag">发射</span><span class="chip-name">TEST261225_3</span></div>
+                    <div class="chip chip-r"><span class="chip-tag">接收</span><span class="chip-name">TEST261225_3</span></div>
+                  </div>
+                </section>
+
+                <!-- ③ 感测头 + 序列号 / 名称 -->
+                <section class="card sensor" data-anno="③ 感测头 + 序列号 / 名称：等宽硬件 ID 单行，2×2 字段栅格">
+                  <div class="sec-title">感测头信息</div>
+                  <div class="kv-list">
+                    <div class="kv"><span class="k">版本号</span><span class="v mono">T V0.42&nbsp;&nbsp;·&nbsp;&nbsp;R V0.42</span></div>
+                    <div class="kv"><span class="k">编译日期</span><span class="v mono">T 20261116&nbsp;&nbsp;·&nbsp;&nbsp;R 20261116</span></div>
+                    <div class="kv"><span class="k">T 硬件 ID</span><span class="v mono">33432030-50145542-43003c</span></div>
+                    <div class="kv"><span class="k">R 硬件 ID</span><span class="v mono">33363035-510f3433-3f0027</span></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="fields">
+                    <label class="field"><span class="fl">发射头序列号</span><span class="box">TEST261225_3</span></label>
+                    <label class="field"><span class="fl">接收头序列号</span><span class="box accent">TEST261225_3</span></label>
+                    <label class="field"><span class="fl">写入序列号</span><span class="box input">TEST261225_3</span></label>
+                    <label class="field"><span class="fl">产品名称</span><span class="box input success">TEST261225_3</span></label>
+                  </div>
+                </section>
+
+                <!-- ④ 拟合数据 -->
+                <section class="card metrics" data-anno="④ 拟合指标：2×2 数值卡 + 结果徽标，数字 Bahnschrift 等宽数位">
+                  <div class="metrics-head">
+                    <div class="sec-title">拟合数据</div>
+                    <span class="result-badge">拟合结果 · 未完成</span>
+                  </div>
+                  <div class="metric-grid">
+                    <div class="metric"><span class="ml">真值</span><div class="mv">0.0000<small>mm</small></div></div>
+                    <div class="metric"><span class="ml">像素点</span><div class="mv">2031.4611<small>px</small></div></div>
+                    <div class="metric"><span class="ml">采集点</span><div class="mv">140</div></div>
+                    <div class="metric"><span class="ml">峰峰值</span><div class="mv">0</div></div>
+                  </div>
+                </section>
+
+              </aside>
+            </div>
+
+            <!-- ⑤ 底部操作栏（常驻） -->
+            <footer class="command-dock" data-anno="⑤ 操作底栏常驻：状态 + 进度条 + 电机控制 / 使能 / 复位 + 停止 / 启动，任何窗口高度都不滚出视口">
+              <div class="dock-status">
+                <div class="status-line" id="statusLine" data-tone="run">
+                  <span class="status-cap">当前状态</span>
+                  <i class="pulse"></i>
+                  <b id="statusText">光轴对准中…</b>
+                </div>
+                <div class="progress"><i id="progressBar" style="width:38%"></i></div>
+              </div>
+              <div class="dock-actions">
+                <button class="btn btn-secondary" type="button">电机控制</button>
+                <button class="btn btn-en" type="button"><i class="dot"></i>电机使能</button>
+                <button class="btn btn-secondary" type="button">报警复位</button>
+                <span class="v-sep"></span>
+                <button class="btn btn-stop" type="button">
+                  <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.6" fill="currentColor"/></svg>停止
+                </button>
+                <button class="btn btn-start" type="button">
+                  <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2l8.3 4.8-8.3 4.8z" fill="currentColor"/></svg>启动
+                </button>
+              </div>
+            </footer>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 5ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 09:48:47</span>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>对应 2026-12-25 截图的三个可见问题：右侧滚动、状态胶囊被裁、型号名输入框右侧被裁</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（截图 + 代码证据）</h3>
+      <p>右栏 <code>QScrollArea#calibrationInfoScroll</code> 定宽 <code>340–420px</code>，内部 <code>minimumHeight 860</code>；默认窗口 <code>1366×768</code> 时可用高约 <code>640px</code>，必出滚动条。</p>
+      <p><b>停止 / 启动</b> 与状态「光轴对准中…」在滚动区最底部，被挤出视口（截图 2 底部裁切）；型号名输入框 <code>18px + 1px 字距</code>，滚动条占位后「…_3」被裁（截图 1）。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：左图右控 + 顶条 + 底栏</h3>
+      <p>横向空间富余、纵向紧张：8 项型号参数改为顶部 <b>44px 横条</b>；右栏固定 <b>392px</b>，只留身份条 / 感测头与录入 / 拟合指标三层；操作整体移入 <b>60px 底部常驻栏</b>。</p>
+      <p>1366×768 与 1920×1080 均<b>零滚动</b>（1366×768 实测右栏三卡总高 <code>546px</code> = 可用高 <code>546px</code>，无溢出）；1024×700 最小窗口才启用兜底滚动。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>信息层级与可读性</h3>
+      <p>去掉两条 42px 通栏型号横幅（与身份重复），型号名改由身份条「发射 / 接收」双芯片主展示；多行文本标签拆为键值栅格，32 位硬件 ID 用等宽字体单行完整显示；数值统一大号数字 <b>Bahnschrift</b> + 小号单位 <code>mm / px</code>。</p>
+      <p>只读序列号（设备上报）与可编辑输入（写入序列号 / 产品名称）用底色与文字色区分，保留原语义色：接收头 <code>accent</code>、产品名称 <code>success</code>。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>操作与状态反馈</h3>
+      <p>停止（红描边）与启动（主色实底）分色防误触；电机控制 / 电机使能 / 报警复位与状态、进度条同栏常驻；保留 hover / pressed 反馈与电机使能三态（绿 / 黄 / 红）。</p>
+      <p>状态色只表达语义：绿 = 运行 / 完成、灰 = 空闲、红 = 故障；图表网格沿用 <code>#262C34</code>、曲线沿用 <code>chart-1/2</code> 令牌。</p>
+    </article>
+  </div>
+  <p class="notes-ref"><b>参考设计原则：</b>Eaton《机械设备制造商的 HMI 设计指南》（同类控件成组、留白、按钮有形状与状态色） · Siemens《HMI Design Workbook》（按使用频率与相关性排布） · Softwell《HMI Screen Design Best Practices》（右侧上下文面板放命令、60% 留白） · ABB《Operator workplace and process graphics》（左上报关键信息、按钮靠屏幕边缘）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：窗口尺寸切换 / 图表绘制 / 状态演示 / 标注开关
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放 ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    var avail = inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+    requestAnimationFrame(renderCharts);
+  }
+
+  /* ---------- 伪随机（固定种子，保证每次打开曲线一致） ---------- */
+  function seeded(seed){
+    var t = seed >>> 0;
+    return function(){
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function buildErrSeries(){
+    var rnd = seeded(20261225);
+    var n = 152, xMaxData = 27600;
+    var s1 = [], s2 = [], w1 = 0, w2 = 0;
+    for (var i = 0; i < n; i++){
+      var x = xMaxData * i / (n - 1);
+      w1 = w1 * 0.5 + (rnd() * 2 - 1) * 40;
+      w2 = w2 * 0.45 + (rnd() * 2 - 1) * 36;
+      var base = -10 + 13 * Math.sin(x / 2200) + 8 * Math.sin(x / 640);
+      var y1 = clamp(base + w1 + (rnd() * 2 - 1) * 18, -76, 86);
+      var y2 = clamp(base * 1.05 + w2 + (rnd() * 2 - 1) * 16 + 2, -70, 76);
+      s1.push([x, y1]);
+      s2.push([x, y2]);
+    }
+    return { s1: s1, s2: s2 };
+  }
+
+  function buildFitSeries(){
+    var pts = [], xMaxData = 27600;
+    for (var i = 0; i <= 40; i++){
+      var t = i / 40;
+      var x = xMaxData * t;
+      var y = 27900 * t + 260 * Math.sin(t * Math.PI);   // 近似直线的标定曲线
+      pts.push([x, y]);
+    }
+    return pts;
+  }
+
+  /* ---------- 通用折线图绘制（按容器真实像素尺寸出图） ---------- */
+  function drawChart(el, cfg){
+    if (!el) return;
+    var W = el.clientWidth, H = el.clientHeight;
+    if (W < 80 || H < 60) return;
+    var pad = { l: 48, r: 16, t: 8, b: 24 };
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    function px(v){ return pad.l + (v - cfg.xMin) / (cfg.xMax - cfg.xMin) * pw; }
+    function py(v){ return pad.t + (1 - (v - cfg.yMin) / (cfg.yMax - cfg.yMin)) * ph; }
+
+    var parts = [];
+    parts.push('<svg class="chart-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">');
+
+    cfg.xTicks.forEach(function(t){
+      var X = px(t).toFixed(1);
+      parts.push('<line x1="' + X + '" y1="' + pad.t + '" x2="' + X + '" y2="' + (H - pad.b) + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + X + '" y="' + (H - pad.b + 17) + '" text-anchor="middle" class="tk">' + t + '</text>');
+    });
+    cfg.yTicks.forEach(function(t){
+      var Y = py(t).toFixed(1);
+      parts.push('<line x1="' + pad.l + '" y1="' + Y + '" x2="' + (W - pad.r) + '" y2="' + Y + '" stroke="#262C34" stroke-width="1"/>');
+      parts.push('<text x="' + (pad.l - 9) + '" y="' + (parseFloat(Y) + 4) + '" text-anchor="end" class="tk">' + t + '</text>');
+    });
+    if (cfg.yMin < 0 && cfg.yMax > 0){
+      var Y0 = py(0).toFixed(1);
+      parts.push('<line x1="' + pad.l + '" y1="' + Y0 + '" x2="' + (W - pad.r) + '" y2="' + Y0 + '" stroke="#2E353E" stroke-width="1"/>');
+    }
+    cfg.series.forEach(function(se){
+      var d = '';
+      for (var i = 0; i < se.pts.length; i++){
+        d += (i ? ' L' : 'M') + px(se.pts[i][0]).toFixed(1) + ' ' + py(se.pts[i][1]).toFixed(1);
+      }
+      parts.push('<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="' + (se.w || 1.6) + '" stroke-linejoin="round" stroke-linecap="round"'
+        + (se.dash ? ' stroke-dasharray="' + se.dash + '"' : '') + ' opacity="' + (se.op || 1) + '"/>');
+    });
+    parts.push('</svg>');
+    el.innerHTML = parts.join('');
+  }
+
+  var errData = buildErrSeries();
+  var fitData = buildFitSeries();
+
+  function renderCharts(){
+    drawChart(document.getElementById('plotErr'), {
+      xMin: 0, xMax: 30000, yMin: -100, yMax: 100,
+      xTicks: [0, 5000, 10000, 15000, 20000, 25000, 30000],
+      yTicks: [-100, -50, 0, 50, 100],
+      series: [
+        { pts: errData.s1, color: '#0072BD', w: 1.6 },
+        { pts: errData.s2, color: '#D95319', w: 1.6 },
+        { pts: [[0, 100], [27600, 100]], color: '#F0564E', w: 1.2, dash: '6 4', op: 0.9 },
+        { pts: [[0, -100], [27600, -100]], color: '#F0564E', w: 1.2, dash: '6 4', op: 0.9 }
+      ]
+    });
+    drawChart(document.getElementById('plotFit'), {
+      xMin: 0, xMax: 30000, yMin: 0, yMax: 30000,
+      xTicks: [0, 5000, 10000, 15000, 20000, 25000, 30000],
+      yTicks: [0, 10000, 20000, 30000],
+      series: [
+        { pts: fitData, color: '#D95319', w: 1.8 }
+      ]
+    });
+  }
+
+  /* ---------- 尺寸切换 ---------- */
+  var segBtns = document.querySelectorAll('.seg-btn');
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      segBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      cur = { w: parseInt(btn.dataset.w, 10), h: parseInt(btn.dataset.h, 10) };
+      fitStage();
+    });
+  });
+
+  /* ---------- 标注开关 ---------- */
+  var annoBtn = document.getElementById('annoBtn');
+  annoBtn.addEventListener('click', function(){
+    var on = stage.classList.toggle('show-anno');
+    annoBtn.classList.toggle('on', on);
+  });
+
+  /* ---------- 状态演示 ---------- */
+  var states = [
+    { text: '光轴对准中…', tone: 'run', p: 38 },
+    { text: '正在进行拟合…', tone: 'run', p: 72 },
+    { text: '产品拟合完成!!!', tone: 'ok', p: 100 },
+    { text: '设备空闲', tone: 'idle', p: 0 },
+    { text: '错误状态', tone: 'err', p: 100 }
+  ];
+  var stateIdx = 0;
+  var statusLine = document.getElementById('statusLine');
+  var statusText = document.getElementById('statusText');
+  var progressBar = document.getElementById('progressBar');
+  document.getElementById('stateBtn').addEventListener('click', function(){
+    stateIdx = (stateIdx + 1) % states.length;
+    var st = states[stateIdx];
+    statusLine.dataset.tone = st.tone;
+    statusText.textContent = st.text;
+    progressBar.style.width = st.p + '%';
+  });
+
+  /* ---------- 启动 ---------- */
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+})();
+</script>
+</body>
+</html>
