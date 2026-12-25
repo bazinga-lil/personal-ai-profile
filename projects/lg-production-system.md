@@ -1,7 +1,7 @@
 ---
 type: project
 title: LG 上位机（LG_Production_System）
-description: SENPUM CMOS 激光测微仪产线与调试上位机的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
+description: 激光纠偏产品用户上位机（LG_Production_System，SENPUM CMOS 激光测微仪）的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
 updated: 2026-12-24
 ---
@@ -10,7 +10,7 @@ updated: 2026-12-24
 
 ## 概览
 
-- **项目说明**：SENPUM CMOS 系列激光测微仪的产线与调试上位机（当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
+- **项目说明**：激光纠偏产品的用户上位机（SENPUM CMOS 系列激光测微仪，当前 v1.3.0）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
 - **我的角色**：开发、UI 重构与功能迭代
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
 - **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）

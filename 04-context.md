@@ -2,7 +2,7 @@
 type: context
 title: 当前状态
 description: 正在做的项目、近期重点与长期目标；需要结合近况给建议时读
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # 04 · 当前状态
@@ -15,14 +15,14 @@ updated: 2026-12-24
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 纠偏上位机](projects/lms-host-app.md) | 维护中 | Qt / C++ 纠偏上位机；UI 美化 v2.1 已提交 7 个 commit（f803163→fd6d5a3，连接信息区对齐 + 型号信息自动撑高 + 选型号整行选中）；剩余全页 pressed 截图与消息框/输入框实开验收 |
+| [LMS 上位机](projects/lms-host-app.md) | 维护中 | 激光纠偏产品拟合校准平台上位机（Qt / C++）；UI 美化 v2.1 已提交 7 个 commit（f803163→fd6d5a3，连接信息区对齐 + 型号信息自动撑高 + 选型号整行选中）；剩余全页 pressed 截图与消息框/输入框实开验收 |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
-| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | SENPUM CMOS 激光测微仪产线与调试上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
+| [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | 激光纠偏产品用户上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
 
 ### 其他在办工作（暂无独立档案）
 
 - 产线测试工装：EA03 主板，EB02 发射板 / 发射电源板，EB03 发射板 / 接收主板 / JS 板 / JS POWER 板测试架；2027 推动模块化
-- LDS 上位机（LDS_Production_System，激光测距传感器生产系统）：Qt 6 / C++17 / CMake，v1.3.0；配套激光测距拟合平台（曲线拟合校准、精度测试、SQLite → MySQL 入库、Excel / PDF 报告导出）
+- LDS 上位机（LDS_Production_System）：激光测距产品拟合校准平台上位机；Qt 6 / C++17 / CMake，v1.3.0（曲线拟合校准、精度测试、SQLite → MySQL 入库、Excel / PDF 报告导出）
 - 电压电流采样板：自研电路 + 485 指令触发采集，采集间隔 500 μs → 10 μs，改版 PCB 已打板
 - 粗糙度测试设备（2026-12 启动）：临时控制箱、300×400×200 mm 基业箱方案与正投影工程图、PLC 本地脉冲轴步进控制
 

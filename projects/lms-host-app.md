@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 ## 概览
 
-- **项目说明**：LMS 纠偏上位机，用于激光纠偏拟合的数据采集与管理（工程名 `LMS_Production_System`，README 称「激光测微仪生产系统」：电机控制页面、数据库修改页面、设备历史更新记录查询、设备状态监控 / 报警 / 日志）；由我负责日常维护和功能更新
+- **项目说明**：激光纠偏产品拟合校准平台上位机，用于激光纠偏拟合的数据采集与管理（工程名 `LMS_Production_System`，README 称「激光测微仪生产系统」：电机控制页面、数据库修改页面、设备历史更新记录查询、设备状态监控 / 报警 / 日志）；由我负责日常维护和功能更新
 - **我的角色**：日常维护、功能更新、调试环境搭建与数据问题修复
 - **技术栈**：Qt 6.11.1 / C++17 / CMake（Ninja 预设）/ VS Code 调试；SQLite + MySQL 驱动（libmysql / qsqlmysql）；QCustomPlot 波形、QXlsx 报表；DrvLogQ 日志、DrvCrashMonitor 崩溃监测；源码目录 `code/{app,cfg,dbg,drv,lib,ui}`
 - **仓库**：`D:\Mine_File\Work\QT_Project\LMS_Production_System`（origin: gitcode.com/senpumCMOS/LMS_Production_System；工作分支 `faeture/LZL-重构UI`，最新提交 `fd6d5a3` 2026-12-24「型号信息按行数自动撑高不裁切，精度测试选型号弹窗整行单选」；UI 美化 v2.1 已提交 `f803163`→`724c02f`→`96f080c`→`edc5ae0`→`e1d10a2`→`7e2ae56`→`fd6d5a3` 共 7 个 commit，本地领先 `origin/faeture/LZL-重构UI`；工作区另有用户业务改动（`app_communication.*`、`aui_select_*dialog.cpp`、`aui_page_database_view.h`、`aui_status_bar.*`、`global_settings.json`、`sync_id.ini`），UI 提交时均已避开不混入）
