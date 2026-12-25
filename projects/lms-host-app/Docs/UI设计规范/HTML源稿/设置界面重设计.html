@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --chart-4:#7E2F8E; --chart-5:#77AC30; --chart-6:#4DBEEE;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+input,select{font-family:inherit;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:#7C8794; padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.pb-state{font-size:12px; color:#8D97A3; letter-spacing:.3px; white-space:nowrap; padding-right:4px;}
+.pb-state b{color:#C9D1D9; font-weight:600;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:#D5DBE2; font-size:12.5px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn:active{background:var(--selection);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px（与曲线校准 / 精度测试同款） ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:11px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:#E81123; color:#fff;}
+
+/* ---------- 2.2 主体：左导航 96px + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:11px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 页面骨架（padding 16 / gap 12 / 顶条 44） ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.spec-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.spec-item{display:flex; align-items:baseline; gap:7px; padding-left:16px; border-left:1px solid #232A31; height:18px; line-height:18px;}
+.spec-item:first-child{border-left:none; padding-left:0;}
+.spec-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.spec-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.spec-item .v.text{font-family:var(--font-ui); font-size:13px; font-weight:600; letter-spacing:.2px;}
+.spec-item .v.file{font-family:var(--font-mono); font-size:11.5px; font-weight:500; letter-spacing:0; color:#DCE2E8;}
+.spec-item.status-item{align-items:center; gap:8px; height:24px; line-height:24px;}
+.save-clock{font-family:var(--font-num); font-size:12px; color:var(--fg2); font-variant-numeric:tabular-nums; min-width:48px; text-align:right;}
+
+/* 通用组件（沿用前两页：卡片 / 标题 / 胶囊） */
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+.chart-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg); white-space:nowrap; flex:none;}
+.chart-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+.pill-warn{background:var(--warning-bg); border:1px solid var(--warning); color:var(--warning); box-shadow:0 0 12px rgba(217,160,54,.18);}
+.pill-err{background:var(--error-bg); border:1px solid var(--error); color:var(--error); box-shadow:0 0 12px rgba(240,86,78,.18);}
+.pill .dot.pulse{animation:dotBlink .9s ease-in-out infinite;}
+@keyframes dotBlink{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+/* ---------- 2.4 设置工作区：左侧分组栏 220px + 右侧内容 ---------- */
+.settings-ws{flex:1; min-height:0; display:flex; gap:12px; align-items:flex-start;}
+
+.cat-rail{
+  width:220px; flex:none; height:100%;
+  padding:12px 10px 12px; display:flex; flex-direction:column; min-height:0; overflow:hidden;
+}
+.rail-head{display:flex; align-items:center; justify-content:space-between; height:22px; padding:0 4px 8px; flex:none;}
+.rail-head span:first-child{font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px;}
+.rail-head span:last-child{font-family:var(--font-num); font-size:11.5px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+.search-box{position:relative; height:32px; flex:none; margin:0 2px 10px;}
+.search-box > svg{position:absolute; left:9px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--fg2); pointer-events:none;}
+.search-box input{
+  width:100%; height:100%; border-radius:6px; background:var(--bg-input); border:1px solid var(--border);
+  color:var(--fg); font-size:12.5px; padding:0 28px 0 29px; outline:none; letter-spacing:.2px;
+  transition:border-color .12s, box-shadow .12s;
+}
+.search-box input::placeholder{color:var(--fg2); opacity:.85;}
+.search-box input:hover{border-color:var(--border-strong);}
+.search-box input:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(47,129,214,.18);}
+.search-clear{
+  position:absolute; right:4px; top:50%; transform:translateY(-50%);
+  width:24px; height:24px; border:none; border-radius:5px; background:transparent; color:var(--fg2);
+  display:grid; place-items:center;
+}
+.search-clear:hover{background:var(--bg-hover); color:var(--fg);}
+.search-clear[hidden]{display:none;}
+.search-clear svg{width:11px; height:11px;}
+
+.cat-list{display:flex; flex-direction:column; gap:4px; flex:none;}
+.cat-item{
+  position:relative; width:100%; height:52px; flex:none;
+  display:flex; align-items:center; gap:10px; padding:0 8px 0 10px;
+  border:none; border-left:3px solid transparent; border-radius:6px;
+  background:transparent; color:var(--fg2); text-align:left;
+  transition:background .13s, color .13s, border-color .13s;
+}
+.cat-item:hover{background:var(--bg-hover); color:var(--fg);}
+.cat-item:active{background:var(--selection);}
+.cat-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.cat-ic{
+  width:26px; height:26px; flex:none; border-radius:6px;
+  background:var(--bg-elevated); border:1px solid var(--border);
+  display:grid; place-items:center; color:var(--fg2); transition:all .13s;
+}
+.cat-ic svg{width:15px; height:15px;}
+.cat-item:hover .cat-ic{border-color:var(--border-strong); color:var(--fg);}
+.cat-item.active .cat-ic{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 0 12px rgba(47,129,214,.30);}
+.cat-name{flex:1; min-width:0; font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cat-count{
+  flex:none; min-width:24px; height:18px; padding:0 5px;
+  display:grid; place-items:center; border-radius:4px;
+  background:var(--bg-elevated); border:1px solid var(--border);
+  font-family:var(--font-num); font-size:11px; font-weight:600; color:var(--fg2); font-variant-numeric:tabular-nums;
+}
+.cat-item.active .cat-count{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.16); color:#fff;}
+.cat-item .mod-dot{position:absolute; left:3px; top:8px; width:5px; height:5px; border-radius:50%; background:var(--accent-h); box-shadow:0 0 6px rgba(69,147,228,.9);}
+
+.rail-foot{
+  margin:auto -10px -12px; padding:12px 14px 13px;
+  border-top:1px solid var(--border);
+  background:rgba(0,0,0,.12); border-radius:0 0 8px 8px; flex:none;
+}
+.rail-foot-title{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--fg); letter-spacing:.4px; margin-bottom:6px;}
+.rail-foot-title svg{width:13px; height:13px; color:var(--success); flex:none;}
+.rail-foot p{font-size:11.5px; line-height:1.65; color:var(--fg2); letter-spacing:.15px;}
+.rail-file{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid #232A31;}
+.rail-file span{font-size:11.5px; color:var(--fg2); white-space:nowrap;}
+.rail-file code{font-family:var(--font-mono); font-size:10.5px; color:#D5DBE2; background:var(--bg-elevated); border:1px solid var(--border); border-radius:4px; padding:1px 5px; white-space:nowrap;}
+
+/* 右侧内容区：最大宽 1220，宽屏居中，避免表单行被拉得过长 */
+.set-main{flex:1; min-width:0; width:100%; max-width:1220px; margin:0 auto; display:flex; flex-direction:column; gap:10px;}
+.group-head{height:28px; flex:none; display:flex; align-items:center; gap:12px; min-width:0;}
+.group-desc{font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-top:1px;}
+.group-badge{
+  margin-left:auto; height:22px; padding:0 9px; border-radius:5px; flex:none;
+  background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2);
+  font-size:12px; font-weight:600; letter-spacing:.4px; line-height:20px; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.set-body{flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; overflow:hidden;}
+.set-body.searching{overflow-y:auto; padding-right:4px; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;}
+.set-body.searching::-webkit-scrollbar{width:6px;}
+.set-body.searching::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:3px;}
+
+/* ---------- 2.5 设置卡片与行 ---------- */
+.set-card{flex:none; overflow:hidden; display:flex; flex-direction:column;}
+.set-card-head{
+  height:44px; flex:none; padding:0 16px;
+  display:flex; align-items:center; gap:9px;
+  border-bottom:1px solid var(--grid-line);
+  background:rgba(255,255,255,.012);
+}
+.card-ic{
+  width:24px; height:24px; flex:none; border-radius:6px;
+  background:var(--bg-elevated); border:1px solid var(--border);
+  display:grid; place-items:center; color:var(--accent-h);
+}
+.card-ic svg{width:14px; height:14px;}
+.set-card-title{font-size:13px; font-weight:600; letter-spacing:.5px; color:var(--fg); white-space:nowrap;}
+.card-meta{margin-left:auto; font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.card-meta.warn-meta{color:var(--warning);}
+.set-card-body{display:flex; flex-direction:column;}
+
+.set-row{
+  position:relative; min-height:64px; flex:none; padding:8px 16px;
+  display:flex; align-items:center; gap:14px;
+  border-bottom:1px solid #232A31; transition:background .12s;
+}
+.set-row:last-child{border-bottom:none;}
+.set-row:hover{background:var(--hover-row);}
+.row-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.row-label-line{display:flex; align-items:center; gap:6px; min-width:0;}
+.row-label{font-size:13px; font-weight:600; color:var(--fg); letter-spacing:.3px; white-space:nowrap;}
+.row-tag{
+  flex:none; font-size:10.5px; line-height:16px; padding:0 5px; border-radius:4px;
+  background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg2);
+  white-space:nowrap; letter-spacing:.1px;
+}
+.row-tag.accent{color:var(--accent-h); border-color:rgba(69,147,228,.42); background:rgba(47,129,214,.10);}
+.row-group{
+  flex:none; font-size:10.5px; line-height:16px; padding:0 5px; border-radius:4px;
+  background:rgba(47,129,214,.14); border:1px solid rgba(47,129,214,.32); color:#9CC8F2; white-space:nowrap;
+}
+.row-desc{font-size:11.5px; line-height:15px; color:var(--fg2); letter-spacing:.15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.row-err{font-size:11px; line-height:15px; color:var(--error); letter-spacing:.1px; margin-top:1px;}
+.row-ctrl{width:168px; flex:none; display:flex; align-items:center; justify-content:flex-end; gap:6px;}
+.row-ctrl.narrow{width:168px;}
+.row-ctrl.narrow .ctl-input{width:96px;}
+.row-ctrl.wide{width:340px;}
+.row-ctrl .seg-ctl{width:168px;}
+.row-ctrl.time{width:168px;}
+
+.set-row.disabled{background:rgba(0,0,0,.12);}
+.set-row.disabled:hover{background:rgba(0,0,0,.12);}
+.set-row.disabled .row-label{color:var(--fg2);}
+.set-row.disabled .row-desc{color:var(--fg-dis);}
+.set-row.disabled .row-tag{color:var(--fg-dis); border-color:var(--grid-line); background:transparent;}
+.set-row.disabled .switch{opacity:.42; pointer-events:none;}
+.set-row.disabled .ctl-input,
+.set-row.disabled .select-wrap select{color:var(--fg-dis); background:var(--bg-base); border-color:var(--grid-line);}
+.set-row.disabled .input-unit .unit,
+.set-row.disabled .input-icon svg{color:var(--fg-dis);}
+.set-row.changed::before{
+  content:""; position:absolute; left:0; top:13px; bottom:13px; width:3px;
+  border-radius:0 2px 2px 0; background:var(--accent); box-shadow:0 0 8px rgba(47,129,214,.55);
+}
+
+/* 控件 */
+.ctl-input, .select-wrap select{
+  height:31px; width:100%; border-radius:6px;
+  background:var(--bg-input); border:1px solid var(--border);
+  color:var(--fg); font-family:var(--font-ui); font-size:12.5px; letter-spacing:.2px;
+  padding:0 10px; outline:none;
+  transition:border-color .12s, box-shadow .12s, background .12s;
+}
+.ctl-input:hover, .select-wrap select:hover{border-color:var(--accent);}
+.ctl-input:focus, .select-wrap select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(47,129,214,.18);}
+.ctl-input.invalid{border-color:var(--error); box-shadow:0 0 0 2px rgba(240,86,78,.15);}
+.ctl-input.masked{cursor:pointer; font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:2px; color:var(--fg);}
+.ctl-input.num{font-family:var(--font-num); font-size:14px; font-weight:600; letter-spacing:.4px; font-variant-numeric:tabular-nums;}
+.ctl-input::placeholder{color:var(--fg2); opacity:.8; font-family:var(--font-ui); font-size:11.5px; letter-spacing:.1px;}
+.select-wrap{position:relative; width:100%;}
+.select-wrap select{appearance:none; -webkit-appearance:none; padding-right:28px; cursor:pointer;}
+.select-wrap::after{
+  content:""; position:absolute; right:10px; top:50%; width:12px; height:12px; transform:translateY(-50%); pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA4AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.input-unit{position:relative; width:100%;}
+.input-unit .ctl-input{padding-right:34px;}
+.input-unit .unit{position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--fg2); pointer-events:none; letter-spacing:.2px; white-space:nowrap;}
+.input-icon{position:relative; width:100%;}
+.input-icon > svg{position:absolute; left:9px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--fg2); pointer-events:none;}
+.input-icon .ctl-input{padding-left:29px;}
+
+.switch{
+  position:relative; width:44px; height:24px; flex:none; border-radius:999px; padding:0;
+  background:var(--bg-elevated); border:1px solid var(--border-strong);
+  transition:background .16s, border-color .16s, box-shadow .16s;
+}
+.switch::after{
+  content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
+  background:#C7CFD8; box-shadow:0 1px 3px rgba(0,0,0,.45);
+  transition:transform .16s ease, background .16s;
+}
+.switch:hover{border-color:var(--accent);}
+.switch:active::after{transform:scale(.92);}
+.switch.on{background:var(--accent); border-color:var(--accent); box-shadow:0 0 12px rgba(47,129,214,.34);}
+.switch.on::after{transform:translateX(20px); background:#fff;}
+.switch.on:active::after{transform:translateX(20px) scale(.92);}
+.switch:disabled{cursor:default;}
+
+.seg-ctl{
+  display:flex; height:31px; border:1px solid var(--border); border-radius:6px;
+  overflow:hidden; background:var(--bg-input);
+}
+.seg-ctl button{
+  flex:1; min-width:0; border:none; background:transparent; color:var(--fg2);
+  font-size:12px; font-weight:600; letter-spacing:.4px; transition:background .12s, color .12s;
+}
+.seg-ctl button:hover{color:var(--fg); background:var(--bg-hover);}
+.seg-ctl button:active{background:var(--selection);}
+.seg-ctl button.on{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+
+/* 底部摘要条 */
+.summary-strip{
+  flex:none; min-height:68px; padding:10px 16px;
+  display:flex; align-items:center; gap:18px;
+}
+.sum-lead{flex:1; min-width:0; display:flex; align-items:center; gap:10px;}
+.sum-ic{
+  width:28px; height:28px; flex:none; border-radius:7px;
+  background:var(--bg-elevated); border:1px solid var(--border);
+  display:grid; place-items:center; color:var(--accent-h);
+}
+.sum-ic svg{width:15px; height:15px;}
+.sum-lead > div{min-width:0;}
+.sum-title{font-size:12.5px; font-weight:600; color:var(--fg); letter-spacing:.4px; line-height:18px;}
+.sum-desc{font-size:11.5px; color:var(--fg2); letter-spacing:.15px; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sum-stats{display:flex; align-items:center; flex:none;}
+.sum-stat{padding:0 14px; border-left:1px solid #232A31; display:flex; flex-direction:column; gap:2px; min-width:88px; max-width:186px;}
+.sum-stat:last-child{padding-right:0;}
+.sum-stat .sk{font-size:11px; color:var(--fg2); letter-spacing:.4px; line-height:14px; white-space:nowrap;}
+.sum-stat .sv{font-size:12.5px; font-weight:600; color:var(--fg); letter-spacing:.25px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums;}
+.sum-stat .sv.num{font-family:var(--font-num); font-size:14px; letter-spacing:.3px;}
+.sum-stat .sv.ok{color:var(--success);}
+.sum-stat .sv.off{color:var(--warning);}
+
+/* ---------- 2.6 各分组布局 ---------- */
+.db-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:stretch;}
+.db-grid .set-card{height:100%;}
+.db-grid .set-card-body{flex:1; min-height:0;}
+.db-grid .set-card-body .set-row{flex:1;}
+.card-note{
+  min-height:36px; padding:7px 16px; flex:none; border-radius:0 0 7px 7px;
+  display:flex; align-items:center; gap:8px;
+  border-top:1px solid var(--grid-line); background:rgba(0,0,0,.10);
+  font-size:11.5px; line-height:16px; color:var(--fg2); letter-spacing:.15px;
+}
+.card-note svg{width:13px; height:13px; flex:none; color:var(--accent-h);}
+.card-note b{color:var(--fg); font-weight:600;}
+
+.grid-general{display:grid; grid-template-columns:1.15fr .85fr; gap:12px; align-items:stretch;}
+.col-stack{display:flex; flex-direction:column; gap:12px; min-width:0;}
+.col-stack .grow-card{flex:1;}
+.theme-block{padding:10px 16px 12px; border-bottom:1px solid #232A31;}
+.theme-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+.theme-opt{
+  display:flex; flex-direction:column; gap:6px; padding:7px 7px 6px;
+  background:var(--bg-base); border:1px solid var(--border); border-radius:8px;
+  color:var(--fg); text-align:left; transition:border-color .14s, box-shadow .14s, background .14s;
+}
+.theme-opt:hover{border-color:var(--border-strong); background:#181C21;}
+.theme-opt:active{background:var(--selection);}
+.theme-opt.on{border-color:var(--accent); box-shadow:0 0 0 2px rgba(47,129,214,.18);}
+.theme-shot{position:relative; display:block; height:58px; border-radius:5px; overflow:hidden; border:1px solid rgba(255,255,255,.08); background:#14171B;}
+.theme-shot.light{background:#ECEFF2; border-color:#CBD4DC;}
+.theme-shot i{position:absolute; display:block;}
+.theme-shot .ts-bar{left:0; top:0; right:0; height:9px; background:#101318;}
+.theme-shot.light .ts-bar{background:#DEE4EA;}
+.theme-shot .ts-side{left:0; top:9px; bottom:0; width:18%; background:#1C2026;}
+.theme-shot.light .ts-side{background:#F7F9FB;}
+.theme-shot .ts-card{height:13px; border-radius:2px; background:#242931; border:1px solid #2E353E;}
+.theme-shot.light .ts-card{background:#FFFFFF; border-color:#CBD4DC;}
+.theme-shot .ts-card.c1{left:25%; top:16px; width:28%;}
+.theme-shot .ts-card.c2{left:57%; top:16px; width:35%;}
+.theme-shot .ts-accent{left:57%; top:35px; width:22%; height:7px; border-radius:2px; background:#2F81D6;}
+.theme-shot.light .ts-accent{background:#2E7DD1;}
+.theme-opt-foot{height:18px; display:flex; align-items:center; gap:6px; padding:0 2px;}
+.radio{width:14px; height:14px; flex:none; border-radius:50%; border:1.5px solid var(--border-strong); display:grid; place-items:center;}
+.theme-opt.on .radio{border-color:var(--accent);}
+.theme-opt.on .radio::after{content:""; width:6px; height:6px; border-radius:50%; background:var(--accent);}
+.theme-name{font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+.theme-note{margin-left:auto; font-size:11px; color:var(--fg2);}
+
+.kv-notes{display:flex; flex-direction:column; flex:1;}
+.kv-note{flex:1; display:flex; align-items:flex-start; gap:10px; padding:10px 16px; border-bottom:1px solid #232A31;}
+.kv-note:last-child{border-bottom:none;}
+.kn-k{width:62px; flex:none; font-size:12px; color:var(--fg2); letter-spacing:.3px; line-height:18px; white-space:nowrap;}
+.kn-v{flex:1; min-width:0; font-size:12px; color:var(--fg); letter-spacing:.2px; line-height:18px; font-weight:500;}
+.kn-v small{display:block; font-size:11px; color:var(--fg2); font-weight:400; line-height:16px; margin-top:1px;}
+
+.api-grid{display:grid; grid-template-columns:1.4fr .6fr; gap:12px; align-items:stretch;}
+.api-grid .set-card{height:100%;}
+.api-card > .set-row{flex:1; min-height:92px; padding:16px; border-bottom:1px solid #232A31;}
+.api-card .card-note{margin-top:auto;}
+
+.env-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:12px; align-items:stretch;}
+.env-grid .set-card{height:100%;}
+.thresholds-card .env-tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 16px 14px; flex:1;}
+.th-tile{
+  background:var(--bg-base); border:1px solid var(--grid-line); border-radius:6px;
+  padding:10px 12px 11px; display:flex; flex-direction:column; gap:7px; min-width:0;
+}
+.th-tile.disabled{background:rgba(0,0,0,.12);}
+.th-tile.disabled .th-label{color:var(--fg2);}
+.th-tile.disabled .th-desc{color:var(--fg-dis);}
+.th-tile.disabled .th-box .ctl-input{color:var(--fg-dis); background:var(--bg-base); border-color:var(--grid-line);}
+.th-tile.disabled .th-unit{color:var(--fg-dis);}
+.th-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.th-label{font-size:12.5px; font-weight:600; color:var(--fg); letter-spacing:.35px;}
+.th-tag{font-size:10.5px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap;}
+.th-box{position:relative;}
+.th-box .ctl-input{height:38px; padding:0 44px 0 10px; font-family:var(--font-num); font-size:20px; font-weight:600; letter-spacing:.5px; font-variant-numeric:tabular-nums;}
+.th-unit{position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:500; color:var(--fg2); pointer-events:none; letter-spacing:.2px;}
+.th-desc{font-size:11px; line-height:15px; color:var(--fg2); letter-spacing:.15px;}
+.th-err{font-size:11px; line-height:15px; color:var(--error);}
+.alarm-card .set-card-body{flex:1;}
+.alarm-card .set-card-body .set-row{flex:1; border-bottom:none;}
+.alarm-card .card-note{margin-top:auto;}
+
+/* 搜索结果 / 空态 */
+.result-card .set-row{min-height:62px;}
+.empty-state{
+  flex:1; min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  border:1px dashed var(--border-strong); border-radius:8px; background:rgba(28,32,38,.45);
+}
+.empty-ic{width:48px; height:48px; border-radius:12px; background:var(--bg-panel); border:1px solid var(--border); display:grid; place-items:center; color:var(--fg2); margin-bottom:2px;}
+.empty-ic svg{width:22px; height:22px;}
+.empty-title{font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.4px;}
+.empty-desc{font-size:12px; color:var(--fg2); letter-spacing:.2px;}
+.btn-mini{
+  margin-top:6px; height:30px; padding:0 12px; border-radius:6px;
+  background:var(--bg-elevated); border:1px solid var(--border); color:var(--fg);
+  font-size:12px; font-weight:600; letter-spacing:.3px; transition:all .12s;
+}
+.btn-mini:hover{border-color:var(--accent); background:var(--bg-hover);}
+.btn-mini:active{background:var(--selection);}
+
+/* ---------- 2.7 底部状态栏 24px（与曲线校准 / 精度测试同款） ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid #232A31; letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{overflow:visible; outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno .set-body{overflow:visible !important;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-11px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .group-head[data-anno]::after{left:auto; right:0; top:-13px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:#7C8794;}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:11px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:12.5px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:#C9D1D9; font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:#C9D1D9; background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-todo{margin-top:12px; padding:11px 14px; border:1px solid #2D2A20; border-radius:8px; background:rgba(217,160,54,.06); font-size:12px; line-height:1.75; color:#B8A272;}
+.notes-todo b{color:var(--warning); font-weight:600;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+  .pb-state{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">设置界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌</span>
+  </div>
+  <div class="pb-right">
+    <span class="pb-state" id="pbState">当前状态：<b>已保存</b></span>
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="设置界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧主导航 96px（与曲线校准 / 精度测试源稿同款，本页高亮「设置」） -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item active" type="button" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 设置页 -->
+          <div class="page">
+
+            <!-- ① 顶部概览条（复用 spec-strip，44px） -->
+            <section class="spec-strip" data-anno="① 顶部概览条：页面身份 + 4 组 / 19 项 + 保存状态，复用 44px spec-strip">
+              <span class="spec-cap">系统设置</span>
+              <div class="spec-items">
+                <div class="spec-item"><span class="k">分组</span><span class="v">4</span></div>
+                <div class="spec-item"><span class="k">配置项</span><span class="v">19</span></div>
+                <div class="spec-item"><span class="k">保存方式</span><span class="v text">修改即保存</span></div>
+                <div class="spec-item"><span class="k">配置文件</span><span class="v file">global_settings.json</span></div>
+                <div class="spec-item status-item">
+                  <span class="pill pill-ok" id="savePill"><i class="dot"></i><span id="saveLabel">配置已保存</span></span>
+                  <span class="save-clock" id="saveClock">10:35:42</span>
+                </div>
+              </div>
+            </section>
+
+            <div class="settings-ws">
+              <!-- ② 分组导航（页面内二级导航，220px） -->
+              <aside class="card cat-rail" data-anno="② 分组导航：搜索 + 4 个分组 + 项数，切换只显示当前分组">
+                <div class="rail-head"><span>设置分类</span><span>4 组</span></div>
+                <label class="search-box" aria-label="搜索全部设置项">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg>
+                  <input id="searchInput" type="text" placeholder="搜索全部设置项" autocomplete="off" spellcheck="false">
+                  <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+                </label>
+                <div class="cat-list" id="catList"></div>
+                <div class="rail-foot">
+                  <div class="rail-foot-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.8-7 9.5-4.1-1.7-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></svg>
+                    配置保存
+                  </div>
+                  <p>修改后自动写入本地配置，无需手动保存。密码字段加密保存，聚焦后输入新密码，留空不修改。</p>
+                  <div class="rail-file"><span>配置文件</span><code>global_settings.json</code></div>
+                </div>
+              </aside>
+
+              <!-- ③ 当前分组内容 -->
+              <main class="set-main" id="setMain">
+                <div class="group-head" data-anno="③ 分组标题：当前分组 + 说明 + 项数，只渲染当前分组">
+                  <div class="chart-title" id="groupTitle">数据库设置</div>
+                  <span class="group-desc" id="groupDesc">集中型号库与远程同步数据库的连接参数</span>
+                  <span class="group-badge" id="groupBadge">共 11 项</span>
+                </div>
+                <div class="set-body" id="setBody"></div>
+              </main>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏（与曲线校准 / 精度测试源稿一致） -->
+        <div class="statusbar">
+          <span class="sb-item warn">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 5ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:35:42</span>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>现状：4 组 19 项单列纵向堆叠，无分组导航与搜索；布尔项全用下拉框；远程同步关闭后从属项仍可编辑；保存结果与生效时机均无提示</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（代码证据）</h3>
+      <p>设置页 <code>AuiPageGlobalSettings</code> 继承 <code>BuiSettingsWidget</code>，由 <code>global_settings.json</code> 动态生成：<code>BuiSettingsList</code> 按 <code>index</code> 把 4 组 19 项（通用 4 / 数据库 11 / API 1 / 温湿度 3）串成一条纵向列表，每项“标题 + 说明 + 控件”上下堆叠。</p>
+      <p><b>5 个布尔项</b>（全屏显示、隐藏页面、序列号检查、远程同步、环境报警）在 JSON 中均为 <code>combo_box</code> 的 <code>true / false</code>；主题、型号库数据源同样是下拉框。<code>sync_enable</code> 关闭后 <code>sync_sql_*</code> 4 项仍可编辑；<code>AuiPageGlobalSettings</code> 未连接 <code>signalSaveFinish</code>，保存成功与否界面无反馈；远程连接参数与 <code>ApiBaseUrl</code> 无“下次启动生效”提示。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：二级分组导航 + 分组卡片 + 摘要条</h3>
+      <p>外壳与曲线校准 / 精度测试源稿完全同款：标题栏 38、主导航 96、页面内边距 16 / 间距 12、顶部 44 横条、状态栏 24。页面内新增 <b>220px 分类栏</b>（搜索 + 4 组 + 项数 + 保存说明），内容区只渲染当前分组，<b>19 项不再排成一条长列表</b>。</p>
+      <p>数据库 11 项拆成「型号库 6 项 / 远程同步 5 项」两张并排卡片，1366×768 零滚动；内容区最大宽 <code>1220px</code> 居中，1920×1080 下不会把单行表单拉成超宽行。行统一 64px：左侧名称 + 说明，右侧 168px 控件列右对齐；端口/数值输入保留数字字体。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>控件语义：开关代替 true/false、主从联动、密码规则</h3>
+      <p>布尔项统一用 <b>Switch</b>；「远程同步」和「环境报警」作为主开关，关闭时从属 4 项 / 2 项阈值整行禁用置灰，卡片头显示“× 项已停用”。主题改为深 / 浅双预览卡（当前仅切换选中态，浅色实际效果待实装逐窗体核对）；端口、温度、湿度用带单位数字输入；数据源用下拉。</p>
+      <p>密码沿用现有 <code>BuiPasswordEdit</code> 规则：固定 8 圆点、聚焦清空进入输入新密码、留空失焦不改原值、非空失焦写回。列表与摘要不显示密文/明文；稿内地址、库名、账号均为演示值，<b>不取自实际配置</b>。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>反馈与生效时机</h3>
+      <p>顶部常驻保存状态：<code>配置已保存</code> / <code>保存中…</code> / <code>校验未通过</code> / <code>保存失败</code>，复用 <code>signalSaveFinish(bool)</code> 的保存结果；本次修改过的行左侧加 accent 色条、分组项加小圆点，底部摘要统计“本次修改 N 项”。搜索为全分组实时过滤（匹配名称 / 说明 / 分组名）。</p>
+      <p><b>生效时机按代码订阅关系标注：</b>主题（<code>BuiStyleFile</code>）、型号库参数（<code>AppModelConfig::refresh</code>）、环境报警与阈值（<code>AppFittingControl</code>）、远程同步开关（<code>AppSqlInit</code>）即时生效；远程连接 4 项与 API 地址下次启动生效（<code>AppSqlInit</code> 只订阅 <code>sync_enable</code>，<code>AuiPageUserLogin</code> 构造时读一次 <code>ApiBaseUrl</code>）。</p>
+    </article>
+  </div>
+  <p class="notes-todo"><b>待业务确认：</b>① 通用组 <code>full_screen</code> / <code>auto_hide</code> / <code>serial_detect</code> 在当前代码中未检索到读取点（仅 JSON 与旧设置页存在），是保留、接入还是一并隐藏需确认；② 端口 1–65535、湿度 0–100、温度 0–100、URL 以 http(s):// 开头的校验规则与提示文案为本次设计建议，落地时补进 <code>BuiSettingsItem</code>；③ 当前 <code>DrvJson::staticSave</code> 同步写盘，“保存中…”需改异步或下一帧回显；④ 型号库参数变更会触发 <code>AppModelConfig::refresh</code>，切换后能否立刻重连需现场网络验证。</p>
+  <p class="notes-ref"><b>参考设计原则：</b>Microsoft Learn《Guidelines for app settings》（SettingsCard 行式结构、主操作右对齐、内容最大宽 1000–1100、Expander 不超一层） · Android《Settings design guidelines》（超过 10–15 项按子屏分组、主标题 + 辅助说明、依赖项随主设置启停、术语一致） · Material Design《Settings》（分组标题具体命名、15+ 项归入子屏） · VS Code Settings Editor（全量搜索、修改项左侧色条、重置入口、修改即保存） · Uxcel《Mobile Settings Design》（就近分组、同类开关统一） · Eaton《Machinery OEM HMI Design Guide》（按使用频率布局、同类控件分组并分隔、按钮有明确形状与状态） · Rockwell《Process HMI Style Guide》（左上信息优先、标签左对齐、网格对齐、减少无关装饰）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：分组 / 搜索 / 控件联动 / 保存状态 / 状态演示 / 标注 / 舞台缩放
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放（与曲线校准 / 精度测试源稿一致） ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+  var params = {};
+  location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(m, k, v){ try{ params[k] = decodeURIComponent(v || ''); }catch(e){ params[k] = v || ''; } });
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    stage.classList.toggle('wide', cur.w >= 1600);
+    var avail = inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+    if (params.audit === '1' && window.__audit){
+      document.body.setAttribute('data-audit', window.__audit());
+    }
+  }
+
+  /* ---------- 图标 ---------- */
+  var ICONS = {
+    general: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>',
+    database: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>',
+    api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></svg>',
+    temp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.6V5.5a2.2 2.2 0 114.4 0v8.1a4.3 4.3 0 11-4.4 0z"/><path d="M12.2 9.5v6.2"/><circle cx="12.2" cy="17.2" r="1.25" fill="currentColor" stroke="none"/><path d="M17.2 7h2.3M17.2 10.5h1.6"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.8-7 9.5-4.1-1.7-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".95" fill="currentColor" stroke="none"/></svg>',
+    sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5A8 8 0 006 6.8L4.5 8.5"/><path d="M4.5 5v3.5H8"/><path d="M4.5 14.5A8 8 0 0018 17.2l1.5-1.7"/><path d="M19.5 19v-3.5H16"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l8.4 14.6H3.6z"/><path d="M12 9v4.2"/><circle cx="12" cy="15.7" r=".95" fill="currentColor" stroke="none"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg>',
+    linkSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.2-1.2"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.8-7 9.5-4.1-1.7-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></svg>'
+  };
+
+  /* ---------- 分组与配置项（4 组 19 项；演示值不取自实际配置） ---------- */
+  var GROUPS = [
+    { id: 'general',  index: 1, title: '通用设置',       short: '通用',   icon: 'general',  desc: '界面显示、页面可见性与运行检查' },
+    { id: 'database', index: 2, title: '数据库设置',     short: '数据库', icon: 'database', desc: '集中型号库与远程同步数据库的连接参数' },
+    { id: 'api',      index: 3, title: 'API 设置',       short: 'API',    icon: 'api',      desc: '程序网络请求使用的基础地址' },
+    { id: 'env',      index: 4, title: '温湿度上限设置', short: '温湿度', icon: 'temp',     desc: '环境报警开关与温湿度上限阈值' }
+  ];
+  var GROUP_MAP = {};
+  GROUPS.forEach(function(g){ GROUP_MAP[g.id] = g; });
+
+  var ITEMS = [
+    /* 通用设置 4 项 */
+    { group: 'general', key: 'theme',         label: '主题',       desc: '全局界面配色；切换后立即刷新全部页面。', type: 'theme', tag: '即时生效', tagAccent: true },
+    { group: 'general', key: 'full_screen',   label: '全屏显示',   desc: '主窗口以全屏方式显示。', type: 'toggle' },
+    { group: 'general', key: 'auto_hide',     label: '隐藏页面',   desc: '根据连接的下位机，仅显示对应功能的页面。', type: 'toggle' },
+    { group: 'general', key: 'serial_detect', label: '序列号检查', desc: '检测到序列号不正确时发出警告。', type: 'toggle' },
+
+    /* 数据库设置 11 项：型号库 6 + 远程同步 5 */
+    { group: 'database', key: 'model_config_source',    label: '型号库数据源', desc: 'MySQL 集中库；异常时回退本地 JSON。', type: 'select', options: [{ value: 'mysql', label: 'MySQL 集中库' }, { value: 'local_json', label: '本地 JSON 兜底' }] },
+    { group: 'database', key: 'model_sql_database_name', label: '型号库库名',  desc: '集中型号库使用的数据库名称。', type: 'text' },
+    { group: 'database', key: 'model_sql_host_name',    label: '型号库地址',  desc: '集中型号库服务器地址。', type: 'text' },
+    { group: 'database', key: 'model_sql_host_port',    label: '型号库端口',  desc: '数据库服务端口（1–65535）。', type: 'text', ctrl: 'narrow' },
+    { group: 'database', key: 'model_sql_user_name',    label: '型号库用户名', desc: '只读账号用户名。', type: 'text' },
+    { group: 'database', key: 'model_sql_user_password', label: '型号库密码', desc: '已加密保存；聚焦后输入新密码，留空不改。', type: 'password' },
+
+    { group: 'database', key: 'sync_enable',            label: '远程同步',    desc: '是否同步到远程数据库；关闭后下方连接参数停用。', type: 'toggle' },
+    { group: 'database', key: 'sync_sql_host_name',     label: '远程地址',    desc: '远程数据库服务器地址。', type: 'text', tag: '下次启动' },
+    { group: 'database', key: 'sync_sql_host_port',     label: '远程端口',    desc: '远程数据库服务端口（1–65535）。', type: 'text', ctrl: 'narrow', tag: '下次启动' },
+    { group: 'database', key: 'sync_sql_user_name',     label: '登录用户名',  desc: '远程数据库登录用户名。', type: 'text', tag: '下次启动' },
+    { group: 'database', key: 'sync_sql_user_password', label: '登录密码',    desc: '已加密保存；聚焦后输入新密码，留空不改。', type: 'password', tag: '下次启动' },
+
+    /* API 设置 1 项 */
+    { group: 'api', key: 'ApiBaseUrl', label: '接口基础地址', desc: '程序网络请求的基础 URL，需以 http:// 或 https:// 开头。', type: 'url', tag: '下次启动', ctrl: 'wide' },
+
+    /* 温湿度上限设置 3 项 */
+    { group: 'env', key: 'alarm_enable', label: '环境报警', desc: '温湿度超过上限时报警；关闭后阈值不生效。', type: 'toggle' },
+    { group: 'env', key: 'temperature',  label: '温度上限', desc: '环境温度超过此值时触发上限报警。', type: 'number', unit: '°C' },
+    { group: 'env', key: 'humidity',     label: '湿度上限', desc: '环境相对湿度超过此值时触发上限报警。', type: 'number', unit: '%RH' }
+  ];
+
+  var ITEM_MAP = {};
+  ITEMS.forEach(function(it){ ITEM_MAP[it.group + '.' + it.key] = it; });
+
+  var MASK = '••••••••';
+  var INITIAL_VALUES = {
+    general:  { theme: 'dark', full_screen: true, auto_hide: true, serial_detect: true },
+    database: {
+      model_config_source: 'mysql', model_sql_database_name: 'lms_model_library', model_sql_host_name: 'model-db.internal',
+      model_sql_host_port: '3306', model_sql_user_name: 'lms_reader', model_sql_user_password: MASK,
+      sync_enable: true, sync_sql_host_name: '192.168.10.20', sync_sql_host_port: '3306', sync_sql_user_name: 'lms_sync', sync_sql_user_password: MASK
+    },
+    api: { ApiBaseUrl: 'https://api.example.com' },
+    env: { alarm_enable: true, temperature: '26', humidity: '75' }
+  };
+  var VALUES = JSON.parse(JSON.stringify(INITIAL_VALUES));
+
+  var state = {
+    group: 'database',
+    query: '',
+    demo: 0,              /* 0 已保存 / 1 保存中 / 2 校验错误 / 3 保存失败 */
+    saveStatus: 'saved',
+    lastSave: '10:35:42',
+    fieldErrors: {},
+    pwdChanged: {}
+  };
+
+  /* ---------- 工具 ---------- */
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+  }
+  function item(g, k){ return ITEM_MAP[g + '.' + k]; }
+  function itemsOf(g){ return ITEMS.filter(function(it){ return it.group === g; }); }
+  function nowStr(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function isDisabled(it){
+    if (it.group === 'database' && it.key.indexOf('sync_sql_') === 0 && !VALUES.database.sync_enable) return true;
+    if (it.group === 'env' && (it.key === 'temperature' || it.key === 'humidity') && !VALUES.env.alarm_enable) return true;
+    return false;
+  }
+  function isModified(it){
+    var k = it.group + '.' + it.key;
+    if (state.pwdChanged[k]) return true;
+    if (itemError(it.group, it.key)) return false;
+    return VALUES[it.group][it.key] !== INITIAL_VALUES[it.group][it.key];
+  }
+  function modifiedCount(){ return ITEMS.filter(isModified).length; }
+  function groupModified(g){ return itemsOf(g).some(isModified); }
+  function itemError(g, k){
+    var fk = g + '.' + k;
+    if (state.fieldErrors[fk]) return state.fieldErrors[fk];
+    if (state.demo === 2 && g === 'database' && k === 'sync_sql_host_port') return '端口需为 1–65535 的整数';
+    return '';
+  }
+  function validateItem(it, val){
+    var s = String(val == null ? '' : val).trim();
+    if (it.key === 'model_sql_host_port' || it.key === 'sync_sql_host_port'){
+      return (/^\d+$/.test(s) && +s >= 1 && +s <= 65535) ? '' : '端口需为 1–65535 的整数';
+    }
+    if (it.key === 'temperature') return (s !== '' && isFinite(+s) && +s >= 0 && +s <= 100) ? '' : '温度上限需为 0–100 的数值';
+    if (it.key === 'humidity')    return (s !== '' && isFinite(+s) && +s >= 0 && +s <= 100) ? '' : '湿度上限需为 0–100 的数值';
+    if (it.key === 'ApiBaseUrl')  return /^https?:\/\/\S+$/i.test(s) ? '' : '地址需以 http:// 或 https:// 开头';
+    return '';
+  }
+  function hasFieldErrors(){ return Object.keys(state.fieldErrors).length > 0; }
+  function markSaved(){
+    state.saveStatus = hasFieldErrors() ? 'error' : 'saved';
+    if (!hasFieldErrors()) state.lastSave = nowStr();
+  }
+  function clearDemo(){ state.demo = 0; }
+
+  /* ---------- 控件 HTML ---------- */
+  function controlHTML(it){
+    var g = it.group, k = it.key, v = VALUES[g][k], dis = isDisabled(it), err = itemError(g, k);
+    var disAttr = dis ? ' disabled' : '';
+    if (it.type === 'toggle'){
+      return '<button class="switch ' + (v ? 'on' : '') + '" type="button" role="switch" aria-checked="' + (!!v) + '" data-action="toggle" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '"' + disAttr + '></button>';
+    }
+    if (it.type === 'theme'){
+      return '<div class="seg-ctl" role="group" aria-label="' + esc(it.label) + '">'
+        + '<button type="button" data-action="theme-set" data-val="dark" class="' + (v === 'dark' ? 'on' : '') + '">深色</button>'
+        + '<button type="button" data-action="theme-set" data-val="light" class="' + (v === 'light' ? 'on' : '') + '">浅色</button>'
+        + '</div>';
+    }
+    if (it.type === 'select'){
+      var opts = it.options.map(function(o){
+        return '<option value="' + esc(o.value) + '"' + (o.value === v ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+      }).join('');
+      return '<div class="select-wrap"><select data-change="value" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '"' + disAttr + '>' + opts + '</select></div>';
+    }
+    if (it.type === 'password'){
+      return '<input class="ctl-input masked" type="text" value="' + MASK + '" readonly data-pwd="1" data-masked="1" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '"' + disAttr + '>';
+    }
+    if (it.type === 'url'){
+      return '<div class="input-icon">' + ICONS.linkSmall
+        + '<input class="ctl-input ' + (err ? 'invalid' : '') + '" type="text" value="' + esc(v) + '" data-change="value" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '" autocomplete="off" spellcheck="false"' + disAttr + '>'
+        + '</div>';
+    }
+    if (it.type === 'number'){
+      return '<div class="input-unit"><input class="ctl-input num ' + (err ? 'invalid' : '') + '" type="text" inputmode="decimal" value="' + esc(v) + '" data-change="value" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '" autocomplete="off"' + disAttr + '><span class="unit">' + esc(it.unit) + '</span></div>';
+    }
+    return '<input class="ctl-input ' + (err ? 'invalid' : '') + '" type="text" value="' + esc(v) + '" data-change="value" data-group="' + g + '" data-key="' + k + '" aria-label="' + esc(it.label) + '" autocomplete="off" spellcheck="false"' + disAttr + '>';
+  }
+
+  function rowHTML(it, opts){
+    opts = opts || {};
+    var g = it.group, k = it.key, dis = isDisabled(it), err = itemError(g, k), mod = isModified(it);
+    var tags = '';
+    if (opts.showGroup) tags += '<span class="row-group">' + esc(GROUP_MAP[g].short) + '</span>';
+    if (it.tag) tags += '<span class="row-tag ' + (it.tagAccent ? 'accent' : '') + '">' + esc(it.tag) + '</span>';
+    return '<div class="set-row ' + (dis ? 'disabled ' : '') + (mod ? 'changed' : '') + '" data-row="' + g + '.' + k + '">'
+      + '<div class="row-info">'
+      +   '<div class="row-label-line"><span class="row-label">' + esc(it.label) + '</span>' + tags + '</div>'
+      +   '<div class="row-desc">' + esc(it.desc) + '</div>'
+      +   (err ? '<span class="row-err">' + esc(err) + '</span>' : '')
+      + '</div>'
+      + '<div class="row-ctrl ' + (it.ctrl || '') + '">' + controlHTML(it) + '</div>'
+      + '</div>';
+  }
+
+  function cardHead(icon, title, meta, cls){
+    return '<div class="set-card-head"><span class="card-ic">' + ICONS[icon] + '</span><span class="set-card-title">' + esc(title) + '</span>'
+      + (meta ? '<span class="card-meta ' + (cls || '') + '">' + meta + '</span>' : '') + '</div>';
+  }
+
+  function summaryHTML(o){
+    return '<section class="card summary-strip" data-anno="⑤ 底部摘要：当前生效值 + 本次修改项数（只读，非操作按钮条）">'
+      + '<div class="sum-lead"><span class="sum-ic">' + ICONS.info + '</span><div><div class="sum-title">' + esc(o.title) + '</div><div class="sum-desc">' + esc(o.desc) + '</div></div></div>'
+      + '<div class="sum-stats">' + o.stats.map(function(s){
+          return '<div class="sum-stat"><span class="sk">' + esc(s.k) + '</span><span class="sv ' + (s.cls || '') + '">' + esc(s.v) + '</span></div>';
+        }).join('') + '</div>'
+      + '</section>';
+  }
+
+  /* ---------- 各分组视图 ---------- */
+  function renderGeneral(){
+    var theme = VALUES.general.theme;
+    function tile(val, name, cls){
+      return '<button class="theme-opt ' + (theme === val ? 'on' : '') + '" type="button" data-action="theme-set" data-val="' + val + '" aria-pressed="' + (theme === val) + '">'
+        + '<span class="theme-shot ' + cls + '"><i class="ts-bar"></i><i class="ts-side"></i><i class="ts-card c1"></i><i class="ts-card c2"></i><i class="ts-accent"></i></span>'
+        + '<span class="theme-opt-foot"><span class="radio"></span><span class="theme-name">' + name + '</span><span class="theme-note">' + (theme === val ? '当前使用' : '点击切换') + '</span></span>'
+        + '</button>';
+    }
+    var themeBlock = '<div class="theme-block">'
+      + '<div class="row-info"><div class="row-label-line"><span class="row-label">主题</span><span class="row-tag accent">即时生效</span></div><div class="row-desc">全局界面配色；切换后立即刷新全部页面。</div></div>'
+      + '<div class="theme-grid">' + tile('dark', '深色', 'dark') + tile('light', '浅色', 'light') + '</div>'
+      + '</div>';
+    return '<div class="grid-general">'
+      + '<section class="card set-card" data-anno="④ 主题双预览卡 + 布尔项统一开关；行高 64，右侧控件列对齐">'
+      +   cardHead('sliders', '外观与页面', '3 项')
+      +   themeBlock
+      +   rowHTML(item('general', 'full_screen'))
+      +   rowHTML(item('general', 'auto_hide'))
+      + '</section>'
+      + '<div class="col-stack">'
+      +   '<section class="card set-card">' + cardHead('check', '运行检查', '1 项') + rowHTML(item('general', 'serial_detect')) + '</section>'
+      +   '<section class="card set-card grow-card">' + cardHead('info', '配置读取', '')
+      +     '<div class="kv-notes">'
+      +       '<div class="kv-note"><span class="kn-k">保存方式</span><span class="kn-v">修改即保存<small>失焦或切换选项后写入配置文件</small></span></div>'
+      +       '<div class="kv-note"><span class="kn-k">即时生效</span><span class="kn-v">主题、型号库参数、环境报警与阈值、远程同步开关</span></div>'
+      +       '<div class="kv-note"><span class="kn-k">启动生效</span><span class="kn-v">远程连接参数、API 基础地址</span></div>'
+      +     '</div>'
+      +   '</section>'
+      + '</div>'
+      + '</div>'
+      + summaryHTML({
+          title: '生效与保存',
+          desc: '主题切换后即时刷新全局配色；其余配置写入本地配置文件，由对应业务模块读取。',
+          stats: [
+            { k: '当前主题', v: theme === 'dark' ? '深色' : '浅色' },
+            { k: '保存方式', v: '修改即保存' },
+            { k: '本次修改', v: modifiedCount() + ' 项', cls: 'num' }
+          ]
+        });
+  }
+
+  function renderDatabase(){
+    var left = ['model_config_source', 'model_sql_database_name', 'model_sql_host_name', 'model_sql_host_port', 'model_sql_user_name', 'model_sql_user_password'];
+    var right = ['sync_enable', 'sync_sql_host_name', 'sync_sql_host_port', 'sync_sql_user_name', 'sync_sql_user_password'];
+    var syncOn = VALUES.database.sync_enable;
+    var sourceText = VALUES.database.model_config_source === 'mysql' ? 'MySQL 集中库' : '本地 JSON 兜底';
+    return '<div class="db-grid">'
+      + '<section class="card set-card" data-anno="④ 双卡并排：型号库 6 项 / 远程同步 5 项；从属项随主开关禁用">'
+      +   cardHead('database', '型号库', '6 项')
+      +   '<div class="set-card-body">' + left.map(function(k){ return rowHTML(item('database', k)); }).join('') + '</div>'
+      + '</section>'
+      + '<section class="card set-card">'
+      +   cardHead('sync', '远程同步', syncOn ? '5 项' : '4 项已停用', syncOn ? '' : 'warn-meta')
+      +   '<div class="set-card-body">' + right.map(function(k){ return rowHTML(item('database', k)); }).join('') + '</div>'
+      +   '<div class="card-note">' + ICONS.info + '<span>远程连接参数修改后，<b>下次启动</b>时重建连接并生效。</span></div>'
+      + '</section>'
+      + '</div>'
+      + summaryHTML({
+          title: '生效与保存',
+          desc: '型号库参数修改后自动刷新缓存；远程同步开关即时生效；密码字段加密保存、留空不修改。',
+          stats: [
+            { k: '型号库数据源', v: sourceText },
+            { k: '远程同步', v: syncOn ? '已启用' : '已关闭', cls: syncOn ? 'ok' : 'off' },
+            { k: '本次修改', v: modifiedCount() + ' 项', cls: 'num' }
+          ]
+        });
+  }
+
+  function renderApi(){
+    var url = VALUES.api.ApiBaseUrl;
+    return '<div class="api-grid">'
+      + '<section class="card set-card api-card" data-anno="④ 单卡宽控件：地址输入 340px，标签与说明在左，生效时机单独标注">'
+      +   cardHead('globe', '接口配置', '1 项')
+      +   rowHTML(item('api', 'ApiBaseUrl'))
+      +   '<div class="card-note">' + ICONS.info + '<span>地址写入配置文件后，在<b>下次启动程序</b>时由登录页读取。</span></div>'
+      + '</section>'
+      + '<section class="card set-card">' + cardHead('info', '生效说明', '')
+      +   '<div class="kv-notes">'
+      +     '<div class="kv-note"><span class="kn-k">地址格式</span><span class="kn-v">以 http:// 或 https:// 开头</span></div>'
+      +     '<div class="kv-note"><span class="kn-k">使用范围</span><span class="kn-v">登录及网络请求的基础地址</span></div>'
+      +     '<div class="kv-note"><span class="kn-k">生效时机</span><span class="kn-v">下次启动生效<small>当前会话不会被中断</small></span></div>'
+      +   '</div>'
+      + '</section>'
+      + '</div>'
+      + summaryHTML({
+          title: '生效与保存',
+          desc: '修改地址不会中断当前会话；重启程序后新的基础地址生效。',
+          stats: [
+            { k: '当前地址', v: url },
+            { k: '生效时机', v: '下次启动' },
+            { k: '本次修改', v: modifiedCount() + ' 项', cls: 'num' }
+          ]
+        });
+  }
+
+  function renderEnv(){
+    var on = VALUES.env.alarm_enable, temp = VALUES.env.temperature, hum = VALUES.env.humidity;
+    function tile(k, label, unit, desc){
+      var it = item('env', k), dis = !on, err = dis ? '' : itemError('env', k);
+      return '<div class="th-tile ' + (dis ? 'disabled' : '') + '">'
+        + '<div class="th-head"><span class="th-label">' + label + '</span><span class="th-tag">' + (dis ? '已停用' : '即时生效') + '</span></div>'
+        + '<div class="th-box"><input class="ctl-input ' + (err ? 'invalid' : '') + '" type="text" inputmode="decimal" value="' + esc(VALUES.env[k]) + '" data-change="value" data-group="env" data-key="' + k + '" aria-label="' + label + '" autocomplete="off"' + (dis ? ' disabled' : '') + '><span class="th-unit">' + unit + '</span></div>'
+        + (err ? '<span class="th-err">' + esc(err) + '</span>' : '<span class="th-desc">' + desc + '</span>')
+        + '</div>';
+    }
+    return '<div class="env-grid">'
+      + '<section class="card set-card thresholds-card" data-anno="④ 阈值卡：大号数字输入 + 单位；环境报警关闭时整卡置灰">'
+      +   cardHead('temp', '报警阈值', on ? '2 项' : '2 项已停用', on ? '' : 'warn-meta')
+      +   '<div class="env-tiles">' + tile('temperature', '温度上限', '°C', '超过此值时触发温度上限报警') + tile('humidity', '湿度上限', '%RH', '超过此值时触发湿度上限报警') + '</div>'
+      + '</section>'
+      + '<section class="card set-card alarm-card">'
+      +   cardHead('alert', '环境报警', '1 项')
+      +   '<div class="set-card-body">' + rowHTML(item('env', 'alarm_enable')) + '</div>'
+      +   '<div class="card-note">' + ICONS.info + '<span>报警开关与阈值修改后<b>即时生效</b>。</span></div>'
+      + '</section>'
+      + '</div>'
+      + summaryHTML({
+          title: '生效与保存',
+          desc: '温度或湿度超过上限时触发环境报警；关闭环境报警后阈值暂不生效。',
+          stats: [
+            { k: '环境报警', v: on ? '已启用' : '已关闭', cls: on ? 'ok' : 'off' },
+            { k: '温度上限', v: temp + ' °C', cls: 'num' },
+            { k: '湿度上限', v: hum + ' %RH', cls: 'num' },
+            { k: '本次修改', v: modifiedCount() + ' 项', cls: 'num' }
+          ]
+        });
+  }
+
+  /* ---------- 搜索 / 分类 / 标题 / 保存状态 ---------- */
+  var catList = document.getElementById('catList');
+  var setBody = document.getElementById('setBody');
+  var groupTitle = document.getElementById('groupTitle');
+  var groupDesc = document.getElementById('groupDesc');
+  var groupBadge = document.getElementById('groupBadge');
+  var searchInput = document.getElementById('searchInput');
+  var searchClear = document.getElementById('searchClear');
+  var savePill = document.getElementById('savePill');
+  var saveLabel = document.getElementById('saveLabel');
+  var saveClock = document.getElementById('saveClock');
+  var pbState = document.getElementById('pbState');
+  var stateBtn = document.getElementById('stateBtn');
+  var annoBtn = document.getElementById('annoBtn');
+
+  function setGroupHead(title, desc, badge){
+    groupTitle.textContent = title;
+    groupDesc.textContent = desc;
+    groupBadge.textContent = badge;
+  }
+
+  function renderCats(){
+    catList.innerHTML = GROUPS.map(function(g){
+      var active = (state.group === g.id && !state.query);
+      return '<button class="cat-item ' + (active ? 'active' : '') + '" type="button" data-group="' + g.id + '"' + (active ? ' aria-current="true"' : '') + '>'
+        + (groupModified(g.id) ? '<i class="mod-dot"></i>' : '')
+        + '<span class="cat-ic">' + ICONS[g.icon] + '</span>'
+        + '<span class="cat-name">' + esc(g.title) + '</span>'
+        + '<span class="cat-count">' + itemsOf(g.id).length + '</span>'
+        + '</button>';
+    }).join('');
+  }
+
+  function renderSearch(){
+    var q = state.query.toLowerCase();
+    var matched = ITEMS.filter(function(it){
+      var g = GROUP_MAP[it.group];
+      var hay = (it.label + ' ' + it.desc + ' ' + g.title + ' ' + g.short + ' ' + it.key).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    setGroupHead('搜索结果', '包含「' + state.query + '」的配置项；点击左侧分组可退出搜索', '共 ' + matched.length + ' 项');
+    setBody.className = 'set-body searching';
+    if (!matched.length){
+      setBody.innerHTML = '<div class="empty-state">'
+        + '<span class="empty-ic">' + ICONS.search + '</span>'
+        + '<div class="empty-title">未找到匹配「' + esc(state.query) + '」的配置项</div>'
+        + '<div class="empty-desc">试试搜索：数据库、端口、主题、密码、报警</div>'
+        + '<button class="btn-mini" type="button" data-action="clear-search">清空搜索</button>'
+        + '</div>';
+      return;
+    }
+    setBody.innerHTML = '<section class="card set-card result-card">'
+      + matched.map(function(it){ return rowHTML(it, { showGroup: true }); }).join('')
+      + '</section>';
+  }
+
+  function renderContent(){
+    if (state.query){
+      renderSearch();
+      return;
+    }
+    setBody.className = 'set-body';
+    var g = GROUP_MAP[state.group];
+    if (state.group === 'general'){
+      setGroupHead(g.title, g.desc, '共 ' + itemsOf('general').length + ' 项');
+      setBody.innerHTML = renderGeneral();
+    } else if (state.group === 'database'){
+      setGroupHead(g.title, g.desc, '共 ' + itemsOf('database').length + ' 项');
+      setBody.innerHTML = renderDatabase();
+    } else if (state.group === 'api'){
+      setGroupHead(g.title, g.desc, '共 ' + itemsOf('api').length + ' 项');
+      setBody.innerHTML = renderApi();
+    } else {
+      setGroupHead(g.title, g.desc, '共 ' + itemsOf('env').length + ' 项');
+      setBody.innerHTML = renderEnv();
+    }
+  }
+
+  function renderSave(){
+    var cls, label, clock, pb;
+    if (state.demo === 1){ cls = 'pill-warn'; label = '保存中…'; clock = '写入配置'; pb = '保存中'; }
+    else if (state.demo === 2){ cls = 'pill-err'; label = '校验未通过'; clock = '未写入'; pb = '校验错误'; }
+    else if (state.demo === 3){ cls = 'pill-err'; label = '保存失败'; clock = '请重试'; pb = '保存失败'; }
+    else if (state.saveStatus === 'error'){ cls = 'pill-err'; label = '校验未通过'; clock = '未写入'; pb = '输入校验'; }
+    else { cls = 'pill-ok'; label = '配置已保存'; clock = state.lastSave; pb = '已保存'; }
+    savePill.className = 'pill ' + cls;
+    savePill.querySelector('.dot').classList.toggle('pulse', cls === 'pill-warn');
+    saveLabel.textContent = label;
+    saveClock.textContent = clock;
+    pbState.innerHTML = '当前状态：<b>' + pb + '</b>';
+  }
+
+  function renderAllContent(){
+    renderCats();
+    renderContent();
+    renderSave();
+  }
+
+  /* ---------- 交互：分类 / 搜索 ---------- */
+  catList.addEventListener('click', function(e){
+    var btn = e.target.closest('.cat-item');
+    if (!btn) return;
+    state.group = btn.dataset.group;
+    state.query = '';
+    state.demo = 0;
+    searchInput.value = '';
+    searchClear.hidden = true;
+    renderAllContent();
+  });
+
+  searchInput.addEventListener('input', function(){
+    state.query = searchInput.value.trim();
+    state.demo = 0;
+    searchClear.hidden = !searchInput.value;
+    renderAllContent();
+  });
+  searchClear.addEventListener('click', function(){
+    searchInput.value = '';
+    state.query = '';
+    state.demo = 0;
+    searchClear.hidden = true;
+    renderAllContent();
+    searchInput.focus();
+  });
+  setBody.addEventListener('click', function(e){
+    var clear = e.target.closest('[data-action="clear-search"]');
+    if (clear){
+      searchInput.value = '';
+      state.query = '';
+      searchClear.hidden = true;
+      renderAllContent();
+      searchInput.focus();
+    }
+  });
+
+  /* ---------- 交互：开关 / 主题 ---------- */
+  setBody.addEventListener('click', function(e){
+    var toggle = e.target.closest('[data-action="toggle"]');
+    if (toggle){
+      var g = toggle.dataset.group, k = toggle.dataset.key;
+      clearDemo();
+      VALUES[g][k] = !VALUES[g][k];
+      if (g === 'database' && k === 'sync_enable' && !VALUES.database.sync_enable){
+        Object.keys(state.fieldErrors).forEach(function(fk){ if (fk.indexOf('database.sync_sql_') === 0) delete state.fieldErrors[fk]; });
+      }
+      if (g === 'env' && k === 'alarm_enable' && !VALUES.env.alarm_enable){
+        delete state.fieldErrors['env.temperature']; delete state.fieldErrors['env.humidity'];
+      }
+      markSaved();
+      renderAllContent();
+      return;
+    }
+    var ts = e.target.closest('[data-action="theme-set"]');
+    if (ts){
+      clearDemo();
+      VALUES.general.theme = ts.dataset.val;
+      markSaved();
+      renderAllContent();
+    }
+  });
+
+  /* ---------- 交互：文本 / 下拉 / 数字 / URL（失焦或切换时提交） ---------- */
+  setBody.addEventListener('change', function(e){
+    var el = e.target.closest('[data-change="value"]');
+    if (!el) return;
+    var g = el.dataset.group, k = el.dataset.key, it = item(g, k);
+    if (!it) return;
+    clearDemo();
+    VALUES[g][k] = el.value;
+    var err = validateItem(it, el.value), fk = g + '.' + k;
+    if (err) state.fieldErrors[fk] = err; else delete state.fieldErrors[fk];
+    markSaved();
+    renderAllContent();
+  });
+
+  /* ---------- 交互：密码（聚焦清空输入，失焦留空还原 8 圆点，非空写回） ---------- */
+  setBody.addEventListener('focusin', function(e){
+    var inp = e.target.closest('input[data-pwd]');
+    if (!inp || inp.disabled) return;
+    if (inp.dataset.masked === '1'){
+      inp.dataset.masked = '0';
+      inp.type = 'password';
+      inp.value = '';
+      inp.placeholder = '输入新密码，留空则不修改';
+      inp.classList.remove('masked');
+      inp.readOnly = false;
+    }
+  });
+  setBody.addEventListener('focusout', function(e){
+    var inp = e.target.closest('input[data-pwd]');
+    if (!inp || inp.dataset.masked !== '0') return;
+    var entered = inp.value;
+    if (entered){
+      clearDemo();
+      var g = inp.dataset.group, k = inp.dataset.key;
+      state.pwdChanged[g + '.' + k] = true;
+      markSaved();
+      renderAllContent();
+    } else {
+      inp.type = 'text';
+      inp.value = MASK;
+      inp.placeholder = '';
+      inp.classList.add('masked');
+      inp.readOnly = true;
+      inp.dataset.masked = '1';
+    }
+  });
+  setBody.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.matches('input[data-pwd], input[data-change="value"]')){
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
+  /* ---------- 窗口尺寸 / 标注 / 状态演示 ---------- */
+  var segBtns = document.querySelectorAll('.seg-btn');
+  function setSize(w, h){
+    cur = { w: w, h: h };
+    segBtns.forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.w, 10) === w && parseInt(b.dataset.h, 10) === h); });
+    fitStage();
+  }
+  segBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){ setSize(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10)); });
+  });
+
+  function setAnno(on){
+    stage.classList.toggle('show-anno', on);
+    annoBtn.classList.toggle('on', on);
+  }
+  annoBtn.addEventListener('click', function(){ setAnno(!stage.classList.contains('show-anno')); });
+
+  stateBtn.addEventListener('click', function(){
+    state.demo = (state.demo + 1) % 4;
+    state.fieldErrors = {};
+    state.saveStatus = 'saved';
+    if (state.demo === 2){
+      state.group = 'database';
+      state.query = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+    }
+    if (state.demo === 2 || state.demo === 3) state.lastSave = nowStr();
+    renderAllContent();
+  });
+
+  /* ---------- 自检（控制台 / ?audit=1 读取布局溢出数据） ---------- */
+  window.__audit = function(){
+    function m(el){
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth };
+    }
+    var cards = Array.prototype.map.call(document.querySelectorAll('.set-card'), function(c){
+      var r = c.getBoundingClientRect();
+      return { cls: c.className.replace(/\s+/g, '.'), h: Math.round(r.height), sh: c.scrollHeight, ch: c.clientHeight, sw: c.scrollWidth, cw: c.clientWidth };
+    });
+    var rows = Array.prototype.map.call(document.querySelectorAll('.set-row'), function(r0){
+      return { k: r0.dataset.row || '', h: Math.round(r0.getBoundingClientRect().height) };
+    });
+    return JSON.stringify({
+      size: cur,
+      stage: { w: stage.clientWidth, h: stage.clientHeight },
+      page: m(document.querySelector('.page')),
+      strip: m(document.querySelector('.spec-strip')),
+      workspace: m(document.querySelector('.settings-ws')),
+      rail: m(document.querySelector('.cat-rail')),
+      main: m(document.querySelector('.set-main')),
+      groupHead: m(document.querySelector('.group-head')),
+      body: m(document.querySelector('.set-body')),
+      cards: cards,
+      rows: rows,
+      summary: m(document.querySelector('.summary-strip')),
+      statusbar: m(document.querySelector('.statusbar')),
+      bodyOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    });
+  };
+
+  /* ---------- 初始参数：?w=1920&h=1080&group=general|database|api|env&q=端口&state=0..3&anno=1&audit=1 ---------- */
+  if (params.w && params.h) cur = { w: parseInt(params.w, 10), h: parseInt(params.h, 10) };
+  if (params.group && GROUP_MAP[params.group]) state.group = params.group;
+  if (params.q){ state.query = params.q; searchInput.value = params.q; searchClear.hidden = false; }
+  if (params.state !== undefined){
+    var s = parseInt(params.state, 10);
+    if (!isNaN(s) && s >= 0 && s <= 3){
+      state.demo = s;
+      if (s === 2){ state.group = 'database'; state.query = ''; searchInput.value = ''; searchClear.hidden = true; }
+    }
+  }
+  if (params.anno === '1') setAnno(true);
+  renderAllContent();
+  setSize(cur.w, cur.h);
+
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+})();
+</script>
+</body>
+</html>
