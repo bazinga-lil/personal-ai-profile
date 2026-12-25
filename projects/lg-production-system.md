@@ -122,6 +122,17 @@ updated: 2026-12-25
 - [ ] 附带缺陷：`ClearAllData()` 里 `UpdateTelemetry()` 在 `SetState` 之前调用，按旧状态把「视图锁定 / 历史浏览」写进 `HeaderMeta` / `StatusLeft` / `ChartFooterRight`，而 `SetState(Idle)` 不重写这三处 → 把 `UpdateTelemetry()` 移到调用方 `SetState` 之后
 - [ ] 复验套路：开发态 exe 未注册 App（`gcu` 看不到窗口）时，用 PowerShell 真实鼠标 `SetCursorPos + mouse_event` 点左侧导航（`SideNav` 自绘项无子窗口文本，按源码命中矩形：首项 `x 6–86, y 96–156`）；空闲态点击 / 双击 / 拖拽前后用 `PrintWindow(hWnd, hdc, 2)` 截图比对 SHA256，完全一致即无闪烁，并确认 stdout 无「串口已关闭，回到待采样」日志
 
+### 偏移值波形 Y 轴居中量程（2026-12-25）
+
+- [ ] 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` 原来按 `max(|值|)` 取对称量程 ±max（至少 ±0.8），偏移值非零时波形被顶到图顶 / 图底；改为按可见通道当前窗口极值取波形中点作为量程中心、上下各留 15% 余量，半跨度取 1-2-4 序列（0.1/0.2/0.4/1/2/4/10…，5 档刻度步长落在 1-2-5 序列），最小跨度 0.20 mm，中心按刻度步长 1/10 取整防 20 Hz 轴标签跳字；零位线只在 0 落在量程内时绘制；隐藏通道不参与量程统计
+- [ ] 复验：`DataGridView_Calculate` 走真实原始值换算路径的反射 harness 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图，Y 轴刻度与波形均居中；编译 0 错 0 警、`ui-audit.ps1` 20/20
+
+### 子窗体 Esc 关闭统一收口在 ThemedWindow（2026-12-25）
+
+- [ ] 用户在 `ThemedWindow.ProcessCmdKey` 统一拦截 `Keys.Escape` 走 `Close()`（与点关闭按钮等价，触发各窗体既有 FormClosing/FormClosed 清理）；新增虚属性 `CloseOnEscape` 默认 true，`Master_Form` 覆写 false——主窗体关闭等于 `Environment.Exit(0)` 退出整个程序，不能误触
+- [ ] `Warn_SlaveForm` 原已用 `CancelButton = ConfirmButton` 支持 Esc；其余 6 个子窗体（偏移值波形 / CMOS 波形 / 参数设置 / 固件升级 / 波特率复位 / 主题配色）此前均无 Esc 处理。`Up_SlaveForm` 升级中关闭仍有既有二次确认（Esc 同样经过）
+- [ ] 复验：真实 exe 用 Win32 鼠标点导航打开偏移值波形 → `SendKeys {ESC}` 关闭子窗体、主窗体存活且响应，主窗体再按 Esc 不退出；harness 向焦点控件 PostMessage `WM_KEYDOWN/VK_ESCAPE` 逐个验证 6 子窗体 + Warn 模态窗均关闭
+
 ### CMOS 实时轮廓 Y 轴固定 0~4095 + 暂停态缩放不重画（2026-12-22）
 
 - [ ] 实时轮廓 Y 轴固定 0~4095（12 位全量程，刻度 0 / 1,024 / 2,048 / 3,072 / 4,095）：`DataWave_SlaveForm.Designer.cs` 设 `AutoYScale = false`、`YMin = 0`、`YMax = 4095`（原为 `AutoYScale = true`、-30~2830 自动扩展）；`DataWaveform.BuildAxisValues` 已有 0~4095 专用刻度；设计规范顶部加 2026-12-22 修订条
@@ -176,3 +187,5 @@ updated: 2026-12-25
 - 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.1 发布
 - 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；修复后实机截图复核（晨光白 Warn 注意态 + 固件升级 / 波特率复位无黑边 + 深色 Warn 无回退），编译 0 错 0 警、`ui-audit.ps1` 20/20
 - 2026-12-25 发布 v1.3.1：全部积压改动（12-22 遗留 + 12-24 UI 迭代 / 四主题改造 + 12-25 两项修复）并入单次提交 `3333b89`（78 文件），tag `v1.3.1` 已 push 至 gitcode（master 与 tag 同指 `3333b89`）；README 源文件数 84→85 同步；`FolderProfile` 重发 `Publish\LG_Production_System.exe`（133,662,949 字节）并实机截图复核主窗「版本 1.3.1」+ 固件升级 + Warn 注意态
+- 2026-12-25 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` Y 轴量程改为以可见波形中点为轴心、上下各留 15% 余量（最小跨度 0.20 mm，半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1 量程章节；编译 0 错 0 警、`ui-audit.ps1` 20/20，harness 走真实 `DataGridView_Calculate` 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图核对；工作区未提交
+- 2026-12-25 用户反馈「按下 esc 可以关闭当前显示的窗体」：`ThemedWindow` 统一拦截 Esc 走正常 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；真实 exe 点导航开偏移值波形后 `SendKeys {ESC}` 关闭成功、主窗体按 Esc 不退出，harness 验证 6 子窗体 + Warn 模态窗均可 Esc 关闭；编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区未提交
