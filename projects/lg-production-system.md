@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 ## 概览
 
-- **项目说明**：激光纠偏产品的用户上位机（SENPUM CMOS 系列激光测微仪，当前 v1.3.1）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
+- **项目说明**：激光纠偏产品的用户上位机（SENPUM CMOS 系列激光测微仪，当前 v1.3.2）：感测头 A/B 双通道串口采集、偏移值 / CMOS 波形显示、16 项参数读写、IAP 固件升级、波特率复位、三套深色 + 一套白天浅色主题（深空青 / 午夜蓝 / 晨光白 / 石墨高对比）即时切换并自动保存。
 - **我的角色**：开发、UI 重构与功能迭代
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms + AntdUI 2.4.19；界面基于自绘控件 + Skin 皮肤层；解决方案 `LG_Production_System.slnx`
 - **仓库**：`D:\Mine_File\Work\WIndowsForm\LG_Production_System`（origin: gitcode.com/senpumCMOS/LG_Production_System，分支 master）
@@ -19,6 +19,10 @@ updated: 2026-12-25
 
 ## 当前状态
 
+- **v1.3.2（2026-12-25 发布）**：提交 `66aa9de`，已 push master + tag `v1.3.2`；按 `FolderProfile` 重发单文件 `Publish\LG_Production_System.exe`（133,662,949 字节，win-x86 自包含）；启动发布 exe 实机截图复核主窗侧栏页脚「版本 1.3.2」
+  - 偏移值波形 Y 轴居中量程：`Oscilloscope` 按可见通道窗口极值中点为量程中心（上下各留 15% 余量、最小跨度 0.20 mm、半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1
+  - Esc 关闭当前窗体：`ThemedWindow.ProcessCmdKey` 统一拦截 Esc 走 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；6 子窗体 + Warn 模态窗均验证
+  - 验收：编译 0 错 0 警、`ui-audit.ps1` 20/20 PASS、真实 exe 点导航开偏移值波形后 Esc 关闭且主窗体存活、harness 四组数据截图与全窗体 Esc 验证
 - **v1.3.1（2026-12-25 发布）**：提交 `3333b89`，已 push master + tag `v1.3.1`；按 `FolderProfile` 发布单文件 `Publish\LG_Production_System.exe`（133,662,949 字节 ≈ 133.7 MB，win-x86 自包含）；启动发布 exe 实机复核晨光白主窗（侧栏页脚「版本 1.3.1」）、固件升级窗与 Warn 注意态（无黑边、浅冷灰蓝配色）
   - 12-24 UI 迭代：参数设置删除「透明体示教方向」（0x4008），17→16 项，检测卡 7 行×72px、测量卡 9 行；CMOS 波形读数 / 页脚去 LSB；二值化百分比进度条改为 10–90 可拖动滑轨（400ms 防抖写设备，拖动中不提交）；寄存回读叠加改按当前可见窗口绘制，随滚轮缩放 / 平移同步
   - 12-24 主题改造：侧栏在「波特率复位」与「日志」之间新增「主题配色」入口（`SideNav` + `Master_Form.HandleMenuClick`）；`ThemeCatalog` 删除 `amber` 琥珀暖光、新增白天浅色 `daylight` 晨光白（`ThemePalette.IsLight` 按背景亮度判定）；新增 `ThemeSettingsStore`（切主题写 `%LocalAppData%\LG_Production_System\theme.ini`，启动恢复）；`ThemeManager` 同步 AntdUI `TMode.Light/Dark`，`Program` 先初始化主题再按明暗设 `SystemColorMode`；新增晨光白品牌标 / 导航图标并删除旧 amber 资源
@@ -187,5 +191,6 @@ updated: 2026-12-25
 - 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.1 发布
 - 2026-12-25 用户反馈「白色主题下弹窗警告窗体颜色不对 / 白色主题为什么会有黑边」：定位为晨光白 Warn 令牌沿用暖琥珀深棕 + `ThemedWindow` 冷启动 `BackColor` 被 Designer 占位色覆盖；修复后实机截图复核（晨光白 Warn 注意态 + 固件升级 / 波特率复位无黑边 + 深色 Warn 无回退），编译 0 错 0 警、`ui-audit.ps1` 20/20
 - 2026-12-25 发布 v1.3.1：全部积压改动（12-22 遗留 + 12-24 UI 迭代 / 四主题改造 + 12-25 两项修复）并入单次提交 `3333b89`（78 文件），tag `v1.3.1` 已 push 至 gitcode（master 与 tag 同指 `3333b89`）；README 源文件数 84→85 同步；`FolderProfile` 重发 `Publish\LG_Production_System.exe`（133,662,949 字节）并实机截图复核主窗「版本 1.3.1」+ 固件升级 + Warn 注意态
-- 2026-12-25 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` Y 轴量程改为以可见波形中点为轴心、上下各留 15% 余量（最小跨度 0.20 mm，半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1 量程章节；编译 0 错 0 警、`ui-audit.ps1` 20/20，harness 走真实 `DataGridView_Calculate` 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图核对；工作区未提交
-- 2026-12-25 用户反馈「按下 esc 可以关闭当前显示的窗体」：`ThemedWindow` 统一拦截 Esc 走正常 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；真实 exe 点导航开偏移值波形后 `SendKeys {ESC}` 关闭成功、主窗体按 Esc 不退出，harness 验证 6 子窗体 + Warn 模态窗均可 Esc 关闭；编译 0 错 0 警、`ui-audit.ps1` 20/20；工作区未提交
+- 2026-12-25 发布 v1.3.2：全部 6 文件改动（Oscilloscope Y 轴居中 + ThemedWindow/Master Esc 关闭 + SideNav 页脚版本 1.3.2 + csproj Version + README）并入提交 `66aa9de`，tag `v1.3.2` 已 push 至 gitcode；`FolderProfile` 重发 `Publish\LG_Production_System.exe`（133,662,949 字节）并启动发布 exe 实机截图复核侧栏页脚「版本 1.3.2」；编译 0 错 0 警、`ui-audit.ps1` 20/20
+- 2026-12-25 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` Y 轴量程改为以可见波形中点为轴心、上下各留 15% 余量（最小跨度 0.20 mm，半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1 量程章节；编译 0 错 0 警、`ui-audit.ps1` 20/20，harness 走真实 `DataGridView_Calculate` 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图核对；已并入 v1.3.2 发布（`66aa9de`）
+- 2026-12-25 用户反馈「按下 esc 可以关闭当前显示的窗体」：`ThemedWindow` 统一拦截 Esc 走正常 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；真实 exe 点导航开偏移值波形后 `SendKeys {ESC}` 关闭成功、主窗体按 Esc 不退出，harness 验证 6 子窗体 + Warn 模态窗均可 Esc 关闭；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.2 发布（`66aa9de`）
