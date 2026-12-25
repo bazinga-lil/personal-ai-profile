@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户登录 · 界面改版视觉源稿</title>
+<style>
+/* ============================================================================
+   0. 设计令牌（与 LMS 上位机 dark 主题 bui_style_file.cpp 一一对应）
+   ============================================================================ */
+:root{
+  --bg-base:#14171B; --bg-panel:#1C2026; --bg-elevated:#242931; --bg-input:#101317;
+  --bg-titlebar:#101318; --bg-hover:#2A3038;
+  --border:#2E353E; --border-strong:#3E4650;
+  --fg:#E8EBEF; --fg2:#9AA4AF; --fg-dis:#626B76;
+  --accent:#2F81D6; --accent-h:#4593E4; --accent-p:#2668AE; --accent-fg:#FFFFFF;
+  --selection:rgba(47,129,214,.32);
+  --success:#34B364; --success-bg:rgba(52,179,100,.16);
+  --warning:#D9A036; --warning-bg:rgba(217,160,54,.16);
+  --error:#F0564E;   --error-bg:rgba(240,86,78,.16);
+  --grid-line:#262C34;
+  --chart-1:#0072BD; --chart-2:#D95319; --chart-3:#EDB120;
+  --chart-4:#7E2F8E; --chart-5:#77AC30; --chart-6:#4DBEEE;
+  --font-ui:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --anno:#EDB120;
+
+  /* 派生令牌（2026-12-25 评审补充：43 令牌外的交互态/状态派生） */
+  --error-pressed:#C6433C; --warning-pressed:#B98626; --success-fg:#0E1410;
+  --bg-focus:#12161B; --close-hover:#E81123;
+  /* 主题预览样本色（固定取 light 主题令牌原值，不随当前主题变化） */
+  --light-bg-base:#ECEFF2; --light-bg-titlebar:#DEE4EA; --light-bg-panel:#F7F9FB;
+  --light-border:#CBD4DC; --light-accent:#2E7DD1;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+button{font-family:inherit; cursor:pointer;}
+input,select{font-family:inherit;}
+html,body{background:#0A0C0F;}
+body{
+  color:var(--fg); font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 380px at 50% -80px, rgba(47,129,214,.10), transparent 70%),
+    #0A0C0F;
+  min-height:100vh;
+}
+
+/* ============================================================================
+   1. 顶部预览工具条（文档外壳，不属于界面本体）
+   ============================================================================ */
+.preview-bar{
+  position:sticky; top:0; z-index:50;
+  height:52px; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:rgba(13,16,19,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid #232A32;
+}
+.pb-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.pb-mark{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 10px rgba(47,129,214,.8); flex:none;}
+.pb-title{font-size:14px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pb-sub{font-size:12px; color:var(--fg2); padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;}
+.pb-right{display:flex; align-items:center; gap:10px;}
+.pb-state{font-size:12px; color:#8D97A3; letter-spacing:.3px; white-space:nowrap; padding-right:4px;}
+.pb-state b{color:var(--fg); font-weight:600;}
+.seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#14171B;}
+.seg-btn{height:32px; padding:0 14px; border:none; background:transparent; color:var(--fg2); font-size:13px; font-weight:600; letter-spacing:.3px;}
+.seg-btn:hover{color:var(--fg);}
+.seg-btn.active{background:var(--selection); color:#fff; box-shadow:inset 0 -2px 0 var(--accent);}
+.pb-btn{height:32px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-panel); color:var(--fg); font-size:13px; font-weight:600; letter-spacing:.3px; transition:all .15s;}
+.pb-btn:hover{border-color:var(--border-strong); background:var(--bg-elevated);}
+.pb-btn:active{background:var(--selection);}
+.pb-btn.on{background:rgba(237,177,32,.16); border-color:var(--anno); color:var(--anno);}
+
+/* ============================================================================
+   2. 舞台容器（等比缩放，保证 1366/1920 两档完整可见）
+   ============================================================================ */
+.preview-main{padding:22px 24px 8px; display:flex; flex-direction:column; align-items:center;}
+.preview-inner{width:100%; display:flex; flex-direction:column; align-items:center;}
+.stage-wrap{position:relative; flex:none;}
+.stage{
+  position:absolute; top:0; left:0; transform-origin:top left;
+  background:var(--bg-base); color:var(--fg);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none;
+}
+
+/* ---------- 2.1 自绘标题栏 38px（与曲线校准 / 精度测试同款） ---------- */
+.titlebar{
+  height:38px; flex:none; padding:0 8px 0 12px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-titlebar); border-bottom:1px solid var(--border);
+}
+.tb-logo{width:20px; height:20px; flex:none; display:block;}
+.tb-title{font-size:13px; font-weight:600; letter-spacing:.3px; white-space:nowrap;}
+.tb-ver{font-size:12px; color:var(--fg2); margin-left:-2px;}
+.tb-drag{flex:1; height:100%;}
+.tb-btn{width:34px; height:26px; border:none; border-radius:4px; background:transparent; color:var(--fg2); display:grid; place-items:center;}
+.tb-btn:hover{background:var(--bg-hover); color:var(--fg);}
+.tb-btn.close:hover{background:var(--close-hover); color:#fff;}
+
+/* ---------- 2.2 主体：左导航 96px + 页面 ---------- */
+.app-body{flex:1; min-height:0; display:flex;}
+.sidenav{
+  width:96px; flex:none;
+  background:var(--bg-panel); border-right:1px solid var(--border-strong);
+  display:flex; flex-direction:column; padding:6px 0 8px; gap:2px;
+  overflow:hidden;
+}
+.nav-item{
+  height:68px; flex:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  border:none; border-left:3px solid transparent; background:transparent;
+  color:var(--fg2); font-size:12px; letter-spacing:.5px;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:22px; height:22px;}
+.nav-item:hover{background:var(--bg-hover); color:var(--fg); border-left-color:var(--border-strong);}
+.nav-item.active{background:var(--selection); color:var(--fg); border-left-color:var(--accent);}
+.nav-item.active svg{color:#fff;}
+.nav-gap{flex:1; min-height:4px;}
+
+/* ---------- 2.3 页面骨架（padding 16 / gap 12 / 顶条 44） ---------- */
+.page{flex:1; min-width:0; min-height:0; padding:16px; display:flex; flex-direction:column; gap:12px;}
+.spec-strip{
+  height:44px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:0 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+  white-space:nowrap;
+}
+.spec-cap{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--fg2); letter-spacing:1.5px; flex:none;}
+.spec-cap::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.spec-items{flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.spec-item{display:flex; align-items:baseline; gap:7px; padding-left:16px; border-left:1px solid var(--grid-line); height:18px; line-height:18px;}
+.spec-item:first-child{border-left:none; padding-left:0;}
+.spec-item .k{font-size:12px; color:var(--fg2); letter-spacing:.3px;}
+.spec-item .v{font-family:var(--font-num); font-size:14px; font-weight:600; color:var(--fg); letter-spacing:.3px; font-variant-numeric:tabular-nums;}
+.spec-item .v.text{font-family:var(--font-ui); font-size:13px; font-weight:600; letter-spacing:.2px;}
+.spec-item .v.file{font-family:var(--font-mono); font-size:12px; font-weight:500; letter-spacing:0; color:var(--fg);}
+.spec-item.status-item{align-items:center; gap:8px; height:24px; line-height:24px;}
+.save-clock{font-family:var(--font-num); font-size:12px; color:var(--fg2); font-variant-numeric:tabular-nums; min-width:48px; text-align:right;}
+
+/* 通用组件（沿用前两页：卡片 / 标题 / 胶囊） */
+.card{
+  position:relative; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.018), transparent 56px);
+}
+.chart-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--fg); white-space:nowrap; flex:none;}
+.chart-title::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.pill{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+.pill-ok{background:var(--success-bg); border:1px solid var(--success); color:var(--success); box-shadow:0 0 12px rgba(52,179,100,.18);}
+.pill-warn{background:var(--warning-bg); border:1px solid var(--warning); color:var(--warning); box-shadow:0 0 12px rgba(217,160,54,.18);}
+.pill-err{background:var(--error-bg); border:1px solid var(--error); color:var(--error); box-shadow:0 0 12px rgba(240,86,78,.18);}
+.pill .dot.pulse{animation:dotBlink .9s ease-in-out infinite;}
+@keyframes dotBlink{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+
+/* ---------- 2.4 登录工作区：左主区 + 右栏 392px ---------- */
+.login-ws{flex:1; min-height:0; display:flex; gap:12px;}
+.login-main{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column;}
+.view-login, .view-account{flex:1; min-height:0; display:flex; flex-direction:column; gap:12px;}
+.view-account{display:none;}
+.login-page[data-state="logged"] .view-login{display:none;}
+.login-page[data-state="logged"] .view-account{display:flex;}
+.login-console{width:392px; flex:none; min-height:0; display:flex; flex-direction:column; gap:12px;}
+
+/* 登录卡 */
+.login-card{flex:none; padding:18px 22px 14px; display:flex; flex-direction:column; gap:11px;}
+.login-head{display:flex; align-items:baseline; gap:12px; min-width:0;}
+.login-head .chart-title{font-size:18px; letter-spacing:1px;}
+.login-sub{font-size:12px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.field-label{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; color:var(--fg); letter-spacing:.3px;}
+.field-label label{font-weight:600;}
+.field-label .req{color:var(--error); margin-left:3px;}
+.field-label .opt{font-size:12px; font-weight:400; color:var(--fg2); letter-spacing:.2px;}
+.login-input{display:flex; align-items:center; gap:8px; height:40px; padding:0 10px 0 12px; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; transition:border-color .12s, background .12s, box-shadow .12s;}
+.login-input:hover{border-color:var(--border-strong);}
+.login-input:focus-within{border-color:var(--accent); background:var(--bg-focus); box-shadow:0 0 0 2px rgba(47,129,214,.18);}
+.login-input .lead{width:16px; height:16px; flex:none; color:var(--fg2);}
+.login-input input{flex:1; min-width:0; height:100%; border:none; outline:none; background:transparent; color:var(--fg); font-size:14px; letter-spacing:.2px;}
+.login-input input::placeholder{color:var(--fg2); opacity:.85;}
+.pwd-toggle{flex:none; height:28px; padding:0 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--fg); font-size:12px; font-weight:600; letter-spacing:.3px;}
+.pwd-toggle:hover{border-color:var(--border-strong); background:var(--bg-hover);}
+.pwd-toggle:active{background:var(--selection);}
+.login-row{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:24px;}
+.switch-line{display:inline-flex; align-items:center; gap:8px; border:none; background:transparent; color:var(--fg); font-size:13px; letter-spacing:.2px; padding:0;}
+.switch-line:hover .switch{border-color:var(--accent);}
+.switch{position:relative; width:44px; height:24px; flex:none; border-radius:999px; background:var(--bg-elevated); border:1px solid var(--border-strong); transition:background .16s, border-color .16s, box-shadow .16s;}
+.switch::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--fg2); box-shadow:0 1px 3px rgba(0,0,0,.45); transition:transform .16s ease, background .16s;}
+.switch.on{background:var(--accent); border-color:var(--accent); box-shadow:0 0 12px rgba(47,129,214,.34);}
+.switch.on::after{transform:translateX(20px); background:#fff;}
+.login-note{font-size:12px; color:var(--fg2); letter-spacing:.2px; white-space:nowrap;}
+.login-msg-slot{min-height:36px; display:flex; align-items:center;}
+.login-hint{display:flex; align-items:flex-start; gap:8px; font-size:12px; line-height:18px; color:var(--fg2); letter-spacing:.2px;}
+.login-hint svg, .login-msg svg{width:15px; height:15px; flex:none; margin-top:1.5px;}
+.login-msg{display:none; align-items:flex-start; gap:8px; width:100%; padding:8px 12px; border-radius:8px; background:var(--error-bg); border:1px solid var(--error); color:var(--error); font-size:12px; line-height:18px; letter-spacing:.2px;}
+.login-page[data-state="error"] .login-hint{display:none;}
+.login-page[data-state="error"] .login-msg{display:flex;}
+.login-page[data-state="error"] #pwdBox{border-color:var(--error); background:var(--bg-input); box-shadow:none;}
+
+/* 注册入口卡（注册对话框 5 字段预览） */
+.reg-card{flex:1; min-height:0; padding:14px 22px 12px; display:flex; flex-direction:column; gap:10px;}
+.reg-head{display:flex; align-items:baseline; gap:12px;}
+.reg-note{font-size:12px; color:var(--fg2); letter-spacing:.2px;}
+.reg-grid{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:8px 18px; align-content:space-evenly;}
+.reg-field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.rf-k{font-size:12px; font-weight:600; color:var(--fg); letter-spacing:.3px;}
+.rf-k .req{color:var(--error); margin-left:3px;}
+.rf-box{display:flex; align-items:center; height:32px; padding:0 10px; border-radius:6px; border:1px dashed var(--border-strong); background:var(--bg-input); color:var(--fg2); font-size:12px; letter-spacing:.2px;}
+.rf-note{display:flex; align-items:center; height:32px; font-size:12px; line-height:16px; color:var(--fg2); letter-spacing:.2px;}
+
+/* 已登录：账户卡 + 登录记录卡 */
+.account-card{flex:none; padding:16px 22px 14px; display:flex; flex-direction:column; gap:12px;}
+.acct-head{display:flex; align-items:center; justify-content:space-between;}
+.acct-id{display:flex; align-items:center; gap:12px;}
+.avatar{width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; background:var(--selection); border:1px solid var(--accent); color:var(--fg); font-size:18px; font-weight:600;}
+.acct-meta{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0;}
+.acct-meta b{font-size:18px; font-weight:600; letter-spacing:.4px; color:var(--fg);}
+.acct-role{font-size:12px; color:var(--accent-h); font-weight:500; letter-spacing:.3px;}
+.acct-time{width:100%; font-size:12px; color:var(--fg2); letter-spacing:.2px; font-variant-numeric:tabular-nums;}
+.acct-form{display:flex; align-items:flex-end; gap:10px;}
+.acct-form .field{flex:1;}
+.acct-save{height:40px; flex:none;}
+.record-card{flex:1; min-height:0; padding:12px 16px 8px; display:flex; flex-direction:column; gap:4px;}
+.rec-list{flex:1; min-height:0; display:flex; flex-direction:column;}
+.rec-item{flex:1; max-height:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--grid-line); font-size:13px;}
+.rec-item:last-child{border-bottom:none;}
+.rec-time{font-family:var(--font-num); color:var(--fg2); font-size:12px; letter-spacing:.2px; width:132px; flex:none;}
+.rec-user{flex:1; min-width:0; color:var(--fg); letter-spacing:.2px;}
+
+/* 右栏三卡 */
+.console-card{padding:10px 14px 4px; display:flex; flex-direction:column; min-height:0; flex:1 1 0;}
+.console-head{display:flex; align-items:center; justify-content:space-between; gap:10px; height:24px; flex:none;}
+.kv{display:flex; flex-direction:column; flex:1; min-height:0; justify-content:space-evenly;}
+.kv-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:2px 0; border-bottom:1px solid var(--grid-line); line-height:18px;}
+.kv-row:last-child{border-bottom:none;}
+.kv-k{font-size:12px; color:var(--fg2); letter-spacing:.3px; white-space:nowrap;}
+.kv-v{font-size:13px; color:var(--fg); font-weight:500; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.kv-v.mono{font-family:var(--font-mono); letter-spacing:0;}
+.kv-v.num{font-family:var(--font-num); font-weight:600; letter-spacing:.3px;}
+.kv-v.ok{color:var(--success);}
+.kv-v.warn{color:var(--warning);}
+.kv-v.err{color:var(--error);}
+.kv-v.dim{color:var(--fg2); font-weight:400;}
+
+/* 底栏补充：次要说明行 */
+.dock-sub{font-size:12px; color:var(--fg2); letter-spacing:.2px; padding-left:68px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+/* ---------- 2.6 底部操作栏（常驻，不随内容滚动） ---------- */
+.command-dock{
+  height:60px; flex:none; position:relative;
+  display:flex; align-items:center; gap:18px; padding:8px 16px;
+  background:var(--bg-panel); border:1px solid var(--border); border-radius:8px;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+}
+.dock-status{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; max-width:430px;}
+.status-line{display:flex; align-items:center; gap:8px; height:22px; line-height:22px; white-space:nowrap;}
+.status-cap{font-size:12px; color:var(--fg2); letter-spacing:1.5px; margin-right:2px;}
+.status-line b{font-size:15px; font-weight:600; letter-spacing:.6px; color:var(--fg);}
+.pulse{width:8px; height:8px; border-radius:50%; background:var(--success); flex:none; animation:pulse 1.8s ease-out infinite;}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,179,100,.55);}
+  70%{box-shadow:0 0 0 7px rgba(52,179,100,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,179,100,0);}
+}
+.status-line[data-tone="ok"] b{color:var(--success);}
+.status-line[data-tone="ok"] .pulse{animation:none; box-shadow:0 0 0 3px rgba(52,179,100,.22);}
+.status-line[data-tone="idle"] b{color:var(--fg2);}
+.status-line[data-tone="idle"] .pulse{animation:none; background:var(--fg2);}
+.status-line[data-tone="err"] b{color:var(--error);}
+.status-line[data-tone="err"] .pulse{animation:none; background:var(--error); box-shadow:0 0 0 3px rgba(240,86,78,.22);}
+.progress{height:4px; border-radius:2px; background:var(--bg-elevated); overflow:hidden;}
+.progress i{display:block; height:100%; width:38%; border-radius:2px; background:linear-gradient(90deg, var(--accent), var(--accent-h)); transition:width .45s ease, background .25s;}
+.status-line[data-tone="ok"] ~ .progress i{background:var(--success);}
+.status-line[data-tone="err"] ~ .progress i{background:var(--error);}
+.status-line[data-tone="idle"] ~ .progress i{width:0% !important;}
+
+.dock-actions{display:flex; align-items:center; gap:10px; flex:none; margin-left:auto;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 16px; border-radius:6px;
+  border:1px solid transparent; font-size:13px; font-weight:600; letter-spacing:.6px; white-space:nowrap;
+  transition:background .12s, border-color .12s, color .12s, transform .06s;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:13px; height:13px; flex:none;}
+.btn-secondary{background:var(--bg-elevated); border-color:var(--border); color:var(--fg);}
+.btn-secondary:hover{background:var(--bg-hover); border-color:var(--accent);}
+.btn-secondary:active{background:var(--selection);}
+.btn-en{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.btn-en .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.btn-en:hover{background:var(--success); color:var(--success-fg);}
+.btn-en:active{background:var(--success-bg); color:var(--success);}
+.v-sep{width:1px; height:26px; background:var(--border); margin:0 4px;}
+.btn-stop{
+  width:108px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--error-bg); border-color:var(--error); color:var(--error);
+}
+.btn-stop:hover{background:var(--error); color:#fff;}
+.btn-stop:active{background:var(--error-pressed); border-color:var(--error-pressed); color:#fff;}
+.btn-start{
+  width:132px; height:44px; border-radius:8px; font-size:15px; font-weight:700; letter-spacing:1px;
+  background:var(--accent); border-color:var(--accent); color:#fff;
+  box-shadow:0 2px 10px rgba(47,129,214,.28);
+}
+.btn-start:hover{background:var(--accent-h); border-color:var(--accent-h);}
+.btn-start:active{background:var(--accent-p); border-color:var(--accent-p);}
+
+
+/* ---------- 2.7 底部状态栏 24px（与曲线校准 / 精度测试同款） ---------- */
+.statusbar{
+  height:24px; flex:none; display:flex; align-items:center; padding:0 4px;
+  background:var(--bg-titlebar); border-top:1px solid var(--border);
+  font-size:12px; color:var(--fg2); white-space:nowrap; overflow:hidden;
+}
+.sb-item{padding:0 11px; line-height:24px; border-right:1px solid var(--grid-line); letter-spacing:.2px;}
+.sb-item.ok{color:var(--success);}
+.sb-item.warn{color:var(--warning);}
+.sb-time{margin-left:auto; padding:0 8px; color:var(--fg2); font-variant-numeric:tabular-nums;}
+
+/* ============================================================================
+   3. 布局标注层（点击「布局标注」切换）
+   ============================================================================ */
+.stage [data-anno]{position:relative;}
+.stage.show-anno [data-anno]{overflow:visible; outline:1.5px dashed rgba(237,177,32,.9); outline-offset:3px; z-index:5;}
+.stage.show-anno .set-body{overflow:visible !important;}
+.stage.show-anno [data-anno]::after{
+  content:attr(data-anno);
+  position:absolute; top:-11px; left:12px; z-index:30;
+  height:18px; line-height:18px; padding:0 7px;
+  background:var(--anno); color:#14171B;
+  font-family:var(--font-ui); font-size:12px; font-weight:700; letter-spacing:.3px;
+  border-radius:4px; white-space:nowrap; pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stage.show-anno .group-head[data-anno]::after{left:auto; right:0; top:-13px;}
+
+/* ============================================================================
+   4. 改版说明（文档区，不属于界面本体）
+   ============================================================================ */
+.notes{width:min(1366px, calc(100vw - 48px)); margin:26px auto 0; padding-bottom:48px;}
+.notes-head{display:flex; align-items:baseline; gap:12px; margin-bottom:12px;}
+.notes-head h2{font-size:15px; font-weight:600; color:var(--fg); letter-spacing:.8px; display:flex; align-items:center; gap:8px;}
+.notes-head h2::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--accent);}
+.notes-head span{font-size:12px; color:var(--fg2);}
+.notes-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;}
+.note{background:#12151A; border:1px solid #232A32; border-radius:10px; padding:14px 16px;}
+.note h3{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--fg); margin-bottom:8px; letter-spacing:.4px;}
+.note h3 em{font-style:normal; font-family:var(--font-num); font-size:12px; font-weight:700; color:#14171B; background:var(--accent); border-radius:4px; padding:1px 6px; letter-spacing:.5px;}
+.note p{font-size:13px; line-height:1.75; color:var(--fg2);}
+.note p + p{margin-top:4px;}
+.note b{color:var(--fg); font-weight:600;}
+.note code{font-family:var(--font-num); font-size:12px; color:var(--fg); background:rgba(255,255,255,.05); padding:1px 5px; border-radius:4px;}
+.notes-todo{margin-top:12px; padding:11px 14px; border:1px solid #2D2A20; border-radius:8px; background:rgba(217,160,54,.06); font-size:12px; line-height:1.75; color:#B8A272;}
+.notes-todo b{color:var(--warning); font-weight:600;}
+.notes-ref{margin-top:14px; font-size:12px; color:#6E7884; line-height:1.8;}
+.notes-ref b{color:#8D97A3; font-weight:600;}
+
+@media (max-width: 1100px){
+  .pb-sub{display:none;}
+  .pb-state{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================================
+     顶部预览工具条（文档外壳）
+     ============================================================================ -->
+<header class="preview-bar">
+  <div class="pb-left">
+    <span class="pb-mark"></span>
+    <span class="pb-title">用户登录界面 · 布局改版视觉源稿</span>
+    <span class="pb-sub">深色主题 · 沿用 LMS 现有主题令牌 + 2026-12-25 派生令牌</span>
+  </div>
+  <div class="pb-right">
+    <span class="pb-state" id="pbState">当前状态：<b>未登录</b></span>
+    <div class="seg" role="group" aria-label="窗口尺寸">
+      <button class="seg-btn active" data-w="1366" data-h="768">1366 × 768</button>
+      <button class="seg-btn" data-w="1920" data-h="1080">1920 × 1080</button>
+    </div>
+    <button class="pb-btn" id="annoBtn" type="button">布局标注</button>
+    <button class="pb-btn" id="stateBtn" type="button">状态演示</button>
+  </div>
+</header>
+
+<main class="preview-main">
+  <div class="preview-inner" id="previewInner">
+    <div class="stage-wrap" id="stageWrap">
+      <!-- ====================================================================
+           界面本体：1366×768（可切 1920×1080）
+           ==================================================================== -->
+      <section class="stage" id="stage" aria-label="用户登录界面视觉源稿">
+
+        <!-- 标题栏 -->
+        <div class="titlebar">
+          <svg class="tb-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="#2F81D6"/>
+            <path d="M12 2.5l8 4.5-8 4.5-8-4.5z" fill="#4593E4"/>
+            <path d="M12 11.5v10l8-4.5V7z" fill="#2668AE"/>
+          </svg>
+          <span class="tb-title">激光测微仪传感器生产系统</span><span class="tb-ver">v1.0.0</span>
+          <span class="tb-drag"></span>
+          <button class="tb-btn" type="button" aria-label="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="tb-btn" type="button" aria-label="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="tb-btn close" type="button" aria-label="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="app-body">
+          <!-- 左侧主导航 96px（与其它 8 份源稿同款，本页高亮「用户登录」） -->
+          <nav class="sidenav" aria-label="主导航">
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.2 3 2.6L18.5 8"/><circle cx="10.5" cy="10.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+              <span>曲线校准</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4.5 17l4.5-4 3.3 2.8 2.9-2.4 4.3 3.6"/></svg>
+              <span>图像显示</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+              <span>精度测试</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+              <span>数据库</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 11.5h6.5M4 16.5h5.5"/><path d="M13.5 19l.8-3.2L19 11l2.2 2.2-4.7 4.8z"/><path d="M17.6 12.4l2.2 2.2"/></svg>
+              <span>更改数据</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="12.5" height="9" rx="2"/><path d="M15.5 11.2l5-2.7v7l-5-2.7"/><circle cx="7.6" cy="12.5" r="1.2"/></svg>
+              <span>电机控制</span>
+            </button>
+            <button class="nav-item active" type="button" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+              <span>用户登录</span>
+            </button>
+            <span class="nav-gap"></span>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+              <span>设备信息</span>
+            </button>
+            <button class="nav-item" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 13.4a7.6 7.6 0 000-2.8l2-1.5-1.9-3.3-2.3.9a7.6 7.6 0 00-2.4-1.4L14.2 2.8h-4.4l-.5 2.5a7.6 7.6 0 00-2.4 1.4l-2.3-.9-1.9 3.3 2 1.5a7.6 7.6 0 000 2.8l-2 1.5 1.9 3.3 2.3-.9a7.6 7.6 0 002.4 1.4l.5 2.5h4.4l.5-2.5a7.6 7.6 0 002.4-1.4l2.3.9 1.9-3.3z"/></svg>
+              <span>设置</span>
+            </button>
+          </nav>
+
+          <!-- 用户登录页 -->
+          <div class="page login-page" id="loginPage" data-state="login">
+
+            <!-- ① 顶部概览条（复用 spec-strip，44px） -->
+            <section class="spec-strip" data-anno="① 页头横条 44px：账户与安全（用户 / 权限组 / 上次登录 / 软件版本 / 状态胶囊），与其它 8 页同款">
+              <span class="spec-cap">账户与安全</span>
+              <div class="spec-items">
+                <div class="spec-item"><span class="k">用户</span><span class="v text" id="specUser">未登录</span></div>
+                <div class="spec-item"><span class="k">权限组</span><span class="v text" id="specRole">—</span></div>
+                <div class="spec-item"><span class="k">上次登录</span><span class="v" id="specLast">—</span></div>
+                <div class="spec-item"><span class="k">软件版本</span><span class="v">v1.0.0</span></div>
+                <div class="spec-item status-item">
+                  <span class="pill pill-warn" id="specPill"><i class="dot"></i><span id="specPillText">未登录</span></span>
+                </div>
+              </div>
+            </section>
+
+            <div class="login-ws">
+              <!-- 左主区：未登录 = 登录卡 + 注册入口卡；已登录 = 账户卡 + 登录记录卡 -->
+              <main class="login-main">
+
+                <div class="view-login" id="viewLogin">
+                  <section class="card login-card" data-anno="② 登录卡：用户名 / 密码（可显示）/ 记住密码；输入 40px 高、8px 圆角；提示与错误条共用同一槽位，切换不跳动">
+                    <div class="login-head">
+                      <div class="chart-title">账号登录</div>
+                      <span class="login-sub">登录后操作员姓名随测试记录与报告一并写入</span>
+                    </div>
+
+                    <div class="field">
+                      <div class="field-label"><label for="loginUser">用户名<span class="req">*</span></label><span class="opt">区分大小写</span></div>
+                      <div class="login-input">
+                        <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+                        <input id="loginUser" type="text" placeholder="请输入用户名" autocomplete="off" spellcheck="false">
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <div class="field-label"><label for="loginPwd">密码<span class="req">*</span></label><span class="opt">8–20 位</span></div>
+                      <div class="login-input" id="pwdBox">
+                        <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>
+                        <input id="loginPwd" type="password" placeholder="请输入密码" autocomplete="off">
+                        <button class="pwd-toggle" id="pwdToggle" type="button">显示</button>
+                      </div>
+                    </div>
+
+                    <div class="login-row">
+                      <button class="switch-line" id="remWrap" type="button" aria-pressed="false">
+                        <span class="switch" id="remSwitch"></span>记住密码
+                      </button>
+                      <span class="login-note">仅保存到本机加密配置</span>
+                    </div>
+
+                    <div class="login-msg-slot">
+                      <div class="login-hint" id="loginHint">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".95" fill="currentColor" stroke="none"/></svg>
+                        忘记密码请联系管理员重置；登录信息与测试记录、报告一并保存。
+                      </div>
+                      <div class="login-msg" id="loginMsg" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l8.4 14.6H3.6z"/><path d="M12 9v4.2"/><circle cx="12" cy="15.7" r=".95" fill="currentColor" stroke="none"/></svg>
+                        用户名或密码错误，请重新输入。
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card reg-card" data-anno="③ 注册入口卡：注册对话框的 5 个字段（虚线框为不可交互的字段预览）；主操作「注册新账号」在底栏">
+                    <div class="reg-head">
+                      <div class="chart-title">还没有账号？</div>
+                      <span class="reg-note">注册账号需要填写以下 5 项；用户名在服务器端唯一，邮箱用于找回密码。</span>
+                    </div>
+                    <div class="reg-grid">
+                      <div class="reg-field"><span class="rf-k">用户名<span class="req">*</span></span><span class="rf-box">请输入用户名（唯一）</span></div>
+                      <div class="reg-field"><span class="rf-k">昵称<span class="req">*</span></span><span class="rf-box">请输入昵称</span></div>
+                      <div class="reg-field"><span class="rf-k">邮箱<span class="req">*</span></span><span class="rf-box">name@company.com</span></div>
+                      <div class="reg-field"><span class="rf-k">密码<span class="req">*</span></span><span class="rf-box">8–20 位</span></div>
+                      <div class="reg-field"><span class="rf-k">确认密码<span class="req">*</span></span><span class="rf-box">再次输入密码</span></div>
+                      <div class="reg-field"><span class="rf-k">说明</span><span class="rf-note">密码不一致或用户名已存在时，在对应输入框下方提示。</span></div>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="view-account" id="viewAccount">
+                  <section class="card account-card" data-anno="④ 已登录账户卡：头像 / 昵称 / 邮箱可改；「保存信息」「修改密码」为次操作">
+                    <div class="acct-head">
+                      <div class="chart-title">当前用户</div>
+                      <span class="pill pill-ok"><i class="dot"></i>已登录</span>
+                    </div>
+                    <div class="acct-id">
+                      <span class="avatar">张</span>
+                      <div class="acct-meta">
+                        <b>张工</b><span class="acct-role">管理员 · admin</span>
+                        <span class="acct-time">本次登录 10:42:18 · 在线 00:12:45</span>
+                      </div>
+                    </div>
+                    <div class="acct-form">
+                      <div class="field">
+                        <div class="field-label"><label for="acctNick">昵称</label></div>
+                        <div class="login-input"><input id="acctNick" type="text" value="张工"></div>
+                      </div>
+                      <div class="field">
+                        <div class="field-label"><label for="acctMail">邮箱</label></div>
+                        <div class="login-input"><input id="acctMail" type="text" value="zhanggong@sensordev.cn"></div>
+                      </div>
+                      <button class="btn btn-secondary acct-save" type="button">保存信息</button>
+                    </div>
+                  </section>
+
+                  <section class="card record-card" data-anno="⑤ 最近登录记录：时间 / 账号 / 结果三列，仅显示本机近 5 次；行高随卡片等分">
+                    <div class="chart-title">最近登录记录</div>
+                    <div class="rec-list">
+                      <div class="rec-item"><span class="rec-time">2026-12-25 10:42:18</span><span class="rec-user">张工（admin）</span><span class="pill pill-ok"><i class="dot"></i>成功</span></div>
+                      <div class="rec-item"><span class="rec-time">2026-12-24 17:06:02</span><span class="rec-user">张工（admin）</span><span class="pill pill-ok"><i class="dot"></i>成功</span></div>
+                      <div class="rec-item"><span class="rec-time">2026-12-24 09:12:44</span><span class="rec-user">admin</span><span class="pill pill-err"><i class="dot"></i>密码错误</span></div>
+                      <div class="rec-item"><span class="rec-time">2026-12-23 16:48:20</span><span class="rec-user">张工（admin）</span><span class="pill pill-ok"><i class="dot"></i>成功</span></div>
+                      <div class="rec-item"><span class="rec-time">2026-12-23 08:55:07</span><span class="rec-user">张工（admin）</span><span class="pill pill-ok"><i class="dot"></i>成功</span></div>
+                    </div>
+                  </section>
+                </div>
+              </main>
+
+              <!-- 右栏 392px：三卡 -->
+              <aside class="login-console">
+                <section class="card console-card" data-anno="⑥ 当前会话：用户名 / 昵称 / 邮箱 / 权限组 / 登录时间；未登录显示 —">
+                  <div class="console-head">
+                    <div class="chart-title">当前会话</div>
+                    <span class="pill pill-warn" id="sessionPill"><i class="dot"></i>未登录</span>
+                  </div>
+                  <div class="kv">
+                    <div class="kv-row"><span class="kv-k">用户名</span><span class="kv-v mono" id="kvUser">未登录</span></div>
+                    <div class="kv-row"><span class="kv-k">昵称</span><span class="kv-v" id="kvNick">—</span></div>
+                    <div class="kv-row"><span class="kv-k">邮箱</span><span class="kv-v" id="kvMail">—</span></div>
+                    <div class="kv-row"><span class="kv-k">权限组</span><span class="kv-v" id="kvRole">—</span></div>
+                    <div class="kv-row"><span class="kv-k">登录时间</span><span class="kv-v num" id="kvTime">—</span></div>
+                  </div>
+                </section>
+
+                <section class="card console-card" data-anno="⑦ 账户安全：记住密码 / 密码加密存储 / 失败计数 / 上次修改密码">
+                  <div class="console-head">
+                    <div class="chart-title">账户安全</div>
+                  </div>
+                  <div class="kv">
+                    <div class="kv-row"><span class="kv-k">记住密码</span><span class="kv-v dim" id="kvRemember">关</span></div>
+                    <div class="kv-row"><span class="kv-k">密码存储</span><span class="kv-v ok">本地加密</span></div>
+                    <div class="kv-row"><span class="kv-k">登录失败</span><span class="kv-v num" id="kvFail">0 次</span></div>
+                    <div class="kv-row"><span class="kv-k">上次修改密码</span><span class="kv-v num" id="kvPwdTime">—</span></div>
+                  </div>
+                </section>
+
+                <section class="card console-card" data-anno="⑧ 服务连通：API 地址 / 型号库 / 远程同步 / 本机时间（只读）">
+                  <div class="console-head">
+                    <div class="chart-title">服务连通</div>
+                  </div>
+                  <div class="kv">
+                    <div class="kv-row"><span class="kv-k">API 地址</span><span class="kv-v mono">api.example.com</span></div>
+                    <div class="kv-row"><span class="kv-k">型号库</span><span class="kv-v ok">已连接 · 11 条</span></div>
+                    <div class="kv-row"><span class="kv-k">远程同步</span><span class="kv-v ok">已启用</span></div>
+                    <div class="kv-row"><span class="kv-k">本机时间</span><span class="kv-v num">2026-12-25 10:42</span></div>
+                  </div>
+                </section>
+              </aside>
+            </div>
+
+            <!-- ⑨ 底部操作栏 60px（常驻） -->
+            <section class="command-dock" data-anno="⑨ 60px 常驻底栏：左状态点 + 当前状态；右主次操作（未登录：注册新账号 / 登录；已登录：修改密码 / 退出登录）">
+              <div class="dock-status">
+                <div class="status-line" id="dockLine" data-tone="idle">
+                  <span class="status-cap">当前状态</span>
+                  <span class="pulse"></span>
+                  <b id="dockText">未登录 · 请输入用户名与密码</b>
+                </div>
+                <div class="dock-sub" id="dockSub">软件版本 v1.0.0 · 上次登录 —</div>
+              </div>
+              <div class="dock-actions">
+                <button class="btn btn-secondary" id="dockSecondary" type="button">注册新账号</button>
+                <button class="btn btn-start" id="dockPrimary" type="button">登录</button>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- 底部状态栏（与其它 8 份源稿一致） -->
+        <div class="statusbar">
+          <span class="sb-item warn" id="sbUser">用户：未登录</span>
+          <span class="sb-item warn">远程数据库：未连接</span>
+          <span class="sb-item ok">设备 Ex_Fit001：延迟 5ms</span>
+          <span class="sb-item warn">环境：未连接</span>
+          <span class="sb-item ok">产品加密：已启用</span>
+          <span class="sb-item ok">型号库：已连接（11 条）</span>
+          <span class="sb-item ok">同步远程：已启用</span>
+          <span class="sb-time">2026年12月25日 10:42:18</span>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================================
+     改版说明（文档区，不属于界面本体）
+     ============================================================================ -->
+<section class="notes">
+  <div class="notes-head">
+    <h2>改版要点</h2>
+    <span>现状：标题 26px 居中 + 标签 / 输入两列纵向表单；登录、注册同为实底大按钮（注册用成功绿做装饰色）；「记住密码」为复选框；「就绪」孤立在页面底部；无账户 / 会话信息区</span>
+  </div>
+  <div class="notes-grid">
+    <article class="note">
+      <h3><em>01</em>问题定位（代码证据）</h3>
+      <p>用户登录页 <code>AuiPageUserLogin</code>（<code>aui_page_user_login.cpp</code>）为单列居中布局：<code>m_titleLabel</code>、<code>m_usernameLabel / m_usernameLineEdit</code>、<code>m_passwordLabel / m_passwordLineEdit</code>、<code>m_showPasswordButton</code>、<code>m_rememberCheck</code>、<code>m_loginButton / m_registerButton</code>、<code>m_statusLabel</code>；注册与修改密码各为一个 QDialog。</p>
+      <p>现状「注册」按钮用成功绿实底，与「状态色只表状态、不做普通按钮装饰填充」冲突；<code>m_statusLabel</code> 与表单脱节；登录后同页切到个人信息 / 注销按钮，缺少一眼可辨的「已登录」身份区。</p>
+    </article>
+    <article class="note">
+      <h3><em>02</em>布局策略：同款外壳 + 左主区 + 392 右栏 + 60 底栏</h3>
+      <p>外壳与其它 8 份源稿同款：标题栏 38 / 主导航 96 / 内边距 16 / 间距 12 / 44 页头横条 / 24 状态栏。主区 = 登录卡（输入 40px 高、8px 圆角）+ 注册入口卡；右栏 392px = 当前会话 / 账户安全 / 服务连通三卡。1366×768 与 1920×1080 均零滚动。</p>
+      <p>主操作收进 60px 常驻底栏：未登录为「注册新账号 / 登录」，已登录为「修改密码 / 退出登录」；层级与曲线校准、设置源稿一致。</p>
+    </article>
+    <article class="note">
+      <h3><em>03</em>控件语义：Switch、显示 / 隐藏、同槽提示与错误条</h3>
+      <p>「记住密码」由复选框改为 44×24 Switch；密码框内嵌「显示 / 隐藏」；提示与错误条共用同一 36px 槽位（错误态 error-bg + error 边，密码框同步红边），切换状态不跳动。已登录态：头像圆 + 昵称 / 邮箱输入 + 「保存信息」「修改密码」次操作，退出登录为红描边按钮（hover 才实底）。</p>
+      <p>只用 43 令牌 + 5 个派生令牌；字号只走 12 / 13 / 14 / 15 / 16 / 18 / 20（数字 22 / 24 / 30 / 38 / 46），最小 12px。</p>
+    </article>
+    <article class="note">
+      <h3><em>04</em>状态演示（按钮循环 4 态）</h3>
+      <p>① 未登录：空表单，顶条 pill 未登录（warning）→ ② 已填表单：dock 文案变「待登录」→ ③ 登录失败：错误条 + 密码框红边 + dock 红色状态点 → ④ 已登录：切账户卡 + 登录记录，顶条与状态栏显示「张工 · 管理员」，底栏主按钮变「退出登录」。也可直接点击底栏按钮体验。</p>
+    </article>
+  </div>
+  <p class="notes-todo"><b>待业务确认：</b>① 登录失败文案与是否存在失败次数 / 锁定策略（现代码未见）；② 「记住密码」是否由 QCheckBox 改 Switch 并沿用本机加密配置；③ 注册入口是否保留在登录页（底栏 + 注册卡）及字段顺序（用户名 / 昵称 / 邮箱 / 密码 / 确认密码）；④ 已登录后的个人信息 / 修改密码 / 退出登录是否集中到账户卡与底栏；⑤ 「服务连通」卡展示 API 地址 / 型号库 / 同步状态（<code>AuiPageUserLogin</code> 构造时读取 <code>ApiBaseUrl</code>）是否可接受。</p>
+  <p class="notes-ref"><b>参考设计原则：</b>LDS 登录页（圆角 / 字距 / 强调色体系） · Microsoft Learn《Sign-in form design》（单列、主按钮唯一、错误就近提示） · Material Design《Text fields》（标签与辅助说明分层、错误态整框红边） · ISA-101（状态色只表状态） · Nielsen Norman Group《Login &amp; Registration》（错误信息紧跟表单、不打断填写）</p>
+</section>
+
+<!-- ============================================================================
+     脚本：舞台缩放 / 状态演示 / 布局标注
+     ============================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 舞台缩放 ---------- */
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
+  var inner = document.getElementById('previewInner');
+  var cur = { w: 1366, h: 768 };
+  var params = {};
+  location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(m, k, v){ try{ params[k] = decodeURIComponent(v || ''); }catch(e){ params[k] = v || ''; } });
+
+  function fitStage(){
+    stage.style.width = cur.w + 'px';
+    stage.style.height = cur.h + 'px';
+    var avail = inner.clientWidth;
+    var scale = Math.min(1, avail / cur.w);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = (cur.w * scale) + 'px';
+    wrap.style.height = (cur.h * scale) + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* ---------- 尺寸切换 ---------- */
+  var segBtns = document.querySelectorAll('.seg-btn');
+  Array.prototype.forEach.call(segBtns, function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(segBtns, function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      cur.w = parseInt(b.getAttribute('data-w'), 10);
+      cur.h = parseInt(b.getAttribute('data-h'), 10);
+      fitStage();
+    });
+  });
+
+  /* ---------- 布局标注 ---------- */
+  var annoBtn = document.getElementById('annoBtn');
+  annoBtn.addEventListener('click', function(){
+    var on = stage.classList.toggle('show-anno');
+    annoBtn.classList.toggle('on', on);
+  });
+
+  /* ---------- 状态演示：0 未登录 / 1 已填表单 / 2 登录失败 / 3 已登录 ---------- */
+  var page = document.getElementById('loginPage');
+  var pbState = document.getElementById('pbState').querySelector('b');
+  var userInput = document.getElementById('loginUser');
+  var pwdInput = document.getElementById('loginPwd');
+  var pwdToggle = document.getElementById('pwdToggle');
+  var remSwitch = document.getElementById('remSwitch');
+  var remWrap = document.getElementById('remWrap');
+  var dockLine = document.getElementById('dockLine');
+  var dockText = document.getElementById('dockText');
+  var dockSub = document.getElementById('dockSub');
+  var dockPrimary = document.getElementById('dockPrimary');
+  var dockSecondary = document.getElementById('dockSecondary');
+  var specPill = document.getElementById('specPill');
+  var specPillText = document.getElementById('specPillText');
+  var sessionPill = document.getElementById('sessionPill');
+  var sbUser = document.getElementById('sbUser');
+  var kvRemember = document.getElementById('kvRemember');
+
+  var LABELS = ['未登录', '已填表单', '登录失败', '已登录'];
+  var KEYS = ['login', 'filled', 'error', 'logged'];
+  var state = 0;
+
+  function set(id, txt){ document.getElementById(id).textContent = txt; }
+
+  function setState(i){
+    state = ((i % 4) + 4) % 4;
+    var logged = state === 3;
+    page.setAttribute('data-state', KEYS[state]);
+    pbState.textContent = LABELS[state];
+
+    userInput.value = state === 0 ? '' : 'admin';
+    pwdInput.value = state === 0 ? '' : (state === 2 ? 'lms2024' : 'lms@2026');
+    pwdInput.type = 'password';
+    pwdToggle.textContent = '显示';
+    remSwitch.classList.toggle('on', state >= 1);
+    remWrap.setAttribute('aria-pressed', state >= 1 ? 'true' : 'false');
+
+    set('specUser', logged ? 'admin' : '未登录');
+    set('specRole', logged ? '管理员' : '—');
+    set('specLast', logged ? '2026-12-24 17:06' : '—');
+    specPill.className = 'pill ' + (logged ? 'pill-ok' : 'pill-warn');
+    specPillText.textContent = logged ? '已登录' : '未登录';
+
+    set('kvUser', state === 0 ? '未登录' : 'admin');
+    set('kvNick', logged ? '张工' : '—');
+    set('kvMail', logged ? 'zhanggong@sensordev.cn' : '—');
+    set('kvRole', logged ? '管理员' : '—');
+    set('kvTime', logged ? '10:42:18' : '—');
+    sessionPill.className = 'pill ' + (logged ? 'pill-ok' : 'pill-warn');
+    sessionPill.innerHTML = '<i class="dot"></i>' + (logged ? '已登录' : '未登录');
+
+    set('kvRemember', state >= 1 ? '开' : '关');
+    set('kvFail', state === 2 ? '1 次' : '0 次');
+    set('kvPwdTime', logged ? '2026-11-02' : '—');
+
+    if (state === 0) {
+      dockLine.setAttribute('data-tone', 'idle');
+      dockText.textContent = '未登录 · 请输入用户名与密码';
+      dockSub.textContent = '软件版本 v1.0.0 · 上次登录 —';
+    } else if (state === 1) {
+      dockLine.setAttribute('data-tone', 'idle');
+      dockText.textContent = '待登录 · 已填写用户名与密码';
+      dockSub.textContent = '点击右侧「登录」提交验证 · 上次登录 —';
+    } else if (state === 2) {
+      dockLine.setAttribute('data-tone', 'err');
+      dockText.textContent = '登录失败 · 用户名或密码错误';
+      dockSub.textContent = '请检查大小写与输入法后重新输入';
+    } else {
+      dockLine.setAttribute('data-tone', 'ok');
+      dockText.textContent = '已登录 · 张工（管理员）';
+      dockSub.textContent = '本次登录 10:42:18 · 在线 00:12:45';
+    }
+    dockPrimary.className = 'btn ' + (logged ? 'btn-stop' : 'btn-start');
+    dockPrimary.textContent = logged ? '退出登录' : '登录';
+    dockSecondary.textContent = logged ? '修改密码' : '注册新账号';
+    sbUser.className = 'sb-item ' + (logged ? 'ok' : 'warn');
+    sbUser.textContent = logged ? '用户：张工（管理员）' : '用户：未登录';
+  }
+  setState(0);
+
+  /* ---------- 交互 ---------- */
+  pwdToggle.addEventListener('click', function(){
+    var show = pwdInput.type === 'password';
+    pwdInput.type = show ? 'text' : 'password';
+    pwdToggle.textContent = show ? '隐藏' : '显示';
+  });
+  remWrap.addEventListener('click', function(){
+    var on = remSwitch.classList.toggle('on');
+    remWrap.setAttribute('aria-pressed', on ? 'true' : 'false');
+    kvRemember.textContent = on ? '开' : '关';
+  });
+  function onTyping(){
+    if (state === 3) return;
+    var s = (userInput.value || pwdInput.value) ? 1 : 0;
+    if (s !== state) setState(s);
+  }
+  userInput.addEventListener('input', onTyping);
+  pwdInput.addEventListener('input', onTyping);
+  dockPrimary.addEventListener('click', function(){
+    if (state === 3) { setState(0); return; }
+    setState(userInput.value && pwdInput.value ? 3 : 2);
+  });
+  dockSecondary.addEventListener('click', function(){
+    if (state === 3) return;
+    setState(1);
+  });
+  document.getElementById('stateBtn').addEventListener('click', function(){ setState(state + 1); });
+  if (params.state !== undefined) setState(parseInt(params.state, 10) || 0);
+})();
+</script>
+</body>
+</html>
