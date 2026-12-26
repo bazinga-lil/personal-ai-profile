@@ -6,7 +6,7 @@
 
 1. 读 [README.md](README.md) 的「硬性要求」「30 秒速览」「文件地图」
 2. 读 [02-principles.md](02-principles.md) 和 [03-preferences.md](03-preferences.md)（每次必读）
-3. **开始回答前，先复述 README 里的 3 条硬性要求（已读回执），再进入正题**
+3. **开始回答前，先复述 README 里的 2 条硬性要求（已读回执），再进入正题**
 4. 按任务只读需要的文件，不要通读全仓库：
    - 了解背景 → [01-identity.md](01-identity.md)
    - 结合近况 → [04-context.md](04-context.md)
