@@ -15,7 +15,7 @@ updated: 2026-12-26
 | --- | --- | --- |
 | [激光测距拟合平台](projects/laser-ranging-platform.md) | 进行中 | CA06 长 / 短距离等测距拟合平台及模组调节治具；多台在产线交付；2027 做标准化模板 |
 | [激光纠偏拟合平台](projects/laser-deviation-fitting-platform.md) | 进行中 | 多台纠偏拟合平台 + 纠偏对光检测模块（基于激光测微仪方案移植适配） |
-| [LMS 上位机](projects/lms-host-app.md) | 维护中 | 激光纠偏产品拟合校准平台上位机（Qt / C++）；8 页 UI 全页重设计已改代码；2026-12-25 本地整理为 2 个提交（`6f1b2b5` style(ui) + `6069667` feat(ui)，领先 `origin` 2 个，未推送）；2 个未跟踪文件不入库；2026-12-26 电机控制页整改（删限位显示 + 重排 + 舵机 0.0–90.0°）+ 9 页用色对齐 LDS（按钮 accent 实底、停止=accent，工作区未提交） |
+| [LMS 上位机](projects/lms-host-app.md) | 维护中 | 激光纠偏产品拟合校准平台上位机（Qt / C++）；8 页 UI 全页重设计已改代码；2026-12-25 本地整理为 2 个提交（`6f1b2b5` style(ui) + `6069667` feat(ui)，领先 `origin` 2 个，未推送）；2 个未跟踪文件不入库；2026-12-26 电机控制页整改（删限位显示 + 重排 + 舵机 0.0–90.0°，工作区未提交） |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | 激光纠偏产品用户上位机；v1.3.0 已发布，2026-12-24 完成晨光白浅色主题 + 自动保存并重发 EXE（工作区未提交） |
 
