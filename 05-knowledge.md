@@ -2,7 +2,7 @@
 type: knowledge
 title: 可复用经验
 description: 索引 + 跨项目通用经验：调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # 05 · 可复用经验
@@ -11,7 +11,7 @@ updated: 2026-12-25
 
 ## 目录
 
-- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存
+- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存 / 桌面锁屏时 UI 自动化核对与隔离副本
 - 装备交付与版本发布检查清单
 - 技术调试套路 / 硬件与嵌入式排错实例
 - 上位机已知缺陷实例（发布回归对照）
@@ -131,6 +131,12 @@ updated: 2026-12-25
 - [ ] 实时态常「看起来正常」是因为下一帧 `SetData()` 里的 `InvalidateChart()` 顺带刷了缓存；暂停 / 冻结后没有新帧，才暴露成「运行时能缩放、暂停不能缩放」——遇到时有时无的交互失效，先查是否靠数据帧顺带重绘
 - [ ] 规则：凡改变数据 / 视图 / 量程的路径一律调「清缓存 + 重绘」（`InvalidateChart()`：`IsCacheValid = false; Invalidate()`）；只有画在缓存之上的叠层（悬停游标、读数气泡）才用 `Invalidate()`
 - [ ] 复验：暂停态真实滚轮后对控件区域截屏做前后哈希（先把光标移出控件，排除悬停叠层干扰）——修复前视图索引已变但画面哈希相同，修复后哈希改变
+
+## 上位机 UI 实机核对：桌面锁屏 / 无法真实点击时
+
+- [ ] 桌面被锁（`LogonUI` 进程存在）时 `CopyFromScreen` 报「句柄无效」，SendInput 与 `PostMessage(WM_LBUTTONDOWN/UP)` 均到不了窗口（Qt 6 实测不响应经典鼠标消息）；仍可用 `PrintWindow(hwnd, hdc, 2)` 截指定窗口，用 UI Automation 驱动：`AutomationElement.FromHandle(mainHwnd)` → 按 `Name` 找控件 → `InvokePattern.Invoke()` 点 `QPushButton` / `QCheckBox`、`ValuePattern.SetValue()` 填 `QLineEdit`，配 PrintWindow 逐状态核对（弹窗是独立 hwnd，按进程枚举可见窗口取句柄）
+- [ ] 内部放 `QLabel` 的 `QPushButton`（如 LMS 设置页分类按钮）UIA `Name` 为空，按子标签文本去 Invoke 不触发 clicked——这类控件改从配置/数据层驱动，不硬点
+- [ ] 另一个任务正占用同一实例时别抢窗口：`robocopy` 把 `bin` 整目录拷到临时目录（程序按 exe 目录相对路径读 `config/`，720 MB 约 3 秒），只改副本配置（如 `config/settings/global_settings.json` 的 `general.theme=light`）并从副本目录启动隔离实例；核对完停进程、删副本，原实例与原配置零改动
 
 ## 常用技术栈速查
 
