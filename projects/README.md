@@ -18,7 +18,7 @@ updated: 2026-12-24
 ## 项目资料库
 
 - [LG 上位机（LG_Production_System）资料库](lg-production-system/README.md)：代码规范 `CODE_STYLE.md`、UI 设计规范（规范文档 + 视觉稿 + HTML 源稿）、IAP 协议实测结论（2026-12-22 从项目仓库迁入）
-- [LMS 上位机（LMS_Production_System）资料库](lms-host-app/README.md)：代码规范 `CODE_STYLE.md`（v1.0）、UI 设计规范（方案 v2.1 + 可行性分析 v2.0 + 现状基线截图）
+- [LMS 上位机（LMS_Production_System）资料库](lms-host-app/README.md)：代码规范 `CODE_STYLE.md`（v1.1）、UI 设计规范（方案 v2.2 + 可行性分析 v2.0 + 现状基线截图 + 全页重设计视觉源稿）
 
 ## 写法约定
 

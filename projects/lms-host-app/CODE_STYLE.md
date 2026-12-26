@@ -4,7 +4,7 @@
 > 适用范围：`code/app/**`、`code/drv/**`、`code/ui/**`、`code/cfg/**` 下手写 `*.h` / `*.cpp`。`code/lib/**`（第三方库）、`code/dbg/qBreakpad/**`、`ui/meteral/**` 资源文件不在此列；QSS 见第 9 章。新界面统一用 C++ 构造（`Aui*` / `Bui*` 页面与控件），不再新增 `.ui` 文件。
 > 配套文件：仓库根目录 `.clang-format`（本规范的自动格式化版）。改规则时两处同步，避免文档与工具打架。
 > 参照基准：`LG_Production_System` 代码规范 v2.7（同一作者、同一章节骨架）；按 Qt 6 / C++17 改写之处见附录 C。
-> 现行版本：**v1.0**（2026-12-24）。首版；实测基线 `faeture/LZL-重构UI` @ `f803163`（阶段 0R 后）。
+> 现行版本：**v1.1**（2026-12-26）。v1.0 首版；实测基线 `faeture/LZL-重构UI` @ `f803163`（阶段 0R 后）；v1.1 按用户纠正调整文件头、`.h` 一句话函数注释与 `/* 本地函数 --- */` 区段规则（见附录 B）。
 
 ## 目录
 
@@ -49,10 +49,11 @@
  */
 ```
 
-- `@file` 必须与文件名完全一致；`@brief` 用一句话说明本文件职责，不写实现细节（存量 235 个文件中 180 个有 `@brief`，改到的文件补齐）。
+- `@file` 必须与文件名完全一致；`@brief` 用一句话说明本文件职责，不写实现细节（存量 235 个文件中 180 个有 `@brief`）；新文件按模板写全，既有文件头保持原样、不主动补写或改写。
 - `@author` 写文件创建者，后续修改**不覆盖**原作者（LMS 是多作者项目：`aui_page_calibration.h` 为黄锦华、`app_user_auth.h` 为杨灿淼）；函数级的作者规则见 3.1。
 - `@date` 写文件首次创建日期（`yyyy-MM-dd`），后续修改不刷新。
-- `@version` 与 `CMakeLists.txt` 的 `project(LMS_Production_System VERSION x.y.z)` 保持一致（当前 `v1.0.0`）；文件发生功能改动时同步，纯格式 / 注释改动不刷新。
+- `@version` **不主动改动**：保持文件原有值（不改成 `v1.1` / `v1.0.0` 等，不随功能改动刷新）；新文件按模板填写。
+- 文件头保持原样：不新建原文件头没有的 `@par 功能说明:` / `@par 日志:` 区块，不追加 `<table>` 更新日志行；只改任务要求的内容。
 - `@attention` 可省略；需要时只写职责边界、线程或生命周期约束（如「仅在 UI 线程调用」），不写协议报文、密钥或设备指令。
 - 首行写 `/**`（LMS 的 Doxygen 风格；与 LG 的 C# `/*` 不同——C++ 里 `/**` 不触发 CS1587 之类的编译告警）。
 - 文件头是唯一允许的顶格块注释；其余注释按第 3 节使用 `/** @brief ... */`、`///<` 或 `//`。
@@ -68,7 +69,7 @@
 - 分支体、循环体一律成块，不允许单行 `if` / `for`（见 4.1）。
 - 连续空行最多 1 行（`.clang-format` 的 `MaxEmptyLinesToKeep` 现为 2，评审按 1 行把关）。
 - 单行 140 字符软上限：`.clang-format` 当前 `ColumnLimit: 0`（不自动折行），超长行优先拆逻辑或按参数折行；字符串字面量、日志文本、SQL 语句不受此限。
-- 分段注释沿用存量模板：`.h` 用 `/* 头文件 --- */`、`/* 宏定义 --- */`、`/* 类定义 --- */`、`/* 函数声明 --- */`；`.cpp` 用 `/* 头文件 --- */`、`/* 宏定义 --- */`、`/* 全局变量 --- */`、`/* 本地函数 --- */`、`/* 函数 --- */`，末尾 `/* 结束 --- */`。区段下沿用 `#pragma region … #pragma endregion` 成对写法（VS / VS Code 折叠用，不参与编译）；region 与上方分段注释一一对应，不新增空 region（存量 211 个文件使用，保留）。
+- 分段注释沿用存量模板：`.h` 用 `/* 头文件 --- */`、`/* 宏定义 --- */`、`/* 类定义 --- */`、`/* 函数声明 --- */`；`.cpp` 用 `/* 头文件 --- */`、`/* 宏定义 --- */`、`/* 全局变量 --- */`、`/* 本地函数 --- */`、`/* 函数 --- */`，末尾 `/* 结束 --- */`。区段下沿用 `#pragma region … #pragma endregion` 成对写法（VS / VS Code 折叠用，不参与编译）；region 与上方分段注释一一对应，不新增空 region（存量 211 个文件使用，保留）。`.cpp` 的文件级 `static` 辅助函数放在 `/* 本地函数 --- */` 区段内，不放 `/* 头文件 --- */` 区段（`#include` 与 `/* 宏定义 --- */` 之间）。
 - 头文件保护宏沿用 `#ifndef _NAME_H_` / `#define _NAME_H_` … `#endif /* _NAME_H_ */`（与文件名全大写对应，如 `AUI_PAGE_CALIBRATION_H_`），不混用 `#pragma once`。
 - `using namespace`：头文件禁止；`.cpp` 禁止 `using namespace std;`（全库 3 处存量，新增 0 处）。
 - `#include`：配对头文件放第一行；`qt_header.h` 已聚合常用 Qt 头，新代码优先 `#include "qt_header.h"`，不逐个重复包含；其余按 `drv_*` / `bui_*` / `app_*` → Qt → 标准库整理。`.clang-format` 的 `IncludeBlocks: Merge` + `SortIncludes: CaseSensitive` 会对 include 块做大小写敏感排序，格式化后以编译通过为准；未使用的引用删掉。
@@ -121,7 +122,7 @@
 
 1. **格式固定**：`/**` 起、`@brief` / `@param` / `@return` / `@author` / `*/` 收；无参数写 `@param[in]  none`，无返回值写 `@return     none`（与 2026 年新代码一致）。有参数时逐项写 `@param[in] 名字 说明`、`@param[out]`、`@param[in,out]`。
 2. **覆盖范围**：构造函数、析构函数、事件处理器、槽函数、私有工具方法、接口实现一律覆盖——新增或修改的函数必须有；存量未写的，改到哪个函数补哪个。
-3. **位置**：完整 Doxygen 块写在 `.cpp` 定义上方；头文件 `.h` 声明处只写一行 `///< 一句话` 或留空，不重复维护两份长注释。
+3. **位置**：完整 Doxygen 块只写在 `.cpp` 定义上方；`.h` 头文件的函数声明处只写一句话注释说明函数是干什么的（`// ...`），不写 `@brief` / `@param` / `@return` / `@author` 的完整 Doxygen 块。
 4. **内容**：写用途、单位、取值范围、线程或生命周期约束，约 20 字；不复述函数名与类型；失败返回什么必须写清（「失败返回 false」「返回 0xFFFF」「超时返回空字符串」）。
 5. **`@author`**：新增函数写实际新增者（AI 代写统一 `李兆龙`）；修改既有函数**保持原作者不变**，不把 `@author` 改成自己。
 6. 块注释内容不得出现 `*/`（会提前结束注释），改用行注释或改写。
@@ -163,6 +164,7 @@ QMetaObject::invokeMethod(this, [this, ok, msg]() { updateLoginState(ok, msg); }
 | 检查项 | 判据 | 目标 |
 | --- | --- | --- |
 | 缺函数注释 | 新增 / 修改的 `.cpp` 函数定义上方不是 `/**`（构造、析构、槽、事件同样算） | 0 处 |
+| 头文件函数注释 | 新增 / 修改的 `.h` 函数声明缺少一句话用途注释，或写成 `@brief` / `@param` / `@return` / `@author` 的完整 Doxygen 块 | 0 处 |
 | 分组注释 | 一条成员注释下面连续出现 2 条及以上成员声明 | 0 处 |
 | 位置错误 | `///<` 写在局部变量或语句上；`@param` 与函数签名不一致 | 0 处 |
 | 作者覆盖 | 修改既有函数时把 `@author` 改成自己 | 0 处 |
@@ -466,6 +468,7 @@ qDebug() << "【采集】图像显示：收到像素点" << pixelCount;
 | `buttonMotorEN->setStyleSheet(ENABLED_STYLE);` | `setProperty("motorState", ...)` + `unpolish/polish`（P5） |
 | `// 波形请求固定报文、解密密钥`（一条盖多个字段） | 每个字段各写一条 `///< 一句话` |
 | `// 修改说明` 放在函数定义上方（无 Doxygen） | `/** @brief ... @param ... @return ... @author ... */` |
+| `.h` 函数声明处写 `/** @brief ... @param ... */` 完整块 | `.h` 函数声明只写一句 `//` 说明函数用途，完整 Doxygen 块写在 `.cpp` 定义上方 |
 
 ---
 
@@ -473,6 +476,7 @@ qDebug() << "【采集】图像显示：收到像素点" << pixelCount;
 
 ### 版本沿革
 
+- **v1.1（2026-12-26）**：按用户纠正调整文件头、`.h` 函数注释与本地函数区段规则：① 文件头保持原样——不改 `@version` 行，原文件头没有的 `@par 功能说明:` / `@par 日志:` 区块不新建、不追加更新日志表格行；② `.h` 函数声明只写一句话注释说明函数是干什么的（`// ...`），不写 `@brief` / `@param` / `@return` / `@author` 的完整 Doxygen 块（完整块只写在 `.cpp` 定义上方）；③ `.cpp` 文件级 `static` 辅助函数放在 `/* 本地函数 --- */` 区段，不放 `/* 头文件 --- */` 区段。
 - **v1.0（2026-12-24）**：首版。参照 `LG_Production_System` 代码规范 v2.7 的章节骨架（总则 / 命名 / 注释 / 语句块 / 方法 / 类型 / 数值 / 日志 / 界面与交互 / 自动校验），按 LMS 的 Qt 6.11.1 + C++17 + CMake 技术栈改写：文件头改 LMS 现有 Doxygen 模板；命名沿用 LMS 模块前缀（`app_` / `drv_` / `bui_` / `aui_` / `cfg_`）与 Qt 驼峰习惯；界面章节对齐《LMS 上位机 UI 美化设计方案》v2.1（43 令牌、`:pressed` P1–P6、G1–G10 门禁）；日志章节对齐 `DrvLogQ → glog` 链路；自动校验以仓库根 `.clang-format` 为自动格式化版，另列 `rg` / `Select-String` 门禁命令。与 LG 的逐条差异见附录 C。
 
 ### 存量基线（2026-12-24 实测，`faeture/LZL-重构UI` @ `f803163`）
@@ -483,7 +487,7 @@ qDebug() << "【采集】图像显示：收到像素点" << pixelCount;
 | --- | --- | --- |
 | 手写源文件 | 235 个 `.h` / `.cpp`（`code/app`、`code/drv`、`code/ui`、`code/cfg`；不含 `code/lib`、`code/dbg`、`meteral`） | 新文件按本规范 |
 | 文件编码 / 行尾 | 235 个全部 CRLF；228 无 BOM、7 带 BOM | 统一 UTF-8 无 BOM，改到的带 BOM 文件顺手去除 |
-| 文件头 | `@author` 235、`@date` 233、`@brief` 180、`@version` 134 | 改到的文件补齐 `@brief` / `@version` |
+| 文件头 | `@author` 235、`@date` 233、`@brief` 180、`@version` 134 | 既有文件头保持原样：不主动补 `@brief` / 不改 `@version`、不新建 `@par` 区块 |
 | 分段折叠 | 211 个文件使用 `#pragma region` | 保留并沿用分段注释，不新增空 region |
 | 空指针写法 | `NULL` 43 处、`nullptr` 415 处 | 新代码 0 处 `NULL`；改到的文件顺手替换 |
 | `using namespace` | 3 处（含 1 处 `using namespace std`） | 改到时移除 |
@@ -505,9 +509,9 @@ qDebug() << "【采集】图像显示：收到像素点" << pixelCount;
 
 ## 附录 C　与 LG 规范 v2.7 的对应与差异
 
-| LG_Production_System 规范 v2.7 | LMS_Production_System 规范 v1.0 | 说明 |
+| LG_Production_System 规范 v2.7 | LMS_Production_System 规范 v1.1 | 说明 |
 | --- | --- | --- |
-| 1.1.1 文件头 `/*` + `@file / @brief / @author / @date / @version / @attention` | 同字段，模板改 `/** ... */` | `@author` 由「固定李兆龙」改为「文件创建者不变、函数级新增写实际作者」；`@version` 对齐 `CMakeLists.txt` 的 `PROJECT_VERSION` |
+| 1.1.1 文件头 `/*` + `@file / @brief / @author / @date / @version / @attention` | 同字段，模板改 `/** ... */` | `@author` 由「固定李兆龙」改为「文件创建者不变、函数级新增写实际作者」；既有文件头保持原样：`@version` 不主动改、不新建 `@par 功能说明 / @par 日志` 区块 |
 | UTF-8 带 BOM、仓库 LF / 工作区 CRLF | UTF-8 无 BOM、仓库 LF / 工作区 CRLF | LMS 存量 228 / 235 无 BOM；行尾策略同为 `.gitattributes` 管理 |
 | C# 禁用 `#region` | `#pragma region` 沿用 | LMS 存量分段折叠习惯；region 名与分段注释一致 |
 | C# PascalCase 成员、禁下划线前缀 | 类型大驼峰 + 模块前缀；方法小驼峰；成员 `m_`、静态 `s_` | 按 Qt / C++ 与 LMS 存量惯例 |

@@ -37,7 +37,7 @@ updated: 2026-12-26
 
 - **UI 美化设计方案 v2.1 + 可行性分析 v2.0（2026-12-24，已确认 §9-8）**：用户反馈「按键按下要有显示反应，有的按键按下都不知道」，v2.1 在 v2.0 正文上新增 §2.8「按键按下反馈规范」——实测三类根因（① LDS 自身 5 类按钮 `:pressed` 与常态/hover 同色；② LMS 41 个 QSS 仅 15 个有 `:pressed`/36 条，页面 `#id` 属性选择器特异性压掉 `bui_common.qss` 通用 `:pressed`；③ 校准页 `#buttonMotorEN` 内联 `setStyleSheet` 屏蔽 `:hover/:pressed`）+ 硬规则 P1–P6（可点即反馈 / 反色序 / 只用 43 令牌 / 1px 下沉（固定尺寸不做）/ 禁状态按钮内联 setStyleSheet / 同前缀同特异性）+ 24 类可点控件 pressed 值表 + `#buttonMotorEN` 最小改法（`motorState` 动态属性 + unpolish/polish）；同步逐节 pressed 落点、§7.1 每页拍 pressed 截图 ≥3 张、§7.2 门禁 G9/G10、§7.3 实按核对、§8 风险 4 条、工作量 7.5–12 → **8–12.5 人天**；可行性分析重写 v2.0（261 行：S1–S10 结论、§4 LMS 独有功能清单、T0–T9 技术方案、8.5–13 人天）；**2026-12-24 用户确认：§9 全部 8 项已拍板**——第 1–7 项按推荐（① v1.1 已落地 8 commit 全部回正；② 删 16 个 LMS 旧令牌并全量改名；③ 保留 10 个扩展令牌；④ LDS 页间不一致逐页照对应页；⑤ 启动/停止同为 accent 实底；⑥ 数据库页头部按 LDS 回正；⑦ 第 8/9 页基线补拍 + 异常退出复现），第 8 条按 §2.8 在 LDS 之上统一增强按下反馈；尚未改 LMS 工程代码
 
-- **代码规范 v1.0（2026-12-24，仅归档 AI 档案 `projects/lms-host-app/CODE_STYLE.md`，不入项目仓库）**：参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写（10 章 + 附录 A/B/C）——文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志（`DrvLogQ` → glog）/ 界面（43 令牌、`:pressed` P1–P6、G1–G10、信息暴露边界）/ 自动校验；含实测基线（`f803163`：235 个手写源文件、43 令牌、41 个 QSS、`NULL` 43 处、`SIGNAL/SLOT` 0 处）与存量整改清单
+- **代码规范 v1.1（2026-12-26 修订；首版 v1.0 2026-12-24，仅归档 AI 档案 `projects/lms-host-app/CODE_STYLE.md`，不入项目仓库）**：参照 LG_Production_System 规范 v2.7 按 Qt 6 / C++17 改写（10 章 + 附录 A/B/C）；v1.1 按用户纠正调整——文件头保持原样（不改 `@version`、原文件头没有的 `@par 功能说明 / @par 日志` 区块不新建、不追加旧日志表格行）、`.h` 函数声明只写一句话注释说明函数是干什么的（不写 `@brief` / `@param` / `@return` / `@author` 的完整 Doxygen 块，完整块只写在 `.cpp` 定义上方）、`.cpp` 文件级 `static` 辅助函数放 `/* 本地函数 --- */` 区段。内容含：文件头 / 命名 / 注释 / 语句 / 类型 / 数值 / 日志（`DrvLogQ` → glog）/ 界面（43 令牌、`:pressed` P1–P6、G1–G10、信息暴露边界）/ 自动校验；含实测基线（`f803163`：235 个手写源文件、43 令牌、41 个 QSS、`NULL` 43 处、`SIGNAL/SLOT` 0 处）与存量整改清单
 
 - **曲线校准页布局改版 HTML 视觉源稿（2026-12-25，仅归档 AI 档案 `projects/lms-host-app/Docs/UI设计规范/HTML源稿/曲线校准界面重设计.html`，不入项目目录）**：针对「右边显示不全、要滚轮上下翻」——代码定位：右栏 `calibrationInfoScroll` 定宽 340–420px + 内容 `minimumHeight 860`，默认 1366×768 窗口可用高约 640px 必出滚动条；停止/启动与状态「光轴对准中…」在滚动区最底部被挤出视口，18px+1px 字距的型号名输入框被滚动条占位裁切。改版为「左图右控 + 顶部 44px 型号参数横条 + 右侧 392px 固定三卡（身份条 / 感测头与序列号名称 / 2×2 拟合数值卡）+ 底部 60px 常驻操作栏（状态 + 进度 + 电机控制 / 使能 / 复位 + 停止 / 启动）」；1366×768 实测右栏三卡 546px = 可用高、零溢出，1920×1080 弹性拉伸；源稿支持 1366/1920 切换、布局标注、状态演示；在线稿已发布（`app_17mmta4v0pe`）；尚未改 Qt 工程代码
 
@@ -66,7 +66,7 @@ updated: 2026-12-26
 
 - UI 逻辑与功能代码分离；高端工业仪器科技感；改动后必须实际运行核对界面；数据写入做幂等判断
 - UI 美化以 LDS 上位机为同风格基准（令牌名 + 值、组件形态、字体字号、圆角、状态色用法逐项照 LDS QSS；验收与 LDS 对应页并排截图），按页面逐个推进；只改 UI 层（QSS / 令牌 / 控件样式与布局常数），不改业务逻辑代码
-- 修改代码一律按《LMS_Production_System 代码规范》v1.0 执行（`projects/lms-host-app/CODE_STYLE.md`）：函数 Doxygen 注释与 `@author`、`m_`/`s_` 命名、`nullptr`/`override`/`enum class`、日志 `【类别】对象：内容`、界面只走 QSS + 43 令牌 + `:pressed` P1–P6；提交前跑规范第 10 节校验
+- 修改代码一律按《LMS_Production_System 代码规范》v1.1 执行（`projects/lms-host-app/CODE_STYLE.md`）：函数 Doxygen 注释与 `@author`（`.h` 函数声明只写一句话用途注释、不写完整 Doxygen 块；文件头不改 `@version`、不新建 `@par` 区块；`.cpp` 文件级 `static` 辅助函数放「本地函数」区段）、`m_`/`s_` 命名、`nullptr`/`override`/`enum class`、日志 `【类别】对象：内容`、界面只走 QSS + 43 令牌 + `:pressed` P1–P6；提交前跑规范第 10 节校验
 - 生成的文档一律归档 AI 档案 `projects/lms-host-app/Docs/`（UI 设计稿按 UI 规范放 `Docs/UI设计规范/`，HTML 源稿放 `HTML源稿/`；代码分析等其余文档放 `Docs/`），不放进 LMS 项目仓库或项目目录（规则见 03「文档归档」）
 
 ## 经验与踩坑
@@ -100,7 +100,7 @@ updated: 2026-12-26
 - 2026 年度述职报告（第 3 条成绩）；2026 全年工作日报（邮件）
 - 工程内 `README.md`、`update_history.md`、`待修改.md`、`doc/架构与安全评估报告.md`、`doc/页面.drawio`、`doc/帮助文档/开发者文档/设置系统/设置系统说明.md`
 - UI 设计规范资料库：`projects/lms-host-app/Docs/UI设计规范/README.md`（设计方案 v2.2 对齐 LDS 同风格 + 按键按下反馈 + §2.9 视觉源稿统一约束 + 可行性分析 v2.0 + 现状基线截图 `视觉稿/现状基线_20261224/` + 改版源稿截图 `视觉稿/数据库重设计_20261225/`、`视觉稿/全页重设计_20261225/` + 改版 HTML 视觉源稿 `HTML源稿/曲线校准界面重设计.html`、`HTML源稿/精度测试界面重设计.html`、`HTML源稿/数据库界面重设计.html`、`HTML源稿/图像显示界面重设计.html`、`HTML源稿/更改数据界面重设计.html`、`HTML源稿/设置界面重设计.html`、`HTML源稿/电机控制界面重设计.html`、`HTML源稿/用户登录界面重设计.html`）
-- 代码规范：`projects/lms-host-app/CODE_STYLE.md`（v1.0，2026-12-24；仅归档 AI 档案，不入项目仓库）
+- 代码规范：`projects/lms-host-app/CODE_STYLE.md`（v1.1，2026-12-26；仅归档 AI 档案，不入项目仓库）
 - 代码分析文档：`projects/lms-host-app/Docs/代码优化可行性分析_20261226.md`（代码优化问题与可行性分析）、`projects/lms-host-app/Docs/LDS相对LMS缺失功能统计_20261226.md`（LDS→LMS 功能缺口统计）
 
 ## 反馈记录
