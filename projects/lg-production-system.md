@@ -3,7 +3,7 @@ type: project
 title: LG 上位机（LG_Production_System）
 description: 激光纠偏产品用户上位机（LG_Production_System，SENPUM CMOS 激光测微仪）的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # LG 上位机（LG_Production_System）
@@ -19,6 +19,7 @@ updated: 2026-12-25
 
 ## 当前状态
 
+- **工作区未提交（2026-12-26）**：150% DPI（144 DPI）自绘文字特别大、压字、削顶修复，21 个源文件（`UiTypography.cs`、Oscilloscope 5 控件、DataWave 4 控件、Warn 4 控件、Up 7 控件；未动用户自己的 `Up_SlaveForm.Designer.cs`）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释为改前既有 FAIL，无新增）、真实 150% 内屏 5 窗体 + 真实 `LG_Production_System.exe` 0 异常并目视通过；未 commit、待发布
 - **v1.3.2（2026-12-25 发布）**：提交 `66aa9de`，已 push master + tag `v1.3.2`；按 `FolderProfile` 重发单文件 `Publish\LG_Production_System.exe`（133,662,949 字节，win-x86 自包含）；启动发布 exe 实机截图复核主窗侧栏页脚「版本 1.3.2」
   - 偏移值波形 Y 轴居中量程：`Oscilloscope` 按可见通道窗口极值中点为量程中心（上下各留 15% 余量、最小跨度 0.20 mm、半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1
   - Esc 关闭当前窗体：`ThemedWindow.ProcessCmdKey` 统一拦截 Esc 走 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；6 子窗体 + Warn 模态窗均验证
@@ -41,7 +42,7 @@ updated: 2026-12-25
 
 ## 下一步 / 遗留
 
-- 四主题全矩阵与 150% DPI 未逐张截图（本轮已核对晨光白主窗 + 6 子窗与 Warn 注意态、深色 Warn 回归）；Warn 其余三种级别（异常 / 成功 / 通知）未逐态实机触发；缺字体回退未在无字体机器实测
+- 四主题全矩阵未逐张截图（本轮已核对晨光白主窗 + 6 子窗与 Warn 注意态、深色 Warn 回归）；150% DPI 本轮已核对默认深色主题主窗 + 偏移值波形 / CMOS 波形 / 参数设置 / 固件升级 / Warn 5 窗体（原生 + 最小窗口），其余三主题 150% 未逐张截图；Warn 其余三种级别（异常 / 成功 / 通知）未逐态实机触发；缺字体回退未在无字体机器实测
 - `Publish/` 为 gitignore 的本地发布产物目录；根目录旧临时 `shot.png` 已不在
 - `S10` 拆分提交与 `v1.1-text` 标签未做
 
@@ -55,7 +56,7 @@ updated: 2026-12-25
 
 1. `dotnet build LG_Production_System.slnx -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true`（0 错 0 警）
 2. `pwsh Tools/ui-audit.ps1`（20 项全 PASS，退出码 0）
-3. 启动真实 exe 逐窗体截图目视（96 DPI / 125% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 会截到上层窗口）
+3. 启动真实 exe 逐窗体截图目视（96 DPI / 125% / 150% DPI，原生 + 最小窗口；抓图用 `PrintWindow(hWnd, hdc, 2)`，`CopyFromScreen` 需先临时置顶否则会截到上层窗口）
 4. `dotnet publish LG_Production_System\LG_Production_System.csproj -p:PublishProfile=FolderProfile`（win-x86 自包含单文件，输出 `Publish\`；`Publish/` 已被 gitignore，不随提交）
 5. 启动 `Publish\LG_Production_System.exe` 复核
 
@@ -159,6 +160,14 @@ updated: 2026-12-25
 - [ ] 晨光白冷启动子窗四周黑边（固件升级 / 波特率复位外沿约 24px）：`ThemedWindow` 构造里设的 `BackColor` 在派生类 `InitializeComponent` 时被 Designer 默认深色占位色覆盖，默认主题占位色与底色接近看不出来；浅色冷启动无主题切换事件，窗体底色一直是默认深色 `(5,8,12)`（HUD 背景只铺在缩放后的内容面板内，四周露出窗体底）。修法：`ThemedWindow` 加 `protected virtual Color WindowBackColor`（默认 `BackgroundBottom`，Warn / Reset 覆写 `BackgroundTop`），`OnLoad` 与 `HandleThemeChanged` 都写它；`ui-audit` 第 12 项「窗体自身属性由主题外壳刷新」依赖这条
 - [ ] 晨光白 Warn 令牌不能沿用暖色：原 `WarnSurfaceTop/Bottom` (255,246,230 / 252,235,205)、`WarnRailTop/Bottom` (180,83,9 / 120,53,15) 在浅色下是深棕侧栏压深色文字（提示 / 注意 / 警告 / 需确认几乎不可读）；改浅冷灰蓝后侧栏 / 卡片 / 正文层次与深色主题一致。`WarnCardView / WarnRailView / WarnMessageView / WarnActionButton` 里 `WithAlpha(TextBright, 6~26)` 的高光与刻度浅色下近白不可见，统一改用新增 `ThemeDerived.Current.EdgeHighlight`（浅色取 `TextTertiary`）；`ChipBack / InsetDangerBack / AccentActionPressed / CMOS 冻结标签` 借用 Warn 令牌的派生色随之变浅，晨光白下参数设置 / CMOS 复核无回退
 
+### 150% DPI 自绘文字放大、压字与裁切修复（2026-12-26）
+
+- [ ] 现象（144 DPI 实机截图）：偏移值波形副标题压「最小—最大」、表头「序号」压 `A (mm)`、`mm` 压 `+0.800`、Y/X 轴刻度与「无信号」偏大；固件升级页「数据包」压 `0 / 0`、「校验 / 会话」叠字、日志首行削顶且时间列换行、链路状态文字压圆点、阶段轨编号挤圈、进度环/指标未随尺寸缩放；CMOS 波形 Y 轴刻度 `1,095` 被裁成 `,095`、读数标题与值相贴；Warn 字号被 `LayoutScale` 放大到 13pt 系
+- [ ] 根因：① Oscilloscope / DataWave / Warn 自绘控件 `UiScale = DpiScale * Scale`（≈1.5）又把 pt 字号乘一次 `CurrentScale`，而 SystemAware 下 GDI+ Point 字体在 144 DPI 已自动 ×1.5，双重放大；`DataWaveSlaveFormSkin` 传给 `Waveform / Legend / Readout / BinarizationTrack.UiScale` 的是 `Scale` 而非物理缩放 `DpiScale * Scale`；② Up 页自绘控件保留固定 pt（144 DPI 自然放大 1.5×），但内部坐标 / 文字盒仍是写死的 96 DPI 像素槽位
+- [ ] 修法：`UiTypography` 新增 `FontScaleForGeometry(control, geometryScale)` 返回 `geometryScale / (DeviceDpi / 96)`，Oscilloscope 5 控件 / DataWave 4 控件 / Warn 4 控件 `RebuildFonts` 改乘该系数，`UiScale` clamp 放宽为 `(0.4F, 3F)`；`DataWaveSlaveFormSkin` 改传 `engine.DpiScale * engine.Scale`；Up 7 控件保留基准 pt，内部坐标/文字盒按控件当前尺寸相对设计尺寸（`Width/280F` 等）缩放并用互不重叠的比例槽位，`TelemetryLogView` 行矩形按 `Height / 5F` 精确划分、时间/级别列用 `MeasureText` 实测宽度、正文 `DrawString` 整行高垂直居中；`Oscilloscope.cs` `DrawViewTag` 标签框按字高动态、X 轴 `s` 与 `5.0` 同基线；`OscilloscopeRecordView` 首列 30→38px 垂直居中；`OscilloscopeOverviewView` `DrawLabel` 夹紧到控件高度；`ProgressRing` 半径/线宽/文字框按 `size / 220F` 缩放
+- [ ] 复验：本机内屏 `\\.\DISPLAY1` 原生 144 DPI（`GetDpiForWindow=144`，不改系统设置）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释与改前一致 FAIL，无新增）；5 窗体填非空业务数据（通道读数、68% 进度、5 条日志、已完成徽标、最小窗口）与真实 `LG_Production_System.exe` 实跑 0 异常，`PrintWindow` + 置顶后 `CopyFromScreen` 截图目视通过；参数设置页 150% 原正常未改无回归
+- [ ] 通用经验（Point 字体双重放大系数、`TextFormatFlags` 无 `NoClip`、PowerShell 自身 DPI-unaware）见 [05-knowledge.md](../05-knowledge.md)「WinForms SystemAware 自绘控件：Point 字体与几何缩放防双重放大」
+
 ### 项目目录重组（分类）
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
@@ -194,3 +203,4 @@ updated: 2026-12-25
 - 2026-12-25 发布 v1.3.2：全部 6 文件改动（Oscilloscope Y 轴居中 + ThemedWindow/Master Esc 关闭 + SideNav 页脚版本 1.3.2 + csproj Version + README）并入提交 `66aa9de`，tag `v1.3.2` 已 push 至 gitcode；`FolderProfile` 重发 `Publish\LG_Production_System.exe`（133,662,949 字节）并启动发布 exe 实机截图复核侧栏页脚「版本 1.3.2」；编译 0 错 0 警、`ui-audit.ps1` 20/20
 - 2026-12-25 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` Y 轴量程改为以可见波形中点为轴心、上下各留 15% 余量（最小跨度 0.20 mm，半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1 量程章节；编译 0 错 0 警、`ui-audit.ps1` 20/20，harness 走真实 `DataGridView_Calculate` 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图核对；已并入 v1.3.2 发布（`66aa9de`）
 - 2026-12-25 用户反馈「按下 esc 可以关闭当前显示的窗体」：`ThemedWindow` 统一拦截 Esc 走正常 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；真实 exe 点导航开偏移值波形后 `SendKeys {ESC}` 关闭成功、主窗体按 Esc 不退出，harness 验证 6 子窗体 + Warn 模态窗均可 Esc 关闭；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.2 发布（`66aa9de`）
+- 2026-12-26 用户反馈「LG 上位机在缩放 150% 的情况下文字会变得特别大 为什么」并授权「改吧」：修复 150% DPI 自绘文字双重放大与写死 px 槽位导致的重叠/裁切（21 个源文件，见本档案「经验与踩坑 · 150% DPI 自绘文字放大、压字与裁切修复」）；本机 144 DPI 内屏实跑 5 窗体 + 真实 `LG_Production_System.exe` 核对，编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处为既有 FAIL）；工作区未提交

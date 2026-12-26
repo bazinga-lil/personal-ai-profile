@@ -11,7 +11,7 @@ updated: 2026-12-26
 
 ## 目录
 
-- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存 / 桌面锁屏时 UI 自动化核对与隔离副本
+- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存 / WinForms SystemAware 自绘控件 DPI 防双重放大 / 桌面锁屏时 UI 自动化核对与隔离副本
 - 装备交付与版本发布检查清单
 - 技术调试套路 / 硬件与嵌入式排错实例
 - 上位机已知缺陷实例（发布回归对照）
@@ -131,6 +131,13 @@ updated: 2026-12-26
 - [ ] 实时态常「看起来正常」是因为下一帧 `SetData()` 里的 `InvalidateChart()` 顺带刷了缓存；暂停 / 冻结后没有新帧，才暴露成「运行时能缩放、暂停不能缩放」——遇到时有时无的交互失效，先查是否靠数据帧顺带重绘
 - [ ] 规则：凡改变数据 / 视图 / 量程的路径一律调「清缓存 + 重绘」（`InvalidateChart()`：`IsCacheValid = false; Invalidate()`）；只有画在缓存之上的叠层（悬停游标、读数气泡）才用 `Invalidate()`
 - [ ] 复验：暂停态真实滚轮后对控件区域截屏做前后哈希（先把光标移出控件，排除悬停叠层干扰）——修复前视图索引已变但画面哈希相同，修复后哈希改变
+
+## WinForms SystemAware 自绘控件：Point 字体与几何缩放防双重放大（.NET WinForms）
+
+- [ ] 默认 `ApplicationConfiguration.Initialize()` 是 `HighDpiMode.SystemAware`：`AutoScaleMode.Dpi` 会放大控件 `Bounds`，GDI+ 的 pt 字体（`GraphicsUnit.Point`）也会由系统按 `DeviceDpi / 96` 自动放大；自绘控件若 `UiScale = DpiScale * Scale` 又把 pt 字号乘一次 `UiScale`，150% 下文字约放大 1.5×1.5≈2.25 倍，造成压字与裁切
+- [ ] 规则：自绘控件几何坐标按物理缩放 `geometryScale` 放大时，pt 字号的缩放系数取 `geometryScale / (DeviceDpi / 96)`（100% DPI 下等价原值，150% DPI 下≈保持设计 pt，交给 GDI 按 DPI 放大）；用 `TextRenderer` 或写死 96 DPI 像素框的固定 pt 布局则相反，文字盒与列宽须按同比例缩放、按 `MeasureText` 实测排布，别用写死 px 槽位
+- [ ] 坑：GDI `TextFormatFlags` 没有 `NoClip`（`NoClip` 只在 `StringFormatFlags`，给 GDI+ `DrawString` 用）；自绘控件 `UiScale` 的 `Math.Clamp` 上限要留足（如 0.4–3），否则 150% 下放大窗口时几何比例被截断
+- [ ] 验证：PowerShell / 控制台自身 DPI-unaware，查 `GetDpiForSystem` / `Screen.Bounds` 得到虚拟化 96 与缩小尺寸；须在 SystemAware 的 .NET 进程内实测 `GetDpiForWindow=144`。截图优先 `PrintWindow(hwnd, hdc, 2)`；用 `CopyFromScreen` 前先 `SetWindowPos(HWND_TOPMOST)` 再还原，否则会截到前台其它窗口
 
 ## 上位机 UI 实机核对：桌面锁屏 / 无法真实点击时
 
