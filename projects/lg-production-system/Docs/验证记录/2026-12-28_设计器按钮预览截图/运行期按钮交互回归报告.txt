@@ -1,0 +1,18 @@
+﻿Master 初始 DeviceDpi=144 State=Normal 按钮数=3 (期望3)
+  btn Bounds={X=1905,Y=24,Width=66,Height=48} Visible=True Site=null
+  btn Bounds={X=1977,Y=24,Width=66,Height=48} Visible=True Site=null
+  btn Bounds={X=2049,Y=24,Width=66,Height=48} Visible=True Site=null
+点击最小化后 WindowState=Minimized (期望 Minimized)
+恢复 Normal 后 WindowState=Normal
+点击最大化后 WindowState=Maximized (期望 Maximized)
+再次点击最大化(还原)后 WindowState=Normal (期望 Normal)
+Set_SlaveForm DeviceDpi=144 按钮数=3 (期望3)
+  btn Bounds={X=2065,Y=23,Width=66,Height=48} Visible=True
+  btn Bounds={X=2137,Y=23,Width=66,Height=48} Visible=True
+  btn Bounds={X=2209,Y=23,Width=66,Height=48} Visible=True
+Theme_SlaveForm 按钮数=1 (期望1)
+  btn Bounds={X=1176,Y=22,Width=66,Height=48} Parent=PageHeaderTitle
+点击 Theme 关闭键后 IsDisposed=True, Visible=False
+Warn_SlaveForm 按钮数=1 (期望1)
+  btn Bounds={X=996,Y=24,Width=66,Height=48} Parent=Warn_SlaveForm
+点击 Warn 关闭键后 IsDisposed=True, Visible=False
