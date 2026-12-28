@@ -2,7 +2,7 @@
 type: knowledge
 title: 可复用经验
 description: 索引 + 跨项目通用经验：调试套路、验收清单、设计检查表；技术方案、排错、规范类问题时读
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # 05 · 可复用经验
@@ -11,7 +11,7 @@ updated: 2026-12-26
 
 ## 目录
 
-- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存 / WinForms SystemAware 自绘控件 DPI 防双重放大 / 桌面锁屏时 UI 自动化核对与隔离副本
+- 上位机 UI：重构检查清单 / 文字与排版规范 / 自定义主题的浅色分支与原生控件 / Qt QSS 主题化刷新边界 / UI 同风格复刻基准 / HTML 视觉源稿跨页统一并排核对 / 自绘控件整图缓存 / WinForms SystemAware 自绘控件 DPI 防双重放大 / VS WinForms 设计器 150% 高 DPI 显示与零污染 / 桌面锁屏时 UI 自动化核对与隔离副本
 - 装备交付与版本发布检查清单
 - 技术调试套路 / 硬件与嵌入式排错实例
 - 上位机已知缺陷实例（发布回归对照）
@@ -138,6 +138,14 @@ updated: 2026-12-26
 - [ ] 规则：自绘控件几何坐标按物理缩放 `geometryScale` 放大时，pt 字号的缩放系数取 `geometryScale / (DeviceDpi / 96)`（100% DPI 下等价原值，150% DPI 下≈保持设计 pt，交给 GDI 按 DPI 放大）；用 `TextRenderer` 或写死 96 DPI 像素框的固定 pt 布局则相反，文字盒与列宽须按同比例缩放、按 `MeasureText` 实测排布，别用写死 px 槽位
 - [ ] 坑：GDI `TextFormatFlags` 没有 `NoClip`（`NoClip` 只在 `StringFormatFlags`，给 GDI+ `DrawString` 用）；自绘控件 `UiScale` 的 `Math.Clamp` 上限要留足（如 0.4–3），否则 150% 下放大窗口时几何比例被截断
 - [ ] 验证：PowerShell / 控制台自身 DPI-unaware，查 `GetDpiForSystem` / `Screen.Bounds` 得到虚拟化 96 与缩小尺寸；须在 SystemAware 的 .NET 进程内实测 `GetDpiForWindow=144`。截图优先 `PrintWindow(hwnd, hdc, 2)`；用 `CopyFromScreen` 前先 `SetWindowPos(HWND_TOPMOST)` 再还原，否则会截到前台其它窗口
+
+## VS WinForms 设计器在 150% 下文字放大重叠与 Designer 零污染（.NET 6+ 进程外设计器）
+
+- [ ] 根因：VS 18 进程外设计器 `DesignToolsServer.exe` 默认以 `-d -2`（`DPI_AWARENESS_CONTEXT_SYSTEM_AWARE`）启动；设计器为防止序列化坐标膨胀会关掉根组件几何 AutoScale（画布 `ClientSize` 与子控件 `Bounds` 保持 96 DPI 像素值），但画布绘制 `Graphics.DpiX/Y` 仍是 144，GDI+ 的 pt 字体按 144 DPI 渲染成 1.5 倍像素 → 「96 的框 + 144 的字」，出现削顶、省略号、压字（VS 顶部会弹蓝横幅建议非 DPI 感知模式）。**不要在设计期靠乘 `DpiScale` 改 `Bounds` 或 `Font` 去救，否则设计器保存会把放大后的值写回 `.Designer.cs` 造成污染**
+- [ ] 官方项目级解法（只影响设计器、不改运行时 `HighDpiMode`）：在 `.csproj` `<PropertyGroup>` 加 `<ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>`。VS 的 `HierarchyExtensions.GetApplicationDpiContext` 读到 `true` 后返回 `DpiUnaware`（`designerForcedToBeUnaware=true`），使 `DesignToolsServer.exe` 改以 `-d -1` 启动、`WinFormsWindowPane` 的 `ViewPane` 也在 96 DPI 线程上下文创建，画布先按 96 DPI 自洽渲染再统一缩放显示；横幅文案变为「此项目设置为在非 DPI 感知模式下打开 WinForms 设计器。」
+- [ ] 防污染前提：皮肤 `Apply/ApplyLayout/RefreshTheme` 与基类（挂运行时窗口按钮、非客户区消息拦截、改色）加设计期守卫。`IsDesignTime` 不能只看 `DesignMode` 或 `LicenseManager`——进程外设计器构造函数里 `Site` 尚未挂载、`UsageMode` 可能是 `Runtime`；可靠做法是静态缓存 `LicenseManager.UsageMode == Designtime || 进程名为 devenv / 含 DesignToolsServer / WinFormsDesigner`（进程名忽略大小写）
+- [ ] 实测验收法（不靠猜）：C# 工具引用 VS `PublicAssemblies\Microsoft.VisualStudio.Interop.dll`（VS 18 起 `EnvDTE` 类型已转发到这里，`envdte.dll` 需 `EmbedInteropTypes=false`），用 `System.Runtime.InteropServices.ComTypes.IRunningObjectTable` 枚举 ROT 取 `VisualStudio.DTE` 的 DTE 对象 → `ItemOperations.OpenFile(xxx.cs)` + `ExecuteCommand("View.ViewDesigner")` → 查 `doc.Saved` 与 `doc.Save()` 后 `Saved` → `git status --short -- '*.Designer.cs' '*.resx'` 必须为 0 diff；截 VS 主窗口用 `SetForegroundWindow` 后 `CopyFromScreen`（不要调 `ShowWindow(SW_RESTORE)`，会把最大化窗口还原成小窗）
+- [ ] 改源码后设计器未生效先查影子缓存与进程复用：设计器实际加载的 `LG_Production_System.dll` 在 `%LocalAppData%\Microsoft\VisualStudio\<ver>\WinFormsDesigner\<hash>\UserAppData\` 影子目录；关闭全部设计器文档（`Solution.Close(false)`）并结束 `DesignToolsServer.exe` 进程，下次打开设计器会自动重启并加载最新 `bin` DLL（改 `.csproj` 属性则先 `Solution.Close` 再改文件再 `Solution.Open`，避免「外部修改」弹窗且强制刷新项目属性缓存）
 
 ## 上位机 UI 实机核对：桌面锁屏 / 无法真实点击时
 

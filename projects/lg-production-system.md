@@ -3,7 +3,7 @@ type: project
 title: LG 上位机（LG_Production_System）
 description: 激光纠偏产品用户上位机（LG_Production_System，SENPUM CMOS 激光测微仪）的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # LG 上位机（LG_Production_System）
@@ -19,6 +19,7 @@ updated: 2026-12-26
 
 ## 当前状态
 
+- **工作区未提交（2026-12-28）**：150% DPI 下 VS 设计器与运行期布局修复——`.csproj` 新增 `ForceDesignerDpiUnaware=true`（仅作用于设计器）；`SkinLayoutEngine.cs` 设计期守卫、`SnapshotDpiScale` 归一化与 `Shown` 首次 `SetHostOuterBounds` 校准；`ThemedWindow.cs` 与 8 个 Skin 设计期守卫；`ThemePreviewCard.PreviewFont` 与 `WarnSlaveFormSkin` 尺寸修正；叠加 12-26 未提交自绘 DPI 修复。严格编译 0 错 0 警；`ui-audit.ps1` 19/20（第 2 项 887 处无令牌注释 `Color.FromArgb` 与 HEAD 逐文件计数完全相等，为 HEAD 既有基线）；全部 `*.Designer.cs` / `*.resx` 相对 HEAD 0 diff。实机验证：VS 在 150%（`WindowDpi=144`）下打开全部 8 窗体 `[设计]` 视图文字/比例全部正常、8 窗体 `Save()` 后 Designer/resx 0 diff（副屏 100% 抽查亦正常）；运行期 `SystemAware` 150% 8 窗体 `0 issues` 截图目视通过（验证报告与 17 张截图归档 `projects/lg-production-system/Docs/验证记录/`）。未 commit、未 push
 - **工作区未提交（2026-12-26）**：150% DPI（144 DPI）自绘文字特别大、压字、削顶修复，21 个源文件（`UiTypography.cs`、Oscilloscope 5 控件、DataWave 4 控件、Warn 4 控件、Up 7 控件；未动用户自己的 `Up_SlaveForm.Designer.cs`）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释为改前既有 FAIL，无新增）、真实 150% 内屏 5 窗体 + 真实 `LG_Production_System.exe` 0 异常并目视通过；未 commit、待发布
 - **v1.3.2（2026-12-25 发布）**：提交 `66aa9de`，已 push master + tag `v1.3.2`；按 `FolderProfile` 重发单文件 `Publish\LG_Production_System.exe`（133,662,949 字节，win-x86 自包含）；启动发布 exe 实机截图复核主窗侧栏页脚「版本 1.3.2」
   - 偏移值波形 Y 轴居中量程：`Oscilloscope` 按可见通道窗口极值中点为量程中心（上下各留 15% 余量、最小跨度 0.20 mm、半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1
@@ -168,6 +169,15 @@ updated: 2026-12-26
 - [ ] 复验：本机内屏 `\\.\DISPLAY1` 原生 144 DPI（`GetDpiForWindow=144`，不改系统设置）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释与改前一致 FAIL，无新增）；5 窗体填非空业务数据（通道读数、68% 进度、5 条日志、已完成徽标、最小窗口）与真实 `LG_Production_System.exe` 实跑 0 异常，`PrintWindow` + 置顶后 `CopyFromScreen` 截图目视通过；参数设置页 150% 原正常未改无回归
 - [ ] 通用经验（Point 字体双重放大系数、`TextFormatFlags` 无 `NoClip`、PowerShell 自身 DPI-unaware）见 [05-knowledge.md](../05-knowledge.md)「WinForms SystemAware 自绘控件：Point 字体与几何缩放防双重放大」
 
+### 150% DPI 运行期缩放与 VS 设计器同步修复（2026-12-28）
+
+- [ ] VS 设计器 150% 下 Master 重叠根因不是运行期代码，而是设计器 `SystemAware`（`-d -2`）下关闭根几何 AutoScale 保住 96 像素 `ClientSize=1514×860` / 导航宽 92，而画布 `Graphics.DpiY=144` 把 pt 字画成 1.5 倍大；`.csproj` 加 `<ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>` 后 `DesignToolsServer` 改以 `-d -1` 启动，8 窗体设计器画面全部恢复与 100% 一致的排版（画布按 96 DPI 自洽渲染再缩放显示，宽窗如 1514 宽超出视口时有正常水平滚动条），且运行时 `HighDpiMode.SystemAware` 不变
+- [ ] 设计期守卫让自绘 + Skin 窗体也能「设计器打开/保存零污染」：`SkinLayoutEngine.IsDesignTime` 用 `LicenseManager` + 进程名（`devenv` / `DesignToolsServer` / `WinFormsDesigner`）静态缓存；`ThemedWindow` 在 `OnHandleCreated`/`OnLoad`/`WndProc`/`OnFormClosed` 非设计期才挂 `Chrome`/主题，8 个 Skin 的 `Apply`/`ApplyLayout`/`RefreshTheme` 非设计期才执行 → 实测 8 窗体 `SavedBefore=True`、`Save()` 后 `Saved=True` 且 Designer/resx 0 diff（未改动的窗体保存时 VS 不会重写 Designer.cs）
+- [ ] 运行期 150% 尺寸与坐标模型定型：① WinForms `AutoScaleDimensions` getter 返回的是当前缩放到的 DPI（144），不是 Designer 里写的 96，而 `child.Bounds` 在 `InitializeComponent` 已乘了 1.5；`SkinLayoutEngine` 直接存 `child.Bounds` 并记 `SnapshotDpiScale`，缩放系数用 `ScaleX * (ScaleByDpi ? DpiScale/SnapshotDpiScale : 1F)`，**不要额外再乘 `DpiScale`**（否则 2.25 倍）；② 无边框 + AntdUI `FormBorderStyle` 与 `OnLoad` 的 `RestoreDesignClientSize` 会在句柄创建/加载阶段把 `ClientSize` 算出 51px 偏差，放到首次 `Host.Shown` 里用 `SetWindowPos`（`SetHostOuterBounds`）一次性校准外框，150% 精确 `2271×1290`、100% 精确 `1514×860`
+- [ ] 设计期 / 运行期各自踩到的字号坑：自绘卡片 `ThemePreviewCard.PreviewFont` 传 `baseFont.Size * scale`（几何物理缩放比）会再被 GDI+ 乘 1.5，改为 `baseFont.Size * (scale / (DeviceDpi/96F))`；`Warn` 默认 `ClientSize` 赋值会多吃 22×56 边框补偿出 54px 黑边，改 `SetHostOuterBounds` 精确设定后 `1080×720` 无黑边
+- [ ] 门禁基线变化：`ui-audit.ps1` 第 2 项（无 `// = 令牌` 注释的 `Color.FromArgb`）在 HEAD（`a92cedf`）即为 887 处（`Master` 234、`DataWave` 194、`Set` 444、`Theme` 15，早期某次设计器保存擦除注释所致），本轮所有 `*.Designer.cs` 与 HEAD 零 diff、计数逐文件相等，故 19/20 为该既有基线 PASS；其余 19 项（含严格编译、Designer 不重绑、文字盒/间距/字体）全 PASS
+- [ ] 验证记录与截图：`projects/lg-production-system/Docs/验证记录/2026-12-28_150DPI设计器与运行期适配验证.md`（附 `2026-12-28_150DPI适配截图/` 17 张）；通用跨项目设计器 DPI 经验见 [05-knowledge.md](../05-knowledge.md)「VS WinForms 设计器在 150% 下文字放大重叠与 Designer 零污染」
+
 ### 项目目录重组（分类）
 
 - [ ] 只改物理位置，不改命名空间（类型仍为 `LG_Production_System`），避免全项目改引用
@@ -204,3 +214,4 @@ updated: 2026-12-26
 - 2026-12-25 用户反馈「偏移值波形 让波形一直保持居中显示」：`Oscilloscope` Y 轴量程改为以可见波形中点为轴心、上下各留 15% 余量（最小跨度 0.20 mm，半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1 量程章节；编译 0 错 0 警、`ui-audit.ps1` 20/20，harness 走真实 `DataGridView_Calculate` 注入 +5.012 / -3.20 / +12.35 / 近零四组数据 + 待采样态实机截图核对；已并入 v1.3.2 发布（`66aa9de`）
 - 2026-12-25 用户反馈「按下 esc 可以关闭当前显示的窗体」：`ThemedWindow` 统一拦截 Esc 走正常 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；真实 exe 点导航开偏移值波形后 `SendKeys {ESC}` 关闭成功、主窗体按 Esc 不退出，harness 验证 6 子窗体 + Warn 模态窗均可 Esc 关闭；编译 0 错 0 警、`ui-audit.ps1` 20/20；已并入 v1.3.2 发布（`66aa9de`）
 - 2026-12-26 用户反馈「LG 上位机在缩放 150% 的情况下文字会变得特别大 为什么」并授权「改吧」：修复 150% DPI 自绘文字双重放大与写死 px 槽位导致的重叠/裁切（21 个源文件，见本档案「经验与踩坑 · 150% DPI 自绘文字放大、压字与裁切修复」）；本机 144 DPI 内屏实跑 5 窗体 + 真实 `LG_Production_System.exe` 核对，编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处为既有 FAIL）；工作区未提交
+- 2026-12-28 用户反馈「重新布局设计器，是在dpi150的情况下 也显示正常」（附 `Master_Form` 设计器削顶/省略号/重叠截图）：`.csproj` 加 `ForceDesignerDpiUnaware=true` 并配齐 `SkinLayoutEngine` / `ThemedWindow` / 8 个 Skin 设计期守卫与运行期缩放模型定型，修复 `ThemePreviewCard` 双重放大与 `Warn` 黑边；VS 150% 下 8 窗体 `[设计]` 实测截图全部正常且 `Save()` 后 `*.Designer.cs`/`*.resx` 0 diff，运行期 150% 8 窗体 `0 issues` 目视通过；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 887 处与 HEAD 完全一致的既有基线）；项目代码工作区未提交（未 commit / push）
