@@ -18,7 +18,7 @@ updated: 2026-12-29
 | [LMS 上位机](projects/lms-host-app.md) | 维护中 | 激光纠偏产品拟合校准平台上位机（Qt / C++）；分支 HEAD `e9ea24c` 与 origin 一致，原 `6f1b2b5`/`6069667` 经 reset 移出分支、改动连同后续修改压在当前 86 个已暂存文件中（2 个未跟踪配置不入库）；2026-12-26 完成最新基线《代码检查修复与维护总体方案》归档，下一步先做现场备份与暂存拆分，再修 6 项缺陷 P0 |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | 激光纠偏产品用户上位机；v1.3.2 已发布；2026-12-28 完成 150% DPI 运行期布局与 VS 设计器显示/零污染修复（工作区未提交、待发布） |
-| [汇川 PLC 轴参数设置上位机（PLC_SetParameter）](projects/PLC_SetParameter.md) | 方案设计 | 面向不懂 PLC 的现场人员，只读写截图 10 个值（3 个状态位只看轴 1 + 设备名称 / 版本号 + 零点偏移 / 加速度 / 减速度）；C# WinForms 自绘 + 自研 Modbus TCP，PLC 型号 Easy521；方案 v1.3（已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与轴 1 参数绑定；默认 IP 192.168.10.10；写 Save 后 R230 / R238 的 MOVP 触发时机列为联调核对；不动密码、不做轴切换），工程模板已建、未写代码，待确认 Q5 校验范围 |
+| [汇川 PLC 轴参数设置上位机（PLC_SetParameter）](projects/PLC_SetParameter.md) | 方案设计 | 面向不懂 PLC 的现场人员，只读写截图 10 个值（3 个状态位只看轴 1 + 设备名称 / 版本号 + 零点偏移 / 加速度 / 减速度）；C# WinForms，UI 沿用 LG 规范；PLC 型号 Easy521；方案 v1.4（v1.3 已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与轴 1 参数绑定；默认 IP 192.168.10.10；写 Save 后 R230 / R238 的 MOVP 触发时机列为联调核对；不动密码、不做轴切换）；UI 视觉原稿已完成待确认（1514×860 HTML 源稿 + 5 张视觉稿 + UI 设计规范），工程模板已建、未写代码，待确认 Q5 校验范围 |
 
 ### 其他在办工作（暂无独立档案）
 

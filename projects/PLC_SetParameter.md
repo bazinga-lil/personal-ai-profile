@@ -1,7 +1,7 @@
 ---
 type: project
 title: 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
-description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.3（已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与参数绑定），工程模板已建、未写业务代码，涉及该项目时读
+description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.4（已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与参数绑定），UI 视觉原稿已完成待确认（1514×860，沿用 LG 规范，5 张视觉稿），工程模板已建、未写业务代码，涉及该项目时读
 status: active
 updated: 2026-12-29
 ---
@@ -12,12 +12,19 @@ updated: 2026-12-29
 
 - **项目说明**：替代通用寄存器表工具《PLC 参数设置工具 - Modbus TCP》，只保留截图里的 10 个值（连接状态 / 使能准备好 / 原点初始化状态 / 设备名称（只读）/ 版本号（只读）/ 零点位置偏移（mm）/ 设置设备名称 / 设置版本号 / 加速度 / 减速度），给不懂寄存器的人用；打开就连、改新值、点保存修改、写后回读。后续要加功能再说。
 - **我的角色**：需求 + 方案
-- **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms 自绘（GDI+，无第三方 UI 库）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）
+- **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` + VS 空模板 `Master_Form` 已建，未写业务代码）
-- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.3）
+- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.4）
+- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 + 5 张 1514×860 视觉稿 + 《轴参数设置窗体 UI 设计规范》）
 
 ## 当前状态
 
+- 2026-12-29 UI 视觉原稿已完成待用户确认（方案 v1.4）：
+  - 按用户规矩：全部 C# WinForms 上位机沿用 LG 规范 + 先上网调研（去其糟粕取其精华）+ 先出 UI 视觉原稿再写代码；
+  - HTML 源稿 `Docs/UI设计规范/HTML源稿/轴参数设置界面_视觉稿.html`（`?state=ready|dirty|confirm|success|offline`），Edge 无头 2× 渲染 5 张视觉稿归档 `视觉稿/轴参数设置_20261229/`；
+  - 设计基准 1514×860：左侧 380px 设备状态卡（3 状态位只看轴 1）+ 操作说明卡，右侧 1066px 运动参数卡（3 行）+ 设备信息卡（2 行），底栏状态 + [放弃修改] [保存修改]；确认框为居中模态（参数 / 当前值 / 写入值）；
+  - 沿用 LG StudioTheme 令牌与组件语言，全界面信息字号 ≥ 12px、不放装饰性英文；未连接全部「未读取」、连接状态「未连接」；不显示寄存器 / 位 / 类型 / 字序，不含密码与轴切换入口；
+  - 调研来源与取舍写入 HTML 源稿说明区、UI 设计规范文档与 `UI设计规范/README.md`；未写业务代码。
 - 2026-12-29 设计方案 v1.3（对照 PLC 工程 `D:\Mine_File\Work\激光拟合\PLC\备份\PLC最新版\Cx_Fiting_DH1200总工程` 核对；剩 1 项待确认 Q5 + 2 项联调核对）：
   - 范围锁定截图 10 项，后续添加再说；
   - 3 个状态位只看轴 1（R200），不做轴 1–5 切换；
@@ -30,7 +37,7 @@ updated: 2026-12-29
 
 ## 下一步
 
-- 用户确认后再写代码：Core / Services（自研 `ModbusTcpTransport` + `PlcParameterService`）→ `Tools/PlcSimulator` + `Tools/SelfTest` → 自绘主界面实机截图验收 → 连 Easy521 真 PLC 联调验收
+- 等用户确认 UI 视觉稿；确认后再写代码：按 LG 规范落地 WinForms 界面与 LG 分层（Designer → Controls → UI/XxxSkin）→ Core / Services（自研 `ModbusTcpTransport` + `PlcParameterService`）→ `Tools/PlcSimulator` + `Tools/SelfTest` → 编译启动真实 exe 截图验收 → 连 Easy521 真 PLC 联调验收
 
 ## 偏好与约束
 
@@ -70,3 +77,4 @@ updated: 2026-12-29
 - 2026-12-29：上传新版《轴数据变量表.csv》并建协作项目 `PLC_SetParameter`（空模板）；要求「先不写代码，只修改方案」，并把档案里的项目目录 / 项目档案改名为 `PLC_SetParameter` → 方案升 v1.1（确认加速度 / 减速度 R5300 / R5400 与保持属性，读取 / 轮询 / 联锁更新，工程与配置命名对齐 PLC_SetParameter）。
 - 2026-12-29：用户确认「三个状态位只看轴 1；写 SaveDeviceNameString / SaveVersionNumber 后 PLC 立刻刷新 R230 / R238；PLC 型号 Easy521；只有截图 10 项，后续添加再说；不动密码、删除密码写入」→ 方案升 v1.2（去掉轴切换与密码流程，写后保存值与显示值都回读校验；待确认仅剩 Q5 校验范围）。
 - 2026-12-29：用户给出 PLC 工程路径 `D:\Mine_File\Work\激光拟合\PLC\备份\PLC最新版\Cx_Fiting_DH1200总工程` → 核对 `.gvt` / `SBR_AxisSet.LD` / `SBR_AXIS_1_HANDE.LD` / `config.ini` 后方案升 v1.3（地址一致；轴 1 FB 参数绑定 SaveAcc / SaveDece / AxisHomeOffsetPos；`MOVP R5100 R230` / `MOVP R5200 R238` 触发时机列为联调核对，显示未同步按「重启生效」兜底；默认 IP 改 192.168.10.10；密码段不涉及本期 5 项）。
+- 2026-12-29：用户确立通用规矩「所有 C# Windows 上位机 UI 与代码规范一律沿用 LG 项目；所有上位机设计必须先出 UI 视觉原稿（先上网调研高科技 / 高级感，去其糟粕取其精华），确认后再写代码」→ 写入 03 偏好与长期记忆；回复「继续」后产出本项目 UI 视觉原稿：调研 10 个来源、出 1514×860 HTML 源稿与 5 张 2× 视觉稿、写 UI 设计规范文档并归档 `Docs/UI设计规范/`；方案升 v1.4（§3.1 技术选型与 §4 界面设计同步 LG 规范与视觉稿）；仍不写业务代码。

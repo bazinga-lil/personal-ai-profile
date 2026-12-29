@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>轴参数设置 · 1514×860 视觉稿</title>
+<!--
+  视觉稿说明｜PLC_SetParameter · 轴参数设置上位机
+  ------------------------------------------------------------------
+  风格基线：沿用 LG_Production_System 的 StudioTheme 令牌、窗口外壳、卡片与控件语言
+  （底色 #05080C–#090E14、面板 #0E1720→#0C141C、强调色 #3AE0CF、状态色、HarmonyOS Sans SC / Bahnschrift 字体栈）。
+
+  网上调研结论（去其糟粕取其精华）：
+  · 取：深色 / 石墨低饱和底 + 单一冷青主强调；亮色只给异常与关键状态（London Design Awards 产线 HMI、
+        Habr UNLIM SCADA 石墨化改版、ISA-101 display hierarchy）。
+  · 取：状态不只靠颜色——圆点环形 + 文字双重编码；正常态安静、报警色不挪作装饰（ISA High Performance HMI、
+        TDL ISA-101 checklist）。
+  · 取：统一图标风格、屏幕分区一致、弱化不必要信息，异常 / 操作时给出下一步（SIG NEO HMI 案例）。
+  · 舍：玻璃拟态不放数据层（对比度随内容漂移，数据密集 / 表单屏禁用——Envato / Fuselab 趋势评估）；
+        霓虹渐变、粒子火焰、3D 数字孪生、概念站式大标题与装饰性英文不进参数设置工具（UXmatters / ISA 原则）。
+
+  参考来源：
+  · https://thelondondesignawards.com/winner-info.php?id=6528
+  · https://habr.com/en/companies/psm_unlim/articles/1112190/
+  · https://www.tdl-ia.com/insights/isa-101-hmi-design-philosophy-style-guide-display-hierarchy.html
+  · https://blog.isa.org/the-high-performance-hmi?hs_amp=true
+  · https://hmi-project.com/media/pages/projects/sig-cruiser-neo/b4453f94d7-1795162481/hmiproject-sigcruiser-presentation-en.pdf
+  · https://elements.envato.com/learn/ux-ui-design-trends
+  · https://fuselabcreative.com/ui-ux-design-trends-2026-modern-ui-trends-ux-trends-guide/
+  · https://www.uxmatters.com/mt/archives/2019/05/lessons-on-visualization-from-the-industrial-environment.php
+
+  状态参数：?state=ready | dirty | offline | confirm | success（默认 ready）
+  说明：仅视觉源稿，不含业务逻辑；尺寸 1514×860，后续 WinForms 实现按 LG CODE_STYLE v2.7 落地。
+-->
+<style>
+:root{
+  --bg0:#090E14;
+  --bg1:#05080C;
+  --header:#070C12;
+  --surface-top:#0E1720;
+  --surface-bottom:#0C141C;
+  --border:#1E2E38;
+  --hairline:#1A2732;
+  --hairline-soft:#141F28;
+  --inset:#060B10;
+  --control:#0A1117;
+  --control-line:#22343F;
+  --text:#E8F0F6;
+  --text2:#8999A7;
+  --text3:#6E8592;
+  --text4:#4F6270;
+  --accent:#3AE0CF;
+  --accent-pale:#C9FCF4;
+  --accent-dim:#227A72;
+  --success:#4ADE80;
+  --warning:#F5B54C;
+  --danger:#F87171;
+  --ui:"HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --num:"Bahnschrift","Segoe UI",sans-serif;
+  --mono:"Cascadia Mono","Consolas",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:1514px;height:860px;overflow:hidden;background:var(--bg1);}
+body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;}
+.app{position:relative;width:1514px;height:860px;overflow:hidden;}
+
+/* ---------- 背景与边框 ---------- */
+.backdrop{position:absolute;inset:0;
+  background:
+    radial-gradient(980px 700px at -3% -12%, rgba(58,224,207,.085), rgba(58,224,207,0) 62%),
+    radial-gradient(880px 640px at 104% 112%, rgba(127,180,255,.055), rgba(127,180,255,0) 60%),
+    linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 100%);
+}
+.grid{position:absolute;left:0;top:64px;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(120,170,190,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,170,190,.032) 1px, transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.36), rgba(0,0,0,.82));
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.36), rgba(0,0,0,.82));
+}
+.scanline{position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(58,224,207,.045);}
+.vignette{position:absolute;left:0;right:0;bottom:0;height:220px;
+  background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
+}
+.bracket{position:absolute;width:18px;height:18px;border-color:rgba(58,224,207,.30);border-style:solid;pointer-events:none;}
+.bracket.tl{left:12px;top:12px;border-width:1px 0 0 1px;}
+.bracket.tr{right:12px;top:12px;border-width:1px 1px 0 0;}
+.bracket.bl{left:12px;bottom:12px;border-width:0 0 1px 1px;}
+.bracket.br{right:12px;bottom:12px;border-width:0 1px 1px 0;}
+
+/* ---------- 页头 ---------- */
+.header{position:absolute;left:0;top:0;width:1514px;height:64px;
+  background:linear-gradient(180deg,#070C12 0%,#060A0F 100%);
+  border-bottom:1px solid rgba(58,224,207,.08);
+}
+.brand{position:absolute;left:24px;top:14px;width:36px;height:36px;}
+.title{position:absolute;left:72px;top:10px;font-size:20px;font-weight:700;letter-spacing:.9px;line-height:28px;color:var(--text);}
+.subtitle{position:absolute;left:73px;top:38px;font-size:11px;letter-spacing:.4px;line-height:15px;color:var(--text3);}
+.header-right{position:absolute;right:24px;top:17px;height:30px;display:flex;align-items:center;gap:8px;}
+.pill{height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;letter-spacing:.2px;white-space:nowrap;}
+.pill .dot{width:6px;height:6px;border-radius:50%;}
+.pill.live{border:1px solid rgba(74,222,128,.30);background:rgba(74,222,128,.065);color:#B7F7CC;}
+.pill.live .dot{background:var(--success);box-shadow:0 0 8px rgba(74,222,128,.7);}
+.pill.idle{border:1px solid rgba(110,133,146,.28);background:rgba(110,133,146,.05);color:#9FB2BE;}
+.pill.idle .dot{background:#6E8592;}
+.hchip{height:30px;border-radius:8px;border:1px solid #1B2B35;background:#0A1117;display:flex;align-items:center;padding:0 10px;gap:7px;}
+.hchip .hl{font-size:11px;letter-spacing:.2px;color:#5F7380;}
+.hchip .hv{font-family:var(--num);font-size:13px;font-weight:600;letter-spacing:.4px;color:#DCEAF2;}
+.icon-btn{width:34px;height:30px;border-radius:7px;border:1px solid #1B2B35;background:#0A1117;
+  display:flex;align-items:center;justify-content:center;color:#8FA4B2;}
+.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn.wide{width:104px;gap:6px;font-size:12px;color:#AFC2CF;}
+.icon-btn.wide span{font-size:12px;}
+.winbtns{display:flex;align-items:center;gap:4px;margin-left:4px;}
+.winbtn{width:28px;height:28px;border-radius:6px;border:1px solid #16242E;background:#080F15;
+  display:flex;align-items:center;justify-content:center;color:#667C8A;font-family:var(--mono);font-size:12px;}
+
+/* ---------- 卡片底座 ---------- */
+.card{position:absolute;border-radius:12px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface-top) 0%,var(--surface-bottom) 100%);
+  box-shadow:0 18px 40px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.025);
+  overflow:hidden;
+}
+.card-edge{position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg, rgba(58,224,207,.35), rgba(58,224,207,0) 42%);}
+.card-head{position:absolute;left:20px;right:20px;top:0;height:56px;display:flex;align-items:center;gap:10px;}
+.card-head .bar{width:4px;height:20px;border-radius:2px;background:rgba(58,224,207,.86);box-shadow:0 0 12px rgba(58,224,207,.32);}
+.ctitle{font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text);line-height:20px;}
+.cmeta{margin-left:auto;font-size:12px;letter-spacing:.2px;color:var(--text3);white-space:nowrap;}
+.hairline{position:absolute;left:20px;right:20px;top:56px;height:1px;background:var(--hairline);}
+
+/* ---------- 设备状态卡 ---------- */
+.status-card{left:24px;top:80px;width:380px;height:344px;}
+.status-list{position:absolute;left:20px;top:72px;width:340px;display:flex;flex-direction:column;gap:12px;}
+.status-tile{position:relative;height:76px;border-radius:9px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);
+  display:flex;align-items:center;gap:14px;padding:0 16px;overflow:hidden;
+}
+.status-tile::after{content:"";position:absolute;right:0;top:0;width:1px;height:100%;background:linear-gradient(180deg, rgba(58,224,207,.16), rgba(58,224,207,0));}
+.ring{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid rgba(58,224,207,.55);
+  background:rgba(58,224,207,.06);box-shadow:0 0 16px rgba(58,224,207,.12);
+  display:flex;align-items:center;justify-content:center;
+}
+.ring i{display:block;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(58,224,207,.65);}
+.slabel{font-size:12px;letter-spacing:.2px;color:var(--text3);line-height:16px;}
+.sval{margin-top:2px;font-size:19px;font-weight:700;letter-spacing:.5px;line-height:26px;color:var(--accent-pale);}
+.stag{margin-left:auto;font-size:12px;letter-spacing:.2px;color:#77BDB3;}
+.status-tile.off .ring{border-color:rgba(110,133,146,.40);background:rgba(110,133,146,.05);box-shadow:none;}
+.status-tile.off .ring i{background:#63798A;box-shadow:none;}
+.status-tile.off .sval{color:#7C919F;}
+.status-tile.off .stag{color:#566B79;}
+
+/* ---------- 操作说明卡 ---------- */
+.guide-card{left:24px;top:440px;width:380px;height:340px;}
+.steps{position:absolute;left:20px;top:72px;width:340px;display:flex;flex-direction:column;gap:11px;}
+.step{display:flex;align-items:flex-start;gap:12px;}
+.step-no{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid rgba(58,224,207,.28);
+  background:rgba(58,224,207,.065);color:var(--accent-pale);
+  font-family:var(--num);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.step-t{font-size:13px;font-weight:600;letter-spacing:.2px;line-height:18px;color:#D6E3EC;}
+.step-d{margin-top:1px;font-size:12px;line-height:17px;color:var(--text3);}
+.safety{position:absolute;left:20px;top:238px;width:340px;height:36px;border-radius:8px;
+  border:1px solid rgba(245,181,76,.24);background:rgba(245,181,76,.055);
+  display:flex;align-items:center;gap:8px;padding:0 11px;color:#EBC98E;font-size:12px;letter-spacing:.1px;
+}
+.safety svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.kv-list{position:absolute;left:20px;top:284px;width:340px;display:flex;flex-direction:column;gap:2px;}
+.kv{display:flex;align-items:center;justify-content:space-between;height:16px;}
+.kv .k{font-size:12px;color:var(--text4);letter-spacing:.2px;}
+.kv .v{font-family:var(--num);font-size:12px;letter-spacing:.3px;color:#92A6B4;}
+
+/* ---------- 参数卡 ---------- */
+.param-card{left:424px;width:1066px;}
+.motion-card{top:80px;height:348px;}
+.device-card{top:444px;height:336px;}
+.col-head{position:absolute;left:20px;right:20px;top:58px;height:24px;display:grid;align-items:center;
+  grid-template-columns:310px 226px 40px 350px 1fr;column-gap:10px;padding:0 12px 0 14px;
+}
+.col-head span{font-size:12px;letter-spacing:.2px;color:var(--text4);}
+.rows{position:absolute;left:20px;right:20px;top:84px;display:flex;flex-direction:column;}
+.prow{position:relative;display:grid;align-items:center;height:76px;
+  grid-template-columns:310px 226px 40px 350px 1fr;column-gap:10px;padding:0 12px 0 14px;
+  border-radius:8px;transition:background .15s ease;
+}
+.prow + .prow{margin-top:4px;}
+.prow::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--hairline-soft);}
+.prow:last-child::after{display:none;}
+.prow::before{content:"";position:absolute;left:0;top:14px;width:2px;height:48px;border-radius:2px;background:transparent;}
+.prow.dirty{background:rgba(245,181,76,.035);}
+.prow.dirty::before{background:var(--warning);box-shadow:0 0 8px rgba(245,181,76,.45);}
+.prow.success{background:rgba(74,222,128,.03);}
+.prow.success::before{background:var(--success);box-shadow:0 0 8px rgba(74,222,128,.35);}
+.plabel .ptitle{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:20px;color:#E1ECF3;}
+.plabel .psub{margin-top:4px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;}
+.cur{height:46px;border-radius:8px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#081017,#070D13);
+  display:flex;align-items:baseline;padding:0 14px;line-height:44px;overflow:hidden;
+}
+.cur .cv{font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;}
+.cur .unit{margin-left:6px;font-family:var(--num);font-size:12px;color:var(--text3);letter-spacing:.2px;}
+.arrow{display:flex;align-items:center;justify-content:center;color:#3C5664;font-size:16px;font-family:var(--num);}
+.newbox{height:46px;border-radius:8px;border:1px solid var(--control-line);
+  background:linear-gradient(180deg,#0B131A,#091017);
+  display:flex;align-items:center;padding:0 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
+}
+.newbox input{width:100%;border:0;outline:0;background:transparent;
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.8px;color:var(--text);
+}
+.newbox input::placeholder{color:#455966;}
+.newbox .unit{flex:none;margin-left:6px;font-family:var(--num);font-size:12px;color:var(--text3);}
+.newbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px rgba(58,224,207,.14), inset 0 1px 0 rgba(255,255,255,.02);}
+.prow.dirty .newbox{border-color:rgba(245,181,76,.56);box-shadow:0 0 0 2px rgba(245,181,76,.09);}
+.prow.dirty .newbox input{color:#FBE1B7;}
+.prow.success .newbox{border-color:rgba(74,222,128,.42);}
+.row-chip{justify-self:end;height:24px;padding:0 9px;border-radius:12px;border:1px solid rgba(58,224,207,.18);
+  background:rgba(58,224,207,.045);display:flex;align-items:center;
+  font-size:12px;letter-spacing:.2px;color:#77BDB3;white-space:nowrap;
+}
+.prow.dirty .row-chip{border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.075);color:#F4D69C;}
+.prow.success .row-chip{border-color:rgba(74,222,128,.34);background:rgba(74,222,128,.06);color:#A7F3C4;}
+.prow.off .cur .cv,.prow.off .newbox input{color:#4E6370;}
+.prow.off .newbox{border-color:#1B2A34;background:#0A1016;}
+.prow.off .row-chip{border-color:rgba(110,133,146,.20);background:rgba(110,133,146,.04);color:#63798A;}
+.card-foot-note{position:absolute;left:34px;bottom:12px;font-size:12px;letter-spacing:.1px;color:var(--text4);}
+.device-card .rows{top:84px;}
+.device-card .prow{height:82px;}
+.device-card .cur{height:50px;}
+.device-card .newbox{height:50px;}
+.device-card .cur .cv{font-size:22px;letter-spacing:1px;}
+
+/* ---------- 底栏 ---------- */
+.actionbar{position:absolute;left:0;right:0;bottom:0;height:64px;
+  background:linear-gradient(180deg,#070D13 0%,#060A0F 100%);
+  border-top:1px solid rgba(58,224,207,.10);
+}
+.actionbar::before{content:"";position:absolute;left:24px;right:24px;top:0;height:1px;
+  background:linear-gradient(90deg, rgba(58,224,207,.28), rgba(58,224,207,0) 36%);}
+.foot-left{position:absolute;left:24px;top:12px;height:40px;display:flex;align-items:center;gap:11px;}
+.foot-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(58,224,207,.65);}
+.foot-title{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:19px;color:#DCEAF2;}
+.foot-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;}
+.foot-right{position:absolute;right:24px;top:12px;height:40px;display:flex;align-items:center;gap:10px;}
+.btn{height:40px;padding:0 20px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:13px;font-weight:600;letter-spacing:.3px;white-space:nowrap;
+}
+.btn-ghost{border:1px solid var(--control-line);background:#0A1117;color:#9EB1BE;}
+.btn-ghost.disabled{color:#475B68;border-color:#16242E;background:#080E13;}
+.btn-primary{border:1px solid rgba(58,224,207,.55);background:linear-gradient(180deg,#123E3C,#0F3231);color:#C9FCF4;
+  box-shadow:0 0 20px rgba(58,224,207,.10), inset 0 1px 0 rgba(255,255,255,.06);}
+.btn-primary.disabled{border-color:#1B2C35;background:#0A1218;color:#4C6270;box-shadow:none;}
+.btn-primary.success{border-color:rgba(74,222,128,.45);background:linear-gradient(180deg,#123426,#0E2A20);color:#B7F7CC;}
+.btn-primary.reconnect{border-color:rgba(58,224,207,.55);background:linear-gradient(180deg,#123E3C,#0F3231);color:#C9FCF4;}
+
+/* ---------- 状态差异 ---------- */
+body[data-state="offline"] .live-only{display:none !important;}
+body:not([data-state="offline"]) .off-only{display:none !important;}
+body[data-state="offline"] .foot-dot{background:#63798A;box-shadow:none;}
+body[data-state="offline"] .foot-title{color:#9FB2BE;}
+body[data-state="dirty"] .foot-dot,
+body[data-state="confirm"] .foot-dot{background:var(--warning);box-shadow:0 0 10px rgba(245,181,76,.55);}
+body[data-state="success"] .foot-dot{background:var(--success);box-shadow:0 0 10px rgba(74,222,128,.55);}
+
+/* ---------- 确认写入弹窗 ---------- */
+.modal-mask{position:absolute;inset:0;background:rgba(3,7,10,.72);backdrop-filter:blur(2px);display:none;z-index:50;}
+.modal{position:absolute;left:447px;top:222px;width:620px;height:392px;border-radius:14px;border:1px solid #29404D;
+  background:linear-gradient(180deg,#101B25 0%,#0B131B 100%);
+  box-shadow:0 28px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden;
+}
+.modal::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg, rgba(58,224,207,.5), rgba(58,224,207,0) 55%);}
+.modal-head{position:absolute;left:28px;right:28px;top:24px;display:flex;align-items:center;gap:12px;}
+.modal-ic{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(245,181,76,.45);background:rgba(245,181,76,.08);
+  display:flex;align-items:center;justify-content:center;color:#F4D69C;font-family:var(--num);font-size:20px;font-weight:700;}
+.modal-title{font-size:18px;font-weight:700;letter-spacing:.5px;line-height:24px;color:var(--text);}
+.modal-sub{margin-top:3px;font-size:12px;line-height:16px;color:var(--text3);}
+.modal-close{margin-left:auto;color:#718795;font-size:14px;line-height:20px;}
+.modal-hair{position:absolute;left:28px;right:28px;top:84px;height:1px;background:var(--hairline);}
+.confirm-table{position:absolute;left:28px;right:28px;top:104px;}
+.ct-head,.ct-row{display:grid;grid-template-columns:1fr 170px 170px;align-items:center;column-gap:12px;padding:0 14px;}
+.ct-head{height:28px;font-size:12px;color:var(--text4);letter-spacing:.2px;}
+.ct-row{height:56px;border-radius:8px;border:1px solid var(--hairline);background:rgba(8,16,22,.72);margin-top:8px;}
+.ct-row .name{font-size:13px;font-weight:600;color:#DCEAF2;}
+.ct-row .old{font-family:var(--num);font-size:18px;letter-spacing:.7px;color:#9FB2BE;}
+.ct-row .new{font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.7px;color:#FBE1B7;}
+.modal-note{position:absolute;left:28px;right:28px;top:248px;border-radius:8px;border:1px solid rgba(58,224,207,.16);
+  background:rgba(58,224,207,.035);padding:11px 14px;font-size:12px;line-height:18px;color:#9FB9BE;}
+.modal-btns{position:absolute;right:28px;bottom:24px;display:flex;gap:10px;}
+.modal .btn{height:38px;}
+body[data-state="confirm"] .modal-mask{display:block;}
+
+/* ---------- 状态联动辅助 ---------- */
+body:not([data-state="dirty"]):not([data-state="confirm"]) .dirty-only{display:none !important;}
+body:not([data-state="success"]) .success-only{display:none !important;}
+body:not([data-state="offline"]) .offline-only{display:none !important;}
+</style>
+</head>
+<body data-state="ready">
+<div class="app">
+  <div class="backdrop"></div>
+  <div class="grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
+
+  <!-- ===== 页头 ===== -->
+  <div class="header">
+    <svg class="brand" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="12.5" stroke="#3AE0CF" stroke-width="1.8" opacity=".9"/>
+      <circle cx="18" cy="18" r="6.4" stroke="#3AE0CF" stroke-width="1" opacity=".42"/>
+      <line x1="4" y1="18" x2="12" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
+      <line x1="24" y1="18" x2="32" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
+      <line x1="18" y1="4" x2="18" y2="12" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
+      <line x1="16" y1="16" x2="20" y2="20" stroke="#3AE0CF" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="18" cy="18" r="2" fill="#3AE0CF"/>
+    </svg>
+    <div class="title">轴参数设置</div>
+    <div class="subtitle">汇川 Easy521 · 轴 1</div>
+    <div class="header-right">
+      <div class="pill live live-only"><span class="dot"></span><span>已连接 · 192.168.10.10</span></div>
+      <div class="pill idle off-only"><span class="dot"></span><span>未连接 PLC</span></div>
+      <div class="hchip live-only"><span class="hl">参数</span><span class="hv">10 项</span></div>
+      <div class="icon-btn wide live-only" title="重新读取">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span>重新读取</span>
+      </div>
+      <div class="icon-btn" title="连接设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+      </div>
+      <div class="winbtns"><div class="winbtn">─</div><div class="winbtn">□</div><div class="winbtn">✕</div></div>
+    </div>
+  </div>
+
+  <!-- ===== 设备状态 ===== -->
+  <div class="card status-card">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">设备状态</span><span class="cmeta">轴 1</span></div>
+    <div class="hairline"></div>
+    <div class="status-list">
+      <div class="status-tile live-tile">
+        <div class="ring"><i></i></div>
+        <div><div class="slabel">连接状态</div><div class="sval live-only">已连接</div><div class="sval off-only">未连接</div></div>
+        <div class="stag live-only">正常</div>
+      </div>
+      <div class="status-tile live-tile">
+        <div class="ring"><i></i></div>
+        <div><div class="slabel">使能准备好</div><div class="sval live-only">已就绪</div><div class="sval off-only">未读取</div></div>
+        <div class="stag live-only">就绪</div>
+      </div>
+      <div class="status-tile live-tile" id="homeTile">
+        <div class="ring"><i></i></div>
+        <div><div class="slabel">原点初始化状态</div><div class="sval live-only">已初始化</div><div class="sval off-only">未读取</div></div>
+        <div class="stag live-only">完成</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 操作说明 ===== -->
+  <div class="card guide-card">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">操作说明</span><span class="cmeta">3 步完成</span></div>
+    <div class="hairline"></div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-no">1</span>
+        <div><div class="step-t">修改新值</div><div class="step-d">只输入需要改的项，未修改的项不会下发</div></div>
+      </div>
+      <div class="step">
+        <span class="step-no">2</span>
+        <div><div class="step-t">确认写入</div><div class="step-d">核对「当前值 → 写入值」后再确认</div></div>
+      </div>
+      <div class="step">
+        <span class="step-no">3</span>
+        <div><div class="step-t">自动回读</div><div class="step-d">工具逐项写后回读，确认生效</div></div>
+      </div>
+    </div>
+    <div class="safety">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 10-4.1-2.4-7-5.6-7-10V6l7-3z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>
+      <span>轴 1 运行中时禁止写入，保存前自动检查</span>
+    </div>
+    <div class="kv-list">
+      <div class="kv"><span class="k">设备型号</span><span class="v">Easy521</span></div>
+      <div class="kv"><span class="k">连接地址</span><span class="v">192.168.10.10 : 502</span></div>
+      <div class="kv"><span class="k">参数数量</span><span class="v">10 项</span></div>
+    </div>
+  </div>
+
+  <!-- ===== 运动参数 ===== -->
+  <div class="card param-card motion-card">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">运动参数</span><span class="cmeta">轴 1 · 写入后自动回读</span></div>
+    <div class="hairline"></div>
+    <div class="col-head"><span>参数</span><span>当前值</span><span></span><span>新值</span><span></span></div>
+    <div class="rows">
+      <div class="prow" data-key="home">
+        <div class="plabel"><div class="ptitle">零点位置偏移</div><div class="psub">轴 1 原点偏移位置</div></div>
+        <div class="cur"><span class="cv live-only">0.000</span><span class="cv off-only">未读取</span><span class="unit live-only">mm</span></div>
+        <div class="arrow">→</div>
+        <div class="newbox"><input class="nv live-only" type="text" value="0.000" aria-label="零点位置偏移新值"><span class="nv off-only placeholder">—</span><span class="unit live-only">mm</span></div>
+        <div class="row-chip"><span class="live-only">已同步</span><span class="off-only">未读取</span></div>
+      </div>
+      <div class="prow" data-key="acc" id="accRow">
+        <div class="plabel"><div class="ptitle">加速度</div><div class="psub">轴 1 加速度</div></div>
+        <div class="cur"><span class="cv live-only" id="accCur">500.000</span><span class="cv off-only">未读取</span></div>
+        <div class="arrow">→</div>
+        <div class="newbox"><input class="nv live-only" id="accInput" type="text" value="500.000" aria-label="加速度新值"><span class="nv off-only placeholder">—</span></div>
+        <div class="row-chip"><span class="live-only normal-text">已同步</span><span class="live-only dirty-text">待写入</span><span class="off-only">未读取</span></div>
+      </div>
+      <div class="prow" data-key="dec">
+        <div class="plabel"><div class="ptitle">减速度</div><div class="psub">轴 1 减速度</div></div>
+        <div class="cur"><span class="cv live-only">500.000</span><span class="cv off-only">未读取</span></div>
+        <div class="arrow">→</div>
+        <div class="newbox"><input class="nv live-only" type="text" value="500.000" aria-label="减速度新值"><span class="nv off-only placeholder">—</span></div>
+        <div class="row-chip"><span class="live-only">已同步</span><span class="off-only">未读取</span></div>
+      </div>
+    </div>
+    <div class="card-foot-note">仅下发改动项；每项写入后自动回读核对</div>
+  </div>
+
+  <!-- ===== 设备信息 ===== -->
+  <div class="card param-card device-card">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span><span class="ctitle">设备信息</span><span class="cmeta">修改后自动刷新显示</span></div>
+    <div class="hairline"></div>
+    <div class="col-head"><span>参数</span><span>当前显示</span><span></span><span>新值</span><span></span></div>
+    <div class="rows">
+      <div class="prow" data-key="name">
+        <div class="plabel"><div class="ptitle">设备名称</div><div class="psub">当前显示名称</div></div>
+        <div class="cur"><span class="cv live-only">DH1200</span><span class="cv off-only">未读取</span></div>
+        <div class="arrow">→</div>
+        <div class="newbox"><input class="nv live-only" type="text" value="DH1200" aria-label="设置设备名称"><span class="nv off-only placeholder">—</span></div>
+        <div class="row-chip"><span class="live-only">已同步</span><span class="off-only">未读取</span></div>
+      </div>
+      <div class="prow" data-key="version">
+        <div class="plabel"><div class="ptitle">版本号</div><div class="psub">当前显示版本</div></div>
+        <div class="cur"><span class="cv live-only">v1.2</span><span class="cv off-only">未读取</span></div>
+        <div class="arrow">→</div>
+        <div class="newbox"><input class="nv live-only" type="text" value="v1.2" aria-label="设置版本号"><span class="nv off-only placeholder">—</span></div>
+        <div class="row-chip"><span class="live-only">已同步</span><span class="off-only">未读取</span></div>
+      </div>
+    </div>
+    <div class="card-foot-note">保存后回读：保存值与当前显示值一致才算成功</div>
+  </div>
+
+  <!-- ===== 底栏 ===== -->
+  <div class="actionbar">
+    <div class="foot-left">
+      <span class="foot-dot"></span>
+      <div>
+        <div class="foot-title" id="footTitle">全部参数与 PLC 一致</div>
+        <div class="foot-sub" id="footSub">10 项已读取 · 上次读取 10:24:31</div>
+      </div>
+    </div>
+    <div class="foot-right">
+      <div class="btn btn-ghost" id="discardBtn">放弃修改</div>
+      <div class="btn btn-primary disabled" id="saveBtn">保存修改</div>
+    </div>
+  </div>
+
+  <!-- ===== 确认写入弹窗 ===== -->
+  <div class="modal-mask">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-ic">!</div>
+        <div>
+          <div class="modal-title">确认写入参数</div>
+          <div class="modal-sub">请确认设备处于停止状态</div>
+        </div>
+        <div class="modal-close">✕</div>
+      </div>
+      <div class="modal-hair"></div>
+      <div class="confirm-table">
+        <div class="ct-head"><span>参数</span><span>当前值</span><span>写入值</span></div>
+        <div class="ct-row">
+          <span class="name">加速度</span>
+          <span class="old">500.000</span>
+          <span class="new">800.000</span>
+        </div>
+      </div>
+      <div class="modal-note">写入前已确认轴 1 处于停止状态；写入后工具逐项回读，设备名称 / 版本号的当前显示值同步刷新后才算成功。</div>
+      <div class="modal-btns">
+        <div class="btn btn-ghost">取消</div>
+        <div class="btn btn-primary">确认写入</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var state = new URLSearchParams(location.search).get('state') || 'ready';
+  var allowed = ['ready', 'dirty', 'offline', 'confirm', 'success'];
+  if (allowed.indexOf(state) < 0) state = 'ready';
+  document.body.dataset.state = state;
+
+  var accRow = document.getElementById('accRow');
+  var accInput = document.getElementById('accInput');
+  var footTitle = document.getElementById('footTitle');
+  var footSub = document.getElementById('footSub');
+  var saveBtn = document.getElementById('saveBtn');
+  var discardBtn = document.getElementById('discardBtn');
+
+  if (state === 'dirty' || state === 'confirm') {
+    accInput.value = '800.000';
+    accRow.classList.add('dirty');
+    footTitle.textContent = '1 项已修改，尚未写入';
+    footSub.textContent = '加速度 500.000 → 800.000';
+    saveBtn.textContent = '保存修改（1 项）';
+    saveBtn.classList.remove('disabled');
+    discardBtn.classList.remove('disabled');
+  }
+
+  if (state === 'offline') {
+    footTitle.textContent = '未连接 PLC';
+    footSub.textContent = '请检查设备上电、网线或连接设置后重试';
+    saveBtn.textContent = '重新连接';
+    saveBtn.classList.remove('disabled');
+    saveBtn.classList.add('reconnect');
+    discardBtn.classList.add('disabled');
+    document.getElementById('homeTile').classList.add('off');
+    document.querySelectorAll('.status-tile').forEach(function (tile) { tile.classList.add('off'); });
+    document.querySelectorAll('.prow').forEach(function (row) { row.classList.add('off'); });
+  }
+
+  if (state === 'success') {
+    accInput.value = '800.000';
+    var accCur = document.getElementById('accCur');
+    if (accCur) accCur.textContent = '800.000';
+    accRow.classList.remove('dirty');
+    accRow.classList.add('success');
+    document.querySelectorAll('.prow .row-chip .live-only').forEach(function (el) { el.textContent = '已同步'; });
+    accRow.querySelector('.dirty-text').textContent = '已生效';
+    footTitle.textContent = '写入成功，已回读核对一致';
+    footSub.textContent = '加速度 800.000 已生效 · 上次回读 10:24:52';
+    saveBtn.textContent = '已保存';
+    saveBtn.classList.remove('disabled');
+    saveBtn.classList.add('success');
+    discardBtn.classList.add('disabled');
+  }
+
+  // 让 dirty / success 状态下的状态标签文案生效
+  if (state === 'dirty' || state === 'confirm' || state === 'success') {
+    var normal = accRow.querySelector('.normal-text');
+    var dirty = accRow.querySelector('.dirty-text');
+    if (normal) normal.style.display = 'none';
+    if (dirty) dirty.style.display = 'inline';
+  } else {
+    var normal2 = accRow.querySelector('.normal-text');
+    var dirty2 = accRow.querySelector('.dirty-text');
+    if (dirty2) dirty2.style.display = 'none';
+    if (normal2) normal2.style.display = 'inline';
+  }
+})();
+</script>
+</body>
+</html>
