@@ -2,7 +2,7 @@
 
 > 一份写给任何 AI 模型看的「个人说明书」。开新对话时把这份档案交给 AI，让它在了解我、而不是靠猜的前提下工作。
 
-**版本**：v3.71 · 最后更新：2026-12-29 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
+**版本**：v3.72 · 最后更新：2026-12-29 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 使用方法
 
@@ -33,6 +33,8 @@ personal-ai-profile/
 ├─ 05-knowledge/                      ② 知识库：跨项目通用经验，按 8 类分文件（先读 README.md 索引）
 ├─ projects/                          ③ 项目库：<项目>.md 项目档案 + <项目>/ 资料库（CODE_STYLE / Docs）
 ├─ AGENTS.md                          AI 读取、使用与回写约定
+├─ WRITING.md                         AI 档案写入规范（分类归属 / 文档头 / 命名 / 检查清单）
+├─ scripts/check_links.py             相对链接检查脚本（写入后自检用）
 └─ CHANGELOG.md                       历次变更
 ```
 
@@ -70,6 +72,7 @@ personal-ai-profile/
 | 文件 | 回答的问题 | 什么时候读 |
 | --- | --- | --- |
 | [AGENTS.md](AGENTS.md) | Agent 的读取、使用与回写约定 | Agent 进入仓库时自动加载 |
+| [WRITING.md](WRITING.md) | 新增 / 修改档案内容的分类归属、模板、写法与检查清单 | **写入或修改任何档案文件前必读** |
 | [CHANGELOG.md](CHANGELOG.md) | 档案历次变更 | 需要追溯时 |
 
 ## 维护约定
@@ -77,4 +80,5 @@ personal-ai-profile/
 - **单一事实源**：一个事实只写一处——项目状态写在 `projects/`，`04` 只留一行摘要；历史只进 `CHANGELOG.md`。
 - **按层归位**：长期原则 / 验收 / 红线 → 02；协作偏好 → 03；近况与待办 → 04；跨项目经验 → `05-knowledge/<分类>.md`；单项目细节 → `projects/`。
 - **精简优先**：始终加载的文件保持短小；一条经验 ≤ 2 行，能删就删，不堆叠过期内容。
+- **写入规范**：新增 / 修改任何内容前先读 [WRITING.md](WRITING.md)，按分类表归位，写完过一遍检查清单。
 - **回写流程**：见 [AGENTS.md](AGENTS.md)「回写档案」。
