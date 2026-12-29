@@ -33,7 +33,7 @@ updated: 2026-12-29
 ## 上位机 UI
 
 - **C# WinForms 通用规范**：所有 C# Windows 上位机的 UI 设计与代码规范一律沿用 LG 项目——代码按 [CODE_STYLE.md](projects/lg-production-system/CODE_STYLE.md)（现行 v2.7：文件头、命名、注释、日志、界面令牌与信息暴露边界）执行，UI 令牌 / 窗口外壳 / 组织方式以 [LG UI 设计规范](projects/lg-production-system/Docs/UI设计规范/README.md) 为基线；不另起一套风格或规范。
-- **一页一 Form**：C# 上位机不同的页面各自单独建一个 Form（不把多个页面塞进同一个窗体或弹窗叠层），按「功能 + Form」命名（如 主界面 `AxisParameterForm`、连接设置 `ConnectionSettingsForm`、本机网络设置 `LocalNetworkSettingsForm`）；VS 设计器里看到的必须是实际运行的窗体——控件在 `.Designer.cs` 中声明、设计器可正常显示，设计态不跑业务代码（`DesignMode` / `LicenseManager.UsageMode` 判断）。
+- **一页一 Form**：C# 上位机不同的页面各自单独建一个 Form（不把多个页面塞进同一个窗体或弹窗叠层），按「功能_Form」命名（功能与 Form 之间必须有下划线，如 主界面 `AxisParameter_Form`、连接设置 `ConnectionSettings_Form`、本机网络设置 `LocalNetworkSettings_Form`）；VS 设计器里看到的必须是实际运行的窗体——控件在 `.Designer.cs` 中声明、设计器可正常显示，设计态不跑业务代码（`DesignMode` / `LicenseManager.UsageMode` 判断）。
 - **先视觉原稿、再写代码**：只要是上位机设计（新项目、改版、加页面），必须先出 UI 视觉原稿（HTML 视觉源稿 + 视觉稿，归档到对应项目 `Docs/UI设计规范/`），确认后再写界面与业务代码；不要拿文字线框代替视觉原稿，也不要先代码后补稿。用户已多次强调，无需每次提醒。
 - **视觉原稿先上网调研**：出稿前先看同类成熟产品（工业 HMI / 运动控制 / 上位机）的创意，要高科技、高级感；**去其糟粕取其精华**——只吸收能落地的布局层次、信息密度与质感手法，不照搬影响可读性 / 操作安全的霓虹、玻璃拟态、3D 堆料等花活；调研要点与参考来源写进源稿说明区。
 - 审美：高端工业仪器的科技感 / 科幻感；关注细节：边框、留白、配色、图标，愿意多轮精细打磨
