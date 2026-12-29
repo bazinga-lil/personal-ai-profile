@@ -13,12 +13,14 @@ updated: 2026-12-29
 - **项目说明**：替代通用寄存器表工具《PLC 参数设置工具 - Modbus TCP》，只保留截图里的 10 个值（连接状态 / 使能准备好 / 原点初始化状态 / 设备名称（只读）/ 版本号（只读）/ 零点位置偏移（mm）/ 设置设备名称 / 设置版本号 / 加速度 / 减速度），给不懂寄存器的人用；打开就连、改新值、点保存修改、写后回读。后续要加功能再说。
 - **我的角色**：需求 + 方案
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
-- **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx`；2026-12-29 已本地 `git init`，2 次提交 `371a8c6` / `9b09d01`；已落地业务代码并按「一页一 Form」重构为多窗体）
+- **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx`；2026-12-29 已本地 `git init`，3 次提交 `371a8c6` / `9b09d01` / `256b34a`；已落地业务代码并按「一页一 Form」重构为多窗体）
+- **目录结构**（2026-12-29 按 LG 分类整理）：`PLC_SetParameter/{Forms（7 个窗体：主窗体 `AxisParameterForm` + 6 个弹窗 Form，各带 `.Designer.cs` / `.resx`）, Controls/Common（公共自绘控件）, Controls/Dialogs（弹窗基类 `ModalViewBase` / `ButtonModalView` / `AdapterDropDownView` 与 6 个 `XxxView` 视图）, Models（`ConnectionEditValues` / `WriteChangeItem` / `LocalNetworkPhase`）, Core（参数目录 / 编解码 / 校验）, Services, UI/{Theme,Shell,Drawing,Skins}}`、`Program.cs`、`app.manifest`、`Tools/{PlcSimulator,SelfTest}`；只动物理位置、不改命名空间（仍为根 `PLC_SetParameter`），`Forms/*.resx` 在 `.csproj` 里显式写 `LogicalName`（`PLC_SetParameter.XxxForm.resources`）并同步 `Compile Update` / `DependentUpon` 路径
 - **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
 - **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）
 
 ## 当前状态
 
+- 2026-12-29 目录清理与分类（提交 `256b34a`，工作区 clean）：7 个 Form 从工程根 / `Controls/Dialogs` 移入 `Forms/`，3 个弹窗数据模型从 `Controls/Dialogs` 移入 `Models/`，`Controls/Dialogs` 只留弹窗基类与 `XxxView`；`.csproj` 同步 `Compile Update` 路径与 `Forms/*.resx` 的 `LogicalName`；`bin` / `obj`（主工程与两个 Tools）/ `.vs` / `PLC_SetParameter.csproj.user` 清入回收站（VS 打开方案后不再残留旧 `Form1–3` 标签）；`dotnet build` 0 警告 0 错误（主工程 + PlcSimulator + SelfTest），实机启动主窗体正常，VS 2026 重新打开方案后 `AxisParameterForm` / `ConnectionSettingsForm` 设计器正常显示全部控件、解决方案树按 `Forms` / `Controls` / `Core` / `Models` / `Services` / `UI` 分类。
 - 2026-12-29 多窗体重构 + VS 设计器修复（已完成并实机验收，本地 git 提交 `371a8c6` / `9b09d01`）：
   - 窗体：主窗体 `Master_Form` → `AxisParameterForm`（`AxisParameterForm.Designer.cs` / `.resx`）；6 个弹窗从 `ModalHostView` 叠层控件改为独立 Form：`ConnectionSettingsForm` / `LocalNetworkSettingsForm` / `RestoreNetworkSettingsForm` / `ConfirmWriteForm` / `RunningRejectForm` / `MessageForm`；`ModalHostView` 删除，由 `UI/Shell/ModalFormHost.cs` 统一 `Show(owner)` / 关闭 / 居中；`ModalViewBase` 由 Control 改为 Form（按 DPI 应用 DesignWidth×DesignHeight、OnLoad 居中、ProcessCmdKey 处理 Esc）；`MasterFormSkin` → `AxisParameterFormSkin`；`NetworkDialogPhase` → `LocalNetworkPhase`。
   - 设计器「空白」根因：`AxisParameterForm.Designer.cs` 里 `CanvasHost.Controls.Add` 先加 `Backdrop`（`Controls.Add` 顺序＝Z 序，先加在最上层），背景层盖住全部控件；运行期 `OnLoad` 的 `Backdrop.SendToBack()` 兜住了。修法：Designer.cs 把 Backdrop 放到最后加、TabIndex = 7。
