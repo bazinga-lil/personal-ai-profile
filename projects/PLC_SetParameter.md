@@ -14,7 +14,7 @@ updated: 2026-12-29
 - **我的角色**：需求 + 方案
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` + VS 空模板 `Master_Form` 已建，未写业务代码）
-- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
+- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
 - **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）
 
 ## 当前状态

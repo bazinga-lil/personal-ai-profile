@@ -3,7 +3,7 @@ type: project
 title: LG 上位机（LG_Production_System）
 description: 激光纠偏产品用户上位机（LG_Production_System，SENPUM CMOS 激光测微仪）的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # LG 上位机（LG_Production_System）
@@ -49,7 +49,7 @@ updated: 2026-12-28
 
 ## 偏好与约束
 
-- 文字排版遵循 [05-knowledge.md](../05-knowledge.md)「上位机 UI 文字与排版规范」：字号只走五级文字档 + 五档数字档（禁止 <9pt 与阶梯外中间字号）；缩放只缩不放 + 档位吸附（minScale 0.85，`MinimumSize` 兜底）；含中文一律 UI 字体
+- 文字排版遵循 [05-knowledge/02-上位机UI设计.md](../05-knowledge/02-上位机UI设计.md)「上位机 UI 文字与排版规范」：字号只走五级文字档 + 五档数字档（禁止 <9pt 与阶梯外中间字号）；缩放只缩不放 + 档位吸附（minScale 0.85，`MinimumSize` 兜底）；含中文一律 UI 字体
 - 对比度红线：正文 ≥ 15:1、辅助 ≥ 11:1、占位 ≥ 7:1；50% 亮度下正文 ≥ 4.5:1、辅助 ≥ 3:1；禁止 alpha 文字
 - UI 代码分层：Designer 静态外观 → Controls 自绘 → UI/Skins 运行时样式
 
@@ -167,7 +167,7 @@ updated: 2026-12-28
 - [ ] 根因：① Oscilloscope / DataWave / Warn 自绘控件 `UiScale = DpiScale * Scale`（≈1.5）又把 pt 字号乘一次 `CurrentScale`，而 SystemAware 下 GDI+ Point 字体在 144 DPI 已自动 ×1.5，双重放大；`DataWaveSlaveFormSkin` 传给 `Waveform / Legend / Readout / BinarizationTrack.UiScale` 的是 `Scale` 而非物理缩放 `DpiScale * Scale`；② Up 页自绘控件保留固定 pt（144 DPI 自然放大 1.5×），但内部坐标 / 文字盒仍是写死的 96 DPI 像素槽位
 - [ ] 修法：`UiTypography` 新增 `FontScaleForGeometry(control, geometryScale)` 返回 `geometryScale / (DeviceDpi / 96)`，Oscilloscope 5 控件 / DataWave 4 控件 / Warn 4 控件 `RebuildFonts` 改乘该系数，`UiScale` clamp 放宽为 `(0.4F, 3F)`；`DataWaveSlaveFormSkin` 改传 `engine.DpiScale * engine.Scale`；Up 7 控件保留基准 pt，内部坐标/文字盒按控件当前尺寸相对设计尺寸（`Width/280F` 等）缩放并用互不重叠的比例槽位，`TelemetryLogView` 行矩形按 `Height / 5F` 精确划分、时间/级别列用 `MeasureText` 实测宽度、正文 `DrawString` 整行高垂直居中；`Oscilloscope.cs` `DrawViewTag` 标签框按字高动态、X 轴 `s` 与 `5.0` 同基线；`OscilloscopeRecordView` 首列 30→38px 垂直居中；`OscilloscopeOverviewView` `DrawLabel` 夹紧到控件高度；`ProgressRing` 半径/线宽/文字框按 `size / 220F` 缩放
 - [ ] 复验：本机内屏 `\\.\DISPLAY1` 原生 144 DPI（`GetDpiForWindow=144`，不改系统设置）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释与改前一致 FAIL，无新增）；5 窗体填非空业务数据（通道读数、68% 进度、5 条日志、已完成徽标、最小窗口）与真实 `LG_Production_System.exe` 实跑 0 异常，`PrintWindow` + 置顶后 `CopyFromScreen` 截图目视通过；参数设置页 150% 原正常未改无回归
-- [ ] 通用经验（Point 字体双重放大系数、`TextFormatFlags` 无 `NoClip`、PowerShell 自身 DPI-unaware）见 [05-knowledge.md](../05-knowledge.md)「WinForms SystemAware 自绘控件：Point 字体与几何缩放防双重放大」
+- [ ] 通用经验（Point 字体双重放大系数、`TextFormatFlags` 无 `NoClip`、PowerShell 自身 DPI-unaware）见 [05-knowledge/03-上位机开发.md](../05-knowledge/03-上位机开发.md)「WinForms SystemAware 自绘控件：Point 字体与几何缩放防双重放大」
 
 ### 150% DPI 运行期缩放与 VS 设计器同步修复（2026-12-28）
 
@@ -176,7 +176,7 @@ updated: 2026-12-28
 - [ ] 运行期 150% 尺寸与坐标模型定型：① WinForms `AutoScaleDimensions` getter 返回的是当前缩放到的 DPI（144），不是 Designer 里写的 96，而 `child.Bounds` 在 `InitializeComponent` 已乘了 1.5；`SkinLayoutEngine` 直接存 `child.Bounds` 并记 `SnapshotDpiScale`，缩放系数用 `ScaleX * (ScaleByDpi ? DpiScale/SnapshotDpiScale : 1F)`，**不要额外再乘 `DpiScale`**（否则 2.25 倍）；② 无边框 + AntdUI `FormBorderStyle` 与 `OnLoad` 的 `RestoreDesignClientSize` 会在句柄创建/加载阶段把 `ClientSize` 算出 51px 偏差，放到首次 `Host.Shown` 里用 `SetWindowPos`（`SetHostOuterBounds`）一次性校准外框，150% 精确 `2271×1290`、100% 精确 `1514×860`
 - [ ] 设计期 / 运行期各自踩到的字号坑：自绘卡片 `ThemePreviewCard.PreviewFont` 传 `baseFont.Size * scale`（几何物理缩放比）会再被 GDI+ 乘 1.5，改为 `baseFont.Size * (scale / (DeviceDpi/96F))`；`Warn` 默认 `ClientSize` 赋值会多吃 22×56 边框补偿出 54px 黑边，改 `SetHostOuterBounds` 精确设定后 `1080×720` 无黑边
 - [ ] 门禁基线变化：`ui-audit.ps1` 第 2 项（无 `// = 令牌` 注释的 `Color.FromArgb`）在 HEAD（`a92cedf`）即为 887 处（`Master` 234、`DataWave` 194、`Set` 444、`Theme` 15，早期某次设计器保存擦除注释所致），本轮所有 `*.Designer.cs` 与 HEAD 零 diff、计数逐文件相等，故 19/20 为该既有基线 PASS；其余 19 项（含严格编译、Designer 不重绑、文字盒/间距/字体）全 PASS
-- [ ] 验证记录与截图：`projects/lg-production-system/Docs/验证记录/2026-12-28_150DPI设计器与运行期适配验证.md`（附 `2026-12-28_150DPI适配截图/` 17 张）；通用跨项目设计器 DPI 经验见 [05-knowledge.md](../05-knowledge.md)「VS WinForms 设计器在 150% 下文字放大重叠与 Designer 零污染」
+- [ ] 验证记录与截图：`projects/lg-production-system/Docs/验证记录/2026-12-28_150DPI设计器与运行期适配验证.md`（附 `2026-12-28_150DPI适配截图/` 17 张）；通用跨项目设计器 DPI 经验见 [05-knowledge/03-上位机开发.md](../05-knowledge/03-上位机开发.md)「VS WinForms 设计器在 150% 下文字放大重叠与 Designer 零污染」
 - [ ] 设计期窗口按钮预览（同日追加，仅改 `WindowChrome.cs` 与 `ThemedWindow.cs`）：设计器根实例是基类 `ThemedWindow`，不执行派生构造函数里的 `ShowMinimize=true`；改由基类 `IsDesignResizableTarget()`（按回放后的 `Resizable` 与 `IDesignerHost.RootComponentClassName` 排除固定页 `Theme_SlaveForm`）给未显式赋值的设计期开关默认值，经 `BeginInvoke(SyncDesignTimeChrome)` 调 `Chrome.AttachAnchor(FindHeaderAnchor(), true)` 挂无 Site 预览（不绑 Click/拖动、不建 ToolTip）；`OnLayout` 只 `RelayoutButtons()` 不同步增删
 - [ ] 实测（VS 150% `WindowDpi=144`）：Master / Set 显示 `66×48`（物理像素）三键，`Theme`（仅 `Resizable=false` 在构造函数里）与 `Warn`（`Designer.cs` 回放 `Resizable=false`）只显示 1 个关闭键；运行期实测三键最小化/最大化还原及单键关闭全部正常；官方序列化器证实无 Site 按钮不进代码、而 `LabelClock` 左移 92 会把 `(1112,17)` 写入 `Designer.cs`，故设计期不改时钟位置（设计期时钟右半被最小化键略遮为已知取舍）；Designer/resx 与 8 窗体 `.cs` 保持 0 diff，验证报告见 `projects/lg-production-system/Docs/验证记录/2026-12-28_设计器窗体按钮预览与零序列化验证.md`
 

@@ -10,9 +10,9 @@
 4. 按任务只读需要的文件，不要通读全仓库：
    - 了解背景 → [01-identity.md](01-identity.md)
    - 结合近况 → [04-context.md](04-context.md)
-   - 技术方案 / 排错 / 规范 → [05-knowledge.md](05-knowledge.md)
-   - 画原理图 / 生成原理图 → **先读** [05-knowledge.md](05-knowledge.md)「AI 画原理图：必读规范与提示词」
-   - 具体项目 → [projects/README.md](projects/README.md) 找到对应项目档案
+   - 技术方案 / 排错 / 规范 → [05-knowledge/README.md](05-knowledge/README.md) 按分类索引只读对应文件
+   - 画原理图 / 生成原理图 → **先读** [05-knowledge/01-原理图设计.md](05-knowledge/01-原理图设计.md)
+   - 具体项目 → [projects/README.md](projects/README.md)：项目档案 `projects/<项目>.md` + 资料库 `projects/<项目>/`
 
 ## 使用规则
 
@@ -24,7 +24,7 @@
 ## 回写档案（用户每提出新要求 / 规则 / 纠正就主动回写，不用用户提醒）
 
 1. 提炼这次新增的内容（1–3 条），先查重：同一事实只改源头，不复制到多处
-2. 按层归位：长期原则 / 验收 / 红线 → 02；协作偏好 → 03；近况与待办 → 04；跨项目经验 → 05；单项目状态与经验 → `projects/<项目>.md`
+2. 按层归位：长期原则 / 验收 / 红线 → 02；协作偏好 → 03；近况与待办 → 04；跨项目经验 → `05-knowledge/<分类>.md`（分类见 [05-knowledge/README.md](05-knowledge/README.md)）；单项目状态与经验 → `projects/<项目>.md`
 3. 更新对应文件的 `updated` 日期；版本号 +1，并在 [CHANGELOG.md](CHANGELOG.md) 顶部加一行
 4. 输出修改后的完整文件，或直接 commit（提交信息：`vX.Y: 一句话说明`）
 5. 密码、证件、财务、住址、他人信息不入档
