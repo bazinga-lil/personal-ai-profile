@@ -28,8 +28,10 @@
   · https://fuselabcreative.com/ui-ux-design-trends-2026-modern-ui-trends-ux-trends-guide/
   · https://www.uxmatters.com/mt/archives/2019/05/lessons-on-visualization-from-the-industrial-environment.php
 
-  状态参数：?state=ready | dirty | offline | confirm | success（默认 ready）
+  状态参数：?state=ready | dirty | offline | confirm | success | ipmismatch | net-setup | net-applying | net-success | net-failed（默认 ready）
   说明：仅视觉源稿，不含业务逻辑；尺寸 1514×860，后续 WinForms 实现按 LG CODE_STYLE v2.7 落地。
+  v1.5 新增：ipmismatch（主界面底栏：本机 IP 不在 PLC 网段 + [设置本机 IP]）与 net-* 四个「设置本机 IP 地址」模态状态
+  （net-setup 未同网段 / net-applying 应用中 / net-success 已连接 / net-failed 设置失败）。
 -->
 <style>
 :root{
@@ -252,13 +254,18 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .btn-primary.success{border-color:rgba(74,222,128,.45);background:linear-gradient(180deg,#123426,#0E2A20);color:#B7F7CC;}
 .btn-primary.reconnect{border-color:rgba(58,224,207,.55);background:linear-gradient(180deg,#123E3C,#0F3231);color:#C9FCF4;}
 
-/* ---------- 状态差异 ---------- */
-body[data-state="offline"] .live-only{display:none !important;}
-body:not([data-state="offline"]) .off-only{display:none !important;}
-body[data-state="offline"] .foot-dot{background:#63798A;box-shadow:none;}
-body[data-state="offline"] .foot-title{color:#9FB2BE;}
+/* ---------- 状态差异（data-off=1：offline / ipmismatch / net-*） ---------- */
+body[data-off="1"] .live-only{display:none !important;}
+body[data-off="0"] .off-only{display:none !important;}
+body[data-off="1"] .foot-dot{background:#63798A;box-shadow:none;}
+body[data-off="1"] .foot-title{color:#9FB2BE;}
+body[data-state="ipmismatch"] .foot-dot,
+body[data-state="net-setup"] .foot-dot,
+body[data-state="net-applying"] .foot-dot,
+body[data-state="net-failed"] .foot-dot,
 body[data-state="dirty"] .foot-dot,
 body[data-state="confirm"] .foot-dot{background:var(--warning);box-shadow:0 0 10px rgba(245,181,76,.55);}
+body[data-state="net-success"] .foot-dot,
 body[data-state="success"] .foot-dot{background:var(--success);box-shadow:0 0 10px rgba(74,222,128,.55);}
 
 /* ---------- 确认写入弹窗 ---------- */
@@ -287,6 +294,79 @@ body[data-state="success"] .foot-dot{background:var(--success);box-shadow:0 0 10
 .modal-btns{position:absolute;right:28px;bottom:24px;display:flex;gap:10px;}
 .modal .btn{height:38px;}
 body[data-state="confirm"] .modal-mask{display:block;}
+
+/* ---------- 本机网络设置弹窗（v1.5，780×564） ---------- */
+.netmask{position:absolute;inset:0;background:rgba(3,7,10,.72);backdrop-filter:blur(2px);display:none;z-index:55;}
+.netmodal{position:absolute;left:367px;top:148px;width:780px;height:564px;border-radius:14px;border:1px solid #29404D;
+  background:linear-gradient(180deg,#101B25 0%,#0B131B 100%);
+  box-shadow:0 28px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden;}
+.netmodal::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;
+  background:linear-gradient(90deg, rgba(58,224,207,.5), rgba(58,224,207,0) 55%);}
+.netmodal .modal-ic{width:36px;height:36px;border-color:rgba(58,224,207,.45);background:rgba(58,224,207,.08);
+  color:#8FE3D8;font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.4px;}
+body[data-state="net-setup"] .netmask,
+body[data-state="net-applying"] .netmask,
+body[data-state="net-success"] .netmask,
+body[data-state="net-failed"] .netmask{display:block;}
+.nt-body{position:absolute;left:28px;right:28px;top:100px;}
+.nt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.nt-tile{position:relative;height:88px;border-radius:9px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#0A1219,#081016);padding:11px 16px;}
+.nt-tile.warn{border-color:rgba(245,181,76,.30);background:linear-gradient(180deg,#12130F,#090F13);}
+.nt-cap{font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.2px;}
+.nt-val{margin-top:3px;font-family:var(--num);font-size:22px;line-height:28px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;}
+.nt-sub{margin-top:5px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
+.nt-tag{position:absolute;right:12px;top:10px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:20px;
+  display:inline-flex;align-items:center;
+  border:1px solid rgba(245,181,76,.40);background:rgba(245,181,76,.08);color:#F4D69C;white-space:nowrap;}
+.nt-tag.ok{border-color:rgba(74,222,128,.36);background:rgba(74,222,128,.07);color:#A7F3C4;}
+.nt-tag.neu{border-color:rgba(58,224,207,.30);background:rgba(58,224,207,.06);color:#BDEFE8;}
+.nt-label{margin:14px 0 6px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;}
+.nt-lk{color:#8FE3D8;font-weight:600;}
+.nt-sel{height:42px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;align-items:center;gap:10px;padding:0 14px;}
+.nt-sel .nm{font-size:13px;font-weight:600;color:#DCEAF2;white-space:nowrap;}
+.nt-sel .ds{font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nt-sel .rt{margin-left:auto;font-size:12px;font-weight:600;color:#77BDB3;white-space:nowrap;}
+.nt-sel .cv{width:12px;height:12px;stroke:#7C93A2;stroke-width:1.6;fill:none;flex:none;}
+.nt-row{display:flex;align-items:flex-end;gap:16px;margin-top:12px;}
+.nt-field{flex:1;min-width:0;}
+.nt-field.narrow{flex:none;width:224px;}
+.nt-flabel{font-size:12px;line-height:16px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.nt-ipbox{height:46px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;align-items:center;padding:0 14px;font-family:var(--num);}
+.nt-ipbox .pre{font-size:20px;font-weight:600;letter-spacing:.6px;color:#9FB2BE;}
+.nt-ipbox input{width:72px;margin-left:2px;border:0;outline:0;background:transparent;padding:0;
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:#FBE1B7;}
+.nt-mask{height:46px;border-radius:8px;border:1px solid var(--hairline);background:#081017;display:flex;align-items:center;padding:0 14px;
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:#9FB2BE;}
+.nt-hint{margin-top:8px;font-size:12px;line-height:16px;color:var(--text3);}
+.nt-warn{margin-top:14px;border-radius:8px;border:1px solid rgba(245,181,76,.24);background:rgba(245,181,76,.055);padding:10px 14px;
+  display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:18px;color:#EBC98E;}
+.nt-warn svg{flex:none;width:14px;height:14px;margin-top:2px;stroke:#F4D69C;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.nt-result{margin-top:12px;min-height:20px;display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;font-weight:600;}
+.nt-result .bd{font-weight:500;font-size:12px;color:var(--text3);}
+.nt-result.warn{color:#F4D69C;}
+.nt-result.run{color:#C9FCF4;}
+.nt-result.ok{color:#A7F3C4;}
+.nt-result.err{color:#F5B8B8;}
+.nt-foot{position:absolute;left:28px;right:28px;bottom:22px;height:40px;display:flex;align-items:center;gap:18px;}
+.nt-links{display:flex;gap:18px;font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
+.nt-btns{margin-left:auto;display:flex;gap:10px;}
+.nt-btns .btn{height:38px;padding:0 18px;}
+body:not([data-state="net-setup"]) .ns-setup-only{display:none !important;}
+body:not([data-state="net-applying"]) .ns-applying-only{display:none !important;}
+body:not([data-state="net-success"]) .ns-success-only{display:none !important;}
+body:not([data-state="net-failed"]) .ns-fail-only{display:none !important;}
+body[data-state="net-success"] .ns-pending-only{display:none !important;}
+body[data-state="net-applying"] .nt-body,
+body[data-state="net-success"] .nt-body{pointer-events:none;}
+body[data-state="net-applying"] .nt-lk,
+body[data-state="net-success"] .nt-lk{visibility:hidden;}
+body[data-state="net-applying"] .nt-links{opacity:.35;}
+body[data-state="net-applying"] .nt-sel,
+body[data-state="net-applying"] .nt-ipbox,
+body[data-state="net-applying"] .nt-mask{opacity:.6;}
+body[data-state="net-success"] .nt-ipbox input,
+body[data-state="net-success"] .nt-ipbox .pre{color:#9FB2BE;}
 
 /* ---------- 状态联动辅助 ---------- */
 body:not([data-state="dirty"]):not([data-state="confirm"]) .dirty-only{display:none !important;}
@@ -482,14 +562,100 @@ body:not([data-state="offline"]) .offline-only{display:none !important;}
       </div>
     </div>
   </div>
+
+  <!-- ===== 本机网络设置弹窗（v1.5：?state=net-setup / net-applying / net-success / net-failed） ===== -->
+  <div class="netmask">
+    <div class="netmodal">
+      <div class="modal-head">
+        <div class="modal-ic">IP</div>
+        <div>
+          <div class="modal-title">设置本机 IP 地址</div>
+          <div class="modal-sub">让这台电脑与 PLC 192.168.10.10 处于同一网段（192.168.10.x）</div>
+        </div>
+        <div class="modal-close">✕</div>
+      </div>
+      <div class="modal-hair"></div>
+      <div class="nt-body">
+        <div class="nt-grid">
+          <div class="nt-tile">
+            <div class="nt-cap">本机 IP（当前）</div>
+            <div class="nt-val">
+              <span class="ns-pending-only">192.168.1.36</span>
+              <span class="ns-success-only">192.168.10.100</span>
+            </div>
+            <div class="nt-sub">
+              <span class="ns-pending-only">自动获取（DHCP）· 不在 PLC 网段</span>
+              <span class="ns-success-only">固定地址 · 掩码 255.255.255.0</span>
+            </div>
+            <span class="nt-tag ns-pending-only">不在 PLC 网段</span>
+            <span class="nt-tag ok ns-success-only">已与 PLC 同网段</span>
+          </div>
+          <div class="nt-tile">
+            <div class="nt-cap">PLC 地址</div>
+            <div class="nt-val">192.168.10.10</div>
+            <div class="nt-sub">目标网段 192.168.10.x · 子网掩码 255.255.255.0</div>
+            <span class="nt-tag neu">连接目标</span>
+          </div>
+        </div>
+
+        <div class="nt-label"><span>有线网卡</span><span class="nt-lk">重新检测</span></div>
+        <div class="nt-sel">
+          <span class="nm">以太网</span>
+          <span class="ds">Realtek PCIe GbE Family Controller</span>
+          <span class="rt">已连接 · 1 Gbps</span>
+          <svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+
+        <div class="nt-row">
+          <div class="nt-field">
+            <div class="nt-flabel"><span>本机 IP 地址（只改最后一段）</span><span class="nt-lk">自动选择空闲地址</span></div>
+            <div class="nt-ipbox"><span class="pre">192.168.10.</span><input type="text" value="100" aria-label="本机 IP 最后一段" maxlength="3"></div>
+          </div>
+          <div class="nt-field narrow">
+            <div class="nt-flabel"><span>子网掩码</span></div>
+            <div class="nt-mask">255.255.255.0</div>
+          </div>
+        </div>
+        <div class="nt-hint">建议使用 100–199；设置前会先探测该地址是否被占用，冲突时自动换下一个。只改这块有线网卡，不影响 Wi-Fi。</div>
+
+        <div class="nt-warn">
+          <svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9.5v4.5"/><path d="M12 17.2v.3"/></svg>
+          <div>应用时会断开该网卡的现有网络约 3–5 秒，PLC 通讯会短暂中断。<br>若这块网卡还用于上网或办公，完成后可点「恢复原网络设置」一键还原（原地址、掩码、网关、DNS 会先备份）。</div>
+        </div>
+
+        <div class="nt-result warn ns-setup-only">当前本机 192.168.1.36 与 PLC 192.168.10.10 不在同一网段，无法连接 PLC。</div>
+        <div class="nt-result run ns-applying-only">正在应用网络设置，请稍候…（约 3–5 秒）</div>
+        <div class="nt-result ok ns-success-only">已设为 192.168.10.100 / 24，已重新连接 PLC 并读取 10 项。</div>
+        <div class="nt-result err ns-fail-only">设置失败：未能修改本机 IP，原网络设置未变。<span class="bd">原因：未获得管理员权限 · 可点「打开网络连接」手动设置，或重试。</span></div>
+      </div>
+
+      <div class="nt-foot">
+        <div class="nt-links">
+          <span>打开网络连接</span>
+          <span>恢复原网络设置</span>
+        </div>
+        <div class="nt-btns">
+          <div class="btn btn-ghost ns-setup-only">取消</div>
+          <div class="btn btn-ghost ns-fail-only">关闭</div>
+          <div class="btn btn-primary ns-setup-only">设为同网段并连接</div>
+          <div class="btn btn-primary disabled ns-applying-only">正在应用…</div>
+          <div class="btn btn-primary success ns-success-only">完成</div>
+          <div class="btn btn-primary ns-fail-only">重试</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
 (function () {
   var state = new URLSearchParams(location.search).get('state') || 'ready';
-  var allowed = ['ready', 'dirty', 'offline', 'confirm', 'success'];
+  var allowed = ['ready', 'dirty', 'offline', 'confirm', 'success', 'ipmismatch', 'net-setup', 'net-applying', 'net-success', 'net-failed'];
   if (allowed.indexOf(state) < 0) state = 'ready';
+  var isNet = state.indexOf('net-') === 0;
+  var isOff = state === 'offline' || state === 'ipmismatch' || isNet;
   document.body.dataset.state = state;
+  document.body.dataset.off = isOff ? '1' : '0';
 
   var accRow = document.getElementById('accRow');
   var accInput = document.getElementById('accInput');
@@ -508,6 +674,12 @@ body:not([data-state="offline"]) .offline-only{display:none !important;}
     discardBtn.classList.remove('disabled');
   }
 
+  if (isOff) {
+    document.getElementById('homeTile').classList.add('off');
+    document.querySelectorAll('.status-tile').forEach(function (tile) { tile.classList.add('off'); });
+    document.querySelectorAll('.prow').forEach(function (row) { row.classList.add('off'); });
+  }
+
   if (state === 'offline') {
     footTitle.textContent = '未连接 PLC';
     footSub.textContent = '请检查设备上电、网线或连接设置后重试';
@@ -515,9 +687,15 @@ body:not([data-state="offline"]) .offline-only{display:none !important;}
     saveBtn.classList.remove('disabled');
     saveBtn.classList.add('reconnect');
     discardBtn.classList.add('disabled');
-    document.getElementById('homeTile').classList.add('off');
-    document.querySelectorAll('.status-tile').forEach(function (tile) { tile.classList.add('off'); });
-    document.querySelectorAll('.prow').forEach(function (row) { row.classList.add('off'); });
+  }
+
+  if (state === 'ipmismatch' || isNet) {
+    footTitle.textContent = '本机 IP 不在 PLC 网段';
+    footSub.textContent = '本机 192.168.1.36 · PLC 192.168.10.10（需 192.168.10.x）';
+    saveBtn.textContent = '设置本机 IP';
+    saveBtn.classList.remove('disabled');
+    saveBtn.classList.add('reconnect');
+    discardBtn.classList.add('disabled');
   }
 
   if (state === 'success') {
