@@ -82,7 +82,7 @@
 - https://elements.envato.com/learn/ux-ui-design-trends
 - https://fuselabcreative.com/ui-ux-design-trends-2026-modern-ui-trends-ux-trends-guide/
 
-## 应用图标（2026-12-29，v1.0 待确认）
+## 应用图标（2026-12-29，v1.0 已确认并接入工程）
 
 | 类型 | 文件 | 说明 |
 |---|---|---|
@@ -92,9 +92,9 @@
 
 - **设计**：页头 36px 品牌标（同心圆 + 四向准星刻度 + 斜向指针 + 中心点）放大重构为 256×256 主图——深色圆角底板 240×240 r55（#152B3D → #0B1722 → #060C12）+ 冷青刻度环 r56×12（#B8FFF8 → #3AE0CF → #169D94）+ 四向准星刻度 + 8 个 30° 副刻度 + 内环 + 45° 指针 + 中心点；三档绘制（≥48 完整版 / 24–40 中尺寸版 / 16–20 小尺寸版），不做整图缩放。
 - **调研来源**：Microsoft Learn《Design guidelines for Windows app icons》《Construct your Windows App's Icon》、Win32 UX Guide《Icons (Design basics)》、仪表 / 精测类 App 图标案例（详见源稿说明区与「调研与取舍」节）。
-- **状态**：视觉稿已出，待确认；确认后在工程落地 `<ApplicationIcon>` 与 `ThemedWindow` / 各窗体 `Icon`（资源加载，不在 OnPaint 重绘），并实机核对任务栏 / 标题栏。
+- **状态**：已确认并接入工程（项目提交 `bc8395d`）：`PLC_SetParameter.ico` 已入工程根目录并设 `<ApplicationIcon>`，同一 ICO 以 `EmbeddedResource`（`PLC_SetParameter.AppIcon.ico`）嵌入，`AppIcon` 按 `DeviceDpi` 选帧经 `WM_SETICON` 设 `ThemedWindow` 与 `ModalViewBase` 的大/小图标（不在 OnPaint 重绘）；构建 0 警 0 错、SelfTest 82 项通过，150% DPI 实机核对 `WM_GETICON`（24×24 / 48×48）与任务栏图标（截图归档 `Docs/验收截图/应用图标接入_20261229/`）。
 
 ## 状态
 
-- 视觉原稿：v2.0 重设计已完成（2026-12-29，31 态 + 规范 + 31 张 2× 视觉稿）；应用图标视觉稿 v1.0 已出（2026-12-29），待确认后接入工程。
-- 当前仅设计稿，不包含业务代码。
+- 视觉原稿：v2.0 重设计已完成（2026-12-29，31 态 + 规范 + 31 张 2× 视觉稿）；应用图标 v1.0 已确认并接入工程（2026-12-29，提交 `bc8395d`）。
+- 业务代码已落地于工程仓库 `PLC_SetParameter/`（多窗体 + 自绘控件 + Tools）；本目录存放设计规范、视觉源稿与验收资料。
