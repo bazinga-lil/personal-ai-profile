@@ -13,13 +13,19 @@ updated: 2026-12-29
 - **项目说明**：替代通用寄存器表工具《PLC 参数设置工具 - Modbus TCP》，只保留截图里的 10 个值（连接状态 / 使能准备好 / 原点初始化状态 / 设备名称（只读）/ 版本号（只读）/ 零点位置偏移（mm）/ 设置设备名称 / 设置版本号 / 加速度 / 减速度），给不懂寄存器的人用；打开就连、改新值、点保存修改、写后回读。后续要加功能再说。
 - **我的角色**：需求 + 方案
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
-- **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` + VS 空模板 `Master_Form` 已建，未写业务代码）
+- **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx`；2026-12-29 已本地 `git init`，2 次提交 `371a8c6` / `9b09d01`；已落地业务代码并按「一页一 Form」重构为多窗体）
 - **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
 - **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）
 
 ## 当前状态
 
-- 2026-12-29：已按方案 v1.6 落地 WinForms 工程代码（`PLC_SetParameter/Master_Form` 单窗体 + StudioTheme 自绘控件；连接设置 / 本机网络设置 / 恢复确认 / 确认写入 / 运行拒绝 / 消息提示为 `ModalHostView` 叠层控件，不是独立 Form；含 Modbus TCP、本地网络设置、工具箱与自测）；实机可运行。用户指出「窗体不能缩放、VS 设计器空白」并要求按新规矩重构：**不同页面放到不同 Form、以功能 + Form 重命名、设计器要能看见控件、本地创建 git**（待办）。
+- 2026-12-29 多窗体重构 + VS 设计器修复（已完成并实机验收，本地 git 提交 `371a8c6` / `9b09d01`）：
+  - 窗体：主窗体 `Master_Form` → `AxisParameterForm`（`AxisParameterForm.Designer.cs` / `.resx`）；6 个弹窗从 `ModalHostView` 叠层控件改为独立 Form：`ConnectionSettingsForm` / `LocalNetworkSettingsForm` / `RestoreNetworkSettingsForm` / `ConfirmWriteForm` / `RunningRejectForm` / `MessageForm`；`ModalHostView` 删除，由 `UI/Shell/ModalFormHost.cs` 统一 `Show(owner)` / 关闭 / 居中；`ModalViewBase` 由 Control 改为 Form（按 DPI 应用 DesignWidth×DesignHeight、OnLoad 居中、ProcessCmdKey 处理 Esc）；`MasterFormSkin` → `AxisParameterFormSkin`；`NetworkDialogPhase` → `LocalNetworkPhase`。
+  - 设计器「空白」根因：`AxisParameterForm.Designer.cs` 里 `CanvasHost.Controls.Add` 先加 `Backdrop`（`Controls.Add` 顺序＝Z 序，先加在最上层），背景层盖住全部控件；运行期 `OnLoad` 的 `Backdrop.SendToBack()` 兜住了。修法：Designer.cs 把 Backdrop 放到最后加、TabIndex = 7。
+  - 弹窗设计器：设计期实例化基类（抽象基类会报错），内容全在派生类 `OnPaintModal` 里看不到 → 拆 `XxxView : ButtonModalView`（具体类，含全部绘制 / 事件 / 参数化构造 + 无参默认构造）+ `XxxForm : XxxView`（只调 `InitializeComponent`，窗体属性在 `.Designer.cs`）；`ConnectionEditValues` / `WriteChangeItem` / `LocalNetworkPhase` 另拆文件（被设计的窗体类必须是文件里第一个类）；SubType / DependentUpon 元数据写进 `.csproj`、清空 `.csproj.user`。
+  - 验收：`dotnet build` 0 警告 0 错误（含 `Tools/SelfTest`）；实机启动、点页头齿轮打开「连接设置」Form → 点「本机网络设置…」切到「本机网络设置」Form → Esc 关闭，截图核对；VS 设计器打开 `AxisParameterForm` / `ConnectionSettingsForm` / `LocalNetworkSettingsForm` / `ConfirmWriteForm` 均可见控件与真实内容一致。
+  - 遗留：窗体仍不可拖拽缩放（`ThemedWindow` 的 `IMessageFilter` 收不到同步 `WM_NCHITTEST`，无边框窗体需在 `WndProc` 处理 `WM_NCHITTEST` 返回 HT 边缘码 + `WM_SYSCOMMAND` 缩放）。
+- 2026-12-29：已按方案 v1.6 落地 WinForms 工程代码（`PLC_SetParameter/Master_Form` 单窗体 + StudioTheme 自绘控件；连接设置 / 本机网络设置 / 恢复确认 / 确认写入 / 运行拒绝 / 消息提示为 `ModalHostView` 叠层控件，不是独立 Form；含 Modbus TCP、本地网络设置、工具箱与自测）；实机可运行。用户指出「窗体不能缩放、VS 设计器空白」并要求按新规矩重构：**不同页面放到不同 Form、以功能 + Form 重命名、设计器要能看见控件、本地创建 git**（已于同日完成，见上条）。
 - 2026-12-29 方案 v1.6：UI 视觉原稿按方案 v1.5 全部界面章节**整体重设计**（非增量补状态），仍属视觉稿阶段、未写业务代码：
   - 二轮调研（高性能 HMI 配色、精密仪器控制台、工程化 UI 令牌），取舍写入 HTML 源稿头部注释、UI 设计规范 v2.0 与 README；沿用 LG StudioTheme 令牌与 64px 页头 / 底栏、左 380 + 右 1066 布局。
   - HTML 源稿重写为状态驱动单文件（1514×860，`?state=` 或键盘 ← / → 切换 **31 态**，页内自检溢出 / 裁切 / 字号 <12 / 弹窗越界 / 页脚遮挡）；Edge 无头 2× 渲染 31 张 3028×1720 视觉稿，自动审计 31/31 PASS。
@@ -94,5 +100,6 @@ updated: 2026-12-29
 - 2026-12-29：用户给出 PLC 工程路径 `D:\Mine_File\Work\激光拟合\PLC\备份\PLC最新版\Cx_Fiting_DH1200总工程` → 核对 `.gvt` / `SBR_AxisSet.LD` / `SBR_AXIS_1_HANDE.LD` / `config.ini` 后方案升 v1.3（地址一致；轴 1 FB 参数绑定 SaveAcc / SaveDece / AxisHomeOffsetPos；`MOVP R5100 R230` / `MOVP R5200 R238` 触发时机列为联调核对，显示未同步按「重启生效」兜底；默认 IP 改 192.168.10.10；密码段不涉及本期 5 项）。
 - 2026-12-29：用户确立通用规矩「所有 C# Windows 上位机 UI 与代码规范一律沿用 LG 项目；所有上位机设计必须先出 UI 视觉原稿（先上网调研高科技 / 高级感，去其糟粕取其精华），确认后再写代码」→ 写入 03 偏好与长期记忆；回复「继续」后产出本项目 UI 视觉原稿：调研 10 个来源、出 1514×860 HTML 源稿与 5 张 2× 视觉稿、写 UI 设计规范文档并归档 `Docs/UI设计规范/`；方案升 v1.4（§3.1 技术选型与 §4 界面设计同步 LG 规范与视觉稿）；仍不写业务代码。
 - 2026-12-29：用户指出「窗体不能缩放、VS 设计器没有显示」，要求「把不同的页面放到不同的 Form 上、以功能重命名、设计器要能看见控件、在本地创建 git」并强调以后每个要求都要主动写入档案 → 通用规矩写入 03「一页一 Form」；本项目按新规矩重构为多窗体（待办）。
+- 2026-12-29：上述重构完成 → 主窗体 `AxisParameterForm` + 6 个弹窗独立 Form、`ModalFormHost` 统一模态，设计器根因与基类 View 拆分方案写入 05-knowledge/03「VS 设计器控件看不见」；实机运行 + VS 设计器四窗体截图核对，git 本地 2 次提交；用户确认「不改了吧」。
 - 2026-12-29：用户补充「因为是以太网通信，网线连接，IP 地址要与 192.168.10.10 能通信，但是现在都是随机地址，上位机要可以设置当前电脑的 IP 地址在同一 192.168.10.？；完善设计方案，要把所有能出现的问题预先想到」→ 方案升 v1.5：新增 §1.4 范围、§3.8 本机 IP 同网段设置（网段 / 地址计算与 ARP 冲突探测、物理有线网卡枚举、备份 / 应用 / 恢复流程、权限与 PowerShell→netsh 回退、主界面联动、6 类 56 条异常矩阵、W1–W18 测试用例）、§4.6 模态；HTML 源稿扩 `ipmismatch` + `net-*` 四态并新出 5 张 2× 视觉稿；UI 设计规范 / README 同步；§8.2 新增联调 Q9；未写业务代码。
 - 2026-12-29：用户要求「根据设计方案重新设计视觉原稿」→ 方案升 v1.6、档案 v3.68：二轮调研后重写 HTML 源稿（1514×860，31 态，链路条 / 刻度环 / 凹槽读数 / 状态胶囊 / 底栏恢复入口），渲染 31 张 2× 视觉稿归档 `视觉稿/轴参数设置_重设计_20261229/`，UI 设计规范升 v2.0、UI 规范 README 重写；方案 §4.1–§4.6 重写（网络模态 780×600、连接设置 880×520 / 760、恢复确认 560×416、运行中拒绝 520×286）；未写业务代码。

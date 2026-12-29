@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 说明 |
 | --- | --- | --- |
+| 2026-12-29 | v3.76 | PLC_SetParameter 多窗体重构 + VS 设计器修复完成（本地 git `371a8c6` / `9b09d01`）：`Master_Form` → `AxisParameterForm`，6 个弹窗（连接设置 / 本机网络设置 / 恢复原网络确认 / 确认写入 / 运行中拒绝 / 消息提示）从 `ModalHostView` 叠层控件改为独立 Form，`ModalFormHost` 统一模态；设计器空白根因＝`Controls.Add` 顺序即 Z 序、`Backdrop` 先加盖住控件（运行期 `SendToBack` 掩盖），改为最后加；弹窗拆 `XxxView : ButtonModalView`（具体类 + 无参默认构造）+ `XxxForm : XxxView`（只 `InitializeComponent`），辅助类型另拆文件；实机运行与 VS 设计器四窗体截图核对通过；05-knowledge/03 新增「VS 设计器控件看不见：设计期实例化基类 + 背景层 Z 序」、项目档案当前状态 / 反馈记录同步；版本升至 v3.76 |
 | 2026-12-29 | v3.75 | LMS 曲线校准「首次启动回原点电机失能」修复：`F_START` else 分支删去写死三轴的 3 次循环（原每轴连发 3 条 `M_AbsPos`、共 9 条），三轴各发一条；`ServoMotorAbsolutePosition` 改返回 `bool`（参数越界 / 未使能 / 通信未初始化返回 false）；`F_START` 入口与 `RETURN_TO_ORIGIN_WAIT` 增三轴使能判断，失能即 `ERR_MOTOR_NOT_ENABLED` + `F_ERROR`；回原点完成条件由只看 `getIsStop` 改为「三轴停止 + 位置 < 0.002」并抽 `ORIGIN_POSITION_TOLERANCE` 常量；已编译 0 错未上机；项目档案补当前状态、经验与反馈记录；版本升至 v3.75 |
 | 2026-12-29 | v3.74 | 新增给聊天 AI 用的 `PROMPT.md` 一页启动卡（身份 / 2 条硬性要求 / 协作偏好 / 当前项目 / 归档规矩 / 仓库入口，供网页与 App 对话整份粘贴）；`WRITING.md` 新增 §10「月度体检清单」（链接检查、版本一致、清理过期、查重精简、同步启动卡、抽检回归、产出 3 类结论）；03 文档归档补「档案每月体检」；README 使用方法改为优先粘贴 `PROMPT.md`，文件地图 / 档案结构 / 维护约定同步；版本升至 v3.74 |
 | 2026-12-29 | v3.73 | 03「回答风格」新增偏好：问我问题时主动上网查找——技术方案 / 工具用法 / 规范 / 最佳实践 / 事实类问题先搜索（优先官方文档、规范原文、近期资料）再回答并附来源，引用前打开来源核对，查不到或无法联网直说，不凭记忆硬答；版本升至 v3.73 |
