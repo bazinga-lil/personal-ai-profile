@@ -2,7 +2,7 @@
 type: projects-index
 title: 我的项目
 description: 项目索引与项目模板；涉及具体项目时按需读
-updated: 2026-12-24
+updated: 2026-12-29
 ---
 
 # 我的项目
@@ -14,6 +14,7 @@ updated: 2026-12-24
 | LMS 纠偏上位机 | 维护中 | [lms-host-app.md](lms-host-app.md) |
 | 激光器供电板 | 自研中 | [laser-power-board.md](laser-power-board.md) |
 | LG 上位机（LG_Production_System） | 迭代中 | [lg-production-system.md](lg-production-system.md) |
+| 汇川 PLC 轴参数设置上位机（PlcAxisParamTool） | 方案设计 | [plc-axis-param-tool.md](plc-axis-param-tool.md) |
 
 ## 项目资料库
 

@@ -2,7 +2,7 @@
 type: context
 title: 当前状态
 description: 正在做的项目、近期重点与长期目标；需要结合近况给建议时读
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # 04 · 当前状态
@@ -18,6 +18,7 @@ updated: 2026-12-28
 | [LMS 上位机](projects/lms-host-app.md) | 维护中 | 激光纠偏产品拟合校准平台上位机（Qt / C++）；分支 HEAD `e9ea24c` 与 origin 一致，原 `6f1b2b5`/`6069667` 经 reset 移出分支、改动连同后续修改压在当前 86 个已暂存文件中（2 个未跟踪配置不入库）；2026-12-26 完成最新基线《代码检查修复与维护总体方案》归档，下一步先做现场备份与暂存拆分，再修 6 项缺陷 P0 |
 | [激光器供电板](projects/laser-power-board.md) | 自研中 | 多版迭代，输出电流 20–60 mA 可调，供电盒 V15 改模 |
 | [LG 上位机（LG_Production_System）](projects/lg-production-system.md) | 迭代中 | 激光纠偏产品用户上位机；v1.3.2 已发布；2026-12-28 完成 150% DPI 运行期布局与 VS 设计器显示/零污染修复（工作区未提交、待发布） |
+| [汇川 PLC 轴参数设置上位机](projects/plc-axis-param-tool.md) | 方案设计 | 面向不懂 PLC 的现场人员，只读写旧工具截图 10 个值（3 个轴状态位 + 设备名称 / 版本号 + 零点偏移 / 加速度 / 减速度）；C# WinForms + Modbus TCP；方案 v1.0 已出，待确认 6 项（加速度 / 减速度地址等） |
 
 ### 其他在办工作（暂无独立档案）
 
