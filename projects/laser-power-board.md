@@ -3,7 +3,7 @@ type: project
 title: 激光器供电板
 description: 激光器供电板自研项目的项目档案（板卡迭代、输出电流范围、供电盒 V14→V15 结构改模）；涉及该项目时读
 status: active
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # 激光器供电板
@@ -19,6 +19,8 @@ updated: 2026-12-22
 
 - 输出电流范围扩展到 20–60 mA 可调；完成供电盒外壳及 DC 插座、航空插座、自锁电源按键等接口改版
 - 外壳 V15：盖板正面居中凹刻「激光器 / 供电盒」两行 + 品牌「senpum」（刻深 0.8，HarmonyOS Sans SC Bold 转曲线，板厚 2.0 刻后余 1.2）；底盒沿用 V14（顶部出线孔移到 (2.65, 18) 并补凸台 / 沉口 / 喇叭口，侧窗恢复封闭，PCB 实心定位柱 + 盖板压紧，窗区壁厚 3.0→2.0）
+- 2026-12-28 完成「通用三脚低功率激光器驱动板」电路与固件完整方案（适配 GH06610A2KC / QL65F73A / HL6358MG-A，均为 AC 接壳 10mW/12mW Max 带监控 PD）：24V 输入，首选 STM32G473RCT6（兼容 G431C8U6 外围不变），CC 恒流（15.2µA 分辨率）+ DAC 可调限压母线 V_COM（3.2~4.5V）+ ADC 回读（含 PD 自动量程 G1/G5.02 与 NTC 45°C 保护），CW / PWM（1Hz~100kHz）切换，型号 Profile 联动软件限流（30/36/48mA）与硬件过流锁存（32.4/40/53.2mA，<0.5µs 拉栅）及机械使能 Fail-Safe；三芯航空插座 COM/LD_K/PD_A 与管壳-镜座绝缘结构方案已给出（全套文档、源码、图纸见 `projects/laser-power-board/Docs/`）
+- 2026-12-29 在嘉立创EDA 专业版完成 7 页原理图工程（`D:\Mine_File\Work\LCEDA-Pro\projects\TESTB-LASER-POWER-V1.10\TESTB-LASER-POWER-V1.10.eprj3`，`sch\LaserDriver` P1–P7），导出 BOM 与 7 页原理图 PNG 归档 `projects/laser-power-board/Docs/嘉立创EDA_7页原理图_20261229/`
 
 ## 下一步
 
@@ -37,6 +39,9 @@ updated: 2026-12-22
 
 - 2026 年度述职报告（第 5 条成绩）；2026 全年工作日报（邮件）
 - `D:\Mine_File\Work\拓竹\激光器供电盒\改模说明.md`（原版 → V15 完整改模记录）
+- 通用三脚驱动板完整设计方案与配套源码/高清图纸：`projects/laser-power-board/Docs/STM32G473RCT6_G431C8U6_通用三脚激光器驱动电路设计方案.md`（同目录附 `laser_drv.h`、`laser_drv.c` 与两张工程互连/接线高清图）
+- 7 页 A3 横版完整电路原理图（矢量 PDF + 每页 4200×2970 PNG）：`projects/laser-power-board/Docs/STM32G473_G431_Laser_Driver_完整电路原理图_7页A3.pdf`（P1 电源树 / P2 V_COM 与 V_ISET / P3 恒流核心与航空插座 / P4 过流比较与锁存 / P5 ADC・PD 量程・NTC / P6 MCU 最小系统 / P7 CH340C 与拨码・OLED・EC11），同目录 `Sch_P1_Power_Tree.png` ～ `Sch_P7_CH340C_IO.png`
+- 嘉立创EDA 专业版 7 页原理图导出（2026-12-29）：`projects/laser-power-board/Docs/嘉立创EDA_7页原理图_20261229/`（`LaserDriver_BOM.xlsx` 带立创商城料号 + `SCH_LaserDriver_1-P1_2026-12-29.png` ～ `SCH_LaserDriver_7-P7_2026-12-29.png`，1676×1191）
 
 ## 反馈记录
 
