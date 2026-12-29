@@ -11,6 +11,7 @@
    - 了解背景 → [01-identity.md](01-identity.md)
    - 结合近况 → [04-context.md](04-context.md)
    - 技术方案 / 排错 / 规范 → [05-knowledge.md](05-knowledge.md)
+   - 画原理图 / 生成原理图 → **先读** [05-knowledge.md](05-knowledge.md)「AI 画原理图：必读规范与提示词」
    - 具体项目 → [projects/README.md](projects/README.md) 找到对应项目档案
 
 ## 使用规则

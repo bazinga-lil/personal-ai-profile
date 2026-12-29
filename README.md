@@ -2,7 +2,7 @@
 
 > 一份写给任何 AI 模型看的「个人说明书」。开新对话时把这份档案交给 AI，让它在了解我、而不是靠猜的前提下工作。
 
-**版本**：v3.63 · 最后更新：2026-12-29 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
+**版本**：v3.64 · 最后更新：2026-12-29 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 使用方法
 
@@ -33,7 +33,7 @@
 | [02-principles.md](02-principles.md) | 原则、验收标准、红线 | **每次对话（必读）** |
 | [03-preferences.md](03-preferences.md) | 我希望 AI 怎么和我协作 | **每次对话（必读）** |
 | [04-context.md](04-context.md) | 我现在在做什么 | 需要结合近况时 |
-| [05-knowledge.md](05-knowledge.md) | 可复用的经验、规范与检查清单 | 技术方案 / 排错 / 规范类问题 |
+| [05-knowledge.md](05-knowledge.md) | 可复用的经验、规范与检查清单 | 技术方案 / 排错 / 规范类问题；**画原理图前必读其「AI 画原理图」节** |
 | [projects/](projects/README.md) | 项目档案（索引 + 模板） | 涉及具体项目时按需读 |
 | [AGENTS.md](AGENTS.md) | Agent 的读取、使用与回写约定 | Agent 进入仓库时自动加载 |
 | [CHANGELOG.md](CHANGELOG.md) | 档案历次变更 | 需要追溯时 |
