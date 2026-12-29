@@ -1,7 +1,7 @@
 ---
 type: project
 title: 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
-description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.5（含本机 IP 同网段设置：一键把电脑有线网卡设到 192.168.10.x、备份可恢复、6 类 56 条异常矩阵；已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与参数绑定），UI 视觉原稿已完成待确认（1514×860，沿用 LG 规范，10 张视觉稿），工程模板已建、未写业务代码，涉及该项目时读
+description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.6（UI 视觉原稿按 v1.5 全部界面章节重设计：31 态完整状态系统、31 张 2× 视觉稿、UI 设计规范 v2.0；含本机 IP 同网段设置与 6 类 56 条异常矩阵；已对照 PLC 工程 Cx_Fiting_DH1200总工程 核对地址与参数绑定），工程模板已建、未写业务代码，涉及该项目时读
 status: active
 updated: 2026-12-29
 ---
@@ -14,11 +14,18 @@ updated: 2026-12-29
 - **我的角色**：需求 + 方案
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` + VS 空模板 `Master_Form` 已建，未写业务代码）
-- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.5）
-- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 10 态 + 10 张 1514×860 视觉稿 + 《轴参数设置窗体 UI 设计规范》，含本机网络设置 5 态）
+- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
+- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）
 
 ## 当前状态
 
+- 2026-12-29 方案 v1.6：UI 视觉原稿按方案 v1.5 全部界面章节**整体重设计**（非增量补状态），仍属视觉稿阶段、未写业务代码：
+  - 二轮调研（高性能 HMI 配色、精密仪器控制台、工程化 UI 令牌），取舍写入 HTML 源稿头部注释、UI 设计规范 v2.0 与 README；沿用 LG StudioTheme 令牌与 64px 页头 / 底栏、左 380 + 右 1066 布局。
+  - HTML 源稿重写为状态驱动单文件（1514×860，`?state=` 或键盘 ← / → 切换 **31 态**，页内自检溢出 / 裁切 / 字号 <12 / 弹窗越界 / 页脚遮挡）；Edge 无头 2× 渲染 31 张 3028×1720 视觉稿，自动审计 31/31 PASS。
+  - 设计手法：页头新增「本机 IP → PLC 地址」链路条（同网段 / 不在网段 / 离线三态）、刻度环状态块、Bahnschrift 凹槽读数右对齐成列、图标 + 中文状态胶囊；未读取整体灰化不冒充有效值，操作中 / 成功 / 失败均有明确回执。
+  - 状态补齐：主界面与弹窗 18 态（新增 `notready / unsynced / failed / running`，`offline` 改「无法连接 192.168.10.10:502」，补 `nonic / unplugged / nic-disabled / apipa / conflict / readfail / resumed / restore`）、本机网络设置 **780×600** 10 态（补 `net-multi / net-error / net-warning / net-nonadmin / net-unreachable / net-conflict`）、连接设置 **880×520 / 诊断展开 760** 3 态、恢复原网络确认 560×416、运行中拒绝 520×286。
+  - 文档同步：方案 §4.1–§4.6 按新坐标 / 文案重写（780×600 网络模态、连接设置、恢复确认、31 态表），UI 设计规范升 v2.0，UI 规范 README 重写索引；首版 `视觉稿/轴参数设置_20261229/` 10 张保留对照。
+  - 仍未写业务代码，待用户确认视觉稿；待确认 Q5 + 联调核对 Q7 / Q8 / Q9。
 - 2026-12-29 方案 v1.5：新增「本机 IP 同网段设置」+ 全量异常矩阵（以太网网线直连，现场电脑 IP 随机连不上 → 上位机要能把电脑 IP 设到 192.168.10.? 同网段，把所有可能出现的问题预先想到）：
   - 一键把本机物理有线网卡 IPv4 设到 192.168.10.x（默认 192.168.10.100 / 24，取自 PLC 工程 config.ini 的 PC 网卡；设置前 ARP 探测自动避让占用地址，设置后 DAD 查冲突并自动回退原配置）；PowerShell NetTCPIP 首选 + netsh 回退，manifest `requireAdministrator`（§3.8）；
   - 改前把原配置（DHCP / 静态地址 / 掩码 / 网关 / DNS / 网卡 GUID / MAC）备份到 `%LocalAppData%\PLC_SetParameter\network-backup.json`，可一键「恢复原网络设置」，跨重启保留；**只改选定的物理有线网卡**，不改 PLC 的 IP、Wi-Fi、虚拟网卡、DNS、防火墙；写参数与改网络互斥；设完以读回 IP + TCP 502 测通为准（不拿 Ping / 退出码当判据）；
@@ -43,7 +50,7 @@ updated: 2026-12-29
 
 ## 下一步
 
-- 等用户确认 UI 视觉稿（含本机网络设置 5 态）；确认后按方案 v1.5 写代码：按 LG 规范落地 WinForms 界面与 LG 分层（Designer → Controls → UI/XxxSkin）→ Core / Services（自研 `ModbusTcpTransport` + `PlcParameterService` + `LocalNetworkService` / `NetworkConfigurator` / `ProcessRunner`，manifest `requireAdministrator`）→ `Tools/PlcSimulator` + `Tools/SelfTest` → 编译启动真实 exe 截图验收 → 连 Easy521 真 PLC 联调 + 专用测试机实测本机网络设置（§3.8.8 W1–W18）→ 验收
+- 等用户确认 UI 视觉稿 v2.0（31 态）；确认后按方案 v1.6 写代码：按 LG 规范落地 WinForms 界面与 LG 分层（Designer → Controls → UI/XxxSkin）→ Core / Services（自研 `ModbusTcpTransport` + `PlcParameterService` + `LocalNetworkService` / `NetworkConfigurator` / `ProcessRunner`，manifest `requireAdministrator`）→ `Tools/PlcSimulator` + `Tools/SelfTest` → 编译启动真实 exe 截图验收 → 连 Easy521 真 PLC 联调 + 专用测试机实测本机网络设置（§3.8.8 W1–W18）→ 验收
 
 ## 偏好与约束
 
@@ -86,3 +93,4 @@ updated: 2026-12-29
 - 2026-12-29：用户给出 PLC 工程路径 `D:\Mine_File\Work\激光拟合\PLC\备份\PLC最新版\Cx_Fiting_DH1200总工程` → 核对 `.gvt` / `SBR_AxisSet.LD` / `SBR_AXIS_1_HANDE.LD` / `config.ini` 后方案升 v1.3（地址一致；轴 1 FB 参数绑定 SaveAcc / SaveDece / AxisHomeOffsetPos；`MOVP R5100 R230` / `MOVP R5200 R238` 触发时机列为联调核对，显示未同步按「重启生效」兜底；默认 IP 改 192.168.10.10；密码段不涉及本期 5 项）。
 - 2026-12-29：用户确立通用规矩「所有 C# Windows 上位机 UI 与代码规范一律沿用 LG 项目；所有上位机设计必须先出 UI 视觉原稿（先上网调研高科技 / 高级感，去其糟粕取其精华），确认后再写代码」→ 写入 03 偏好与长期记忆；回复「继续」后产出本项目 UI 视觉原稿：调研 10 个来源、出 1514×860 HTML 源稿与 5 张 2× 视觉稿、写 UI 设计规范文档并归档 `Docs/UI设计规范/`；方案升 v1.4（§3.1 技术选型与 §4 界面设计同步 LG 规范与视觉稿）；仍不写业务代码。
 - 2026-12-29：用户补充「因为是以太网通信，网线连接，IP 地址要与 192.168.10.10 能通信，但是现在都是随机地址，上位机要可以设置当前电脑的 IP 地址在同一 192.168.10.？；完善设计方案，要把所有能出现的问题预先想到」→ 方案升 v1.5：新增 §1.4 范围、§3.8 本机 IP 同网段设置（网段 / 地址计算与 ARP 冲突探测、物理有线网卡枚举、备份 / 应用 / 恢复流程、权限与 PowerShell→netsh 回退、主界面联动、6 类 56 条异常矩阵、W1–W18 测试用例）、§4.6 模态；HTML 源稿扩 `ipmismatch` + `net-*` 四态并新出 5 张 2× 视觉稿；UI 设计规范 / README 同步；§8.2 新增联调 Q9；未写业务代码。
+- 2026-12-29：用户要求「根据设计方案重新设计视觉原稿」→ 方案升 v1.6、档案 v3.68：二轮调研后重写 HTML 源稿（1514×860，31 态，链路条 / 刻度环 / 凹槽读数 / 状态胶囊 / 底栏恢复入口），渲染 31 张 2× 视觉稿归档 `视觉稿/轴参数设置_重设计_20261229/`，UI 设计规范升 v2.0、UI 规范 README 重写；方案 §4.1–§4.6 重写（网络模态 780×600、连接设置 880×520 / 760、恢复确认 560×416、运行中拒绝 520×286）；未写业务代码。
