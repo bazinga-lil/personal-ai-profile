@@ -2,52 +2,85 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>轴参数设置 · 1514×860 视觉稿（重设计）</title>
+<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.0）</title>
 <!--
-  视觉稿说明｜PLC_SetParameter · 轴参数设置上位机（2026-12-29 重设计）
+  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计）
   ------------------------------------------------------------------
-  重设计依据：《汇川 PLC 轴参数设置上位机设计方案》v1.5 全部界面章节（§4.1–§4.6）与 §3.8 异常矩阵。
-  设计语言：沿用 LG_Production_System StudioTheme 令牌、窗口外壳与组件语言，不另起风格。
-  （底色 #090E14→#05080C、卡片 #0E1720→#0C141C、强调 #3AE0CF、成功 #4ADE80、警告 #F5B54C、危险 #F87171；
-    HarmonyOS Sans SC / Bahnschrift 字体栈；全界面信息文字 ≥ 12px；不出现装饰性英文、寄存器、密码、轴切换。）
-
-  本次重设计的取舍（去其糟粕取其精华，均落到可落地手法）：
-  · 取「精密仪器控制台」的秩序感：数值等宽字体右对齐成列、凹槽读数、刻度环状态灯、固定 4px 栅格与稳定位置
-    （参考 Sleek「Tally / Precision Instrument」与 Nexora UI「engineering-first」设计说明）。
-  · 取 ISA-101 / 高性能 HMI 的显示层级：正常态只用低饱和石墨 + 冷青；饱和色只给「待处理 / 异常 / 操作」；
-    坏数据与未读取用灰化 + 斜纹 + 文字三重标记，绝不冒充有效值（plcprogramming.io ISA-101 指南、Curry Controls）。
-  · 取「颜色 + 文字/图标」双重编码：每行状态胶囊带图标与中文；状态灯右附文字标签（正常/就绪/完成）。
-  · 取「操作进行中要明确回执」：应用中、写入成功、待重启生效各有独立色调和进度/时钟图标。
-  · 舍：玻璃拟态（数据层对比度不稳）、霓虹渐变、粒子、3D 数字孪生、概念站式大标题、装饰性英文与 <12px 微字。
-
-  调研来源：
-  · https://plcprogramming.io/blog/hmi-design-best-practices-complete-guide
-  · https://www.currycontrols.com/controls/scada-hmi/hmi-design/high-performance-hmi/
-  · https://hmilibrary.com/learn/hmi-color-palette
-  · https://documents.opto22.com/2061_High_Performance_HMI_white_paper.pdf
-  · https://sleek.design/pt/templates/calculator-app
-  · http://raw.githubusercontent.com/Camilo959/nexora-ui/HEAD/DESIGN.md
-  · https://chrislemke.github.io/website_designs/designs/Sci_Fi_Interface.html
-  · https://www.nuget.org/packages/IndustrialControls.Avalonia/1.2.0
-  · （首版来源仍适用）https://thelondondesignawards.com/winner-info.php?id=6528 · https://habr.com/en/companies/psm_unlim/articles/1112190/
-    https://www.tdl-ia.com/insights/isa-101-hmi-design-philosophy-style-guide-display-hierarchy.html · https://blog.isa.org/the-high-performance-hmi?hs_amp=true
-
-  状态参数（?state=，键盘 ← / → 可循环切换；默认 ready）：
-    主界面与弹窗 18：ready 已连接 | notready 已连接未就绪 | dirty 已修改待保存 | confirm 确认写入 | success 写入成功
-              unsynced 已写入·显示未同步 | failed 写入失败 | running 运行中拒绝写入 | offline 无法连接
-              nonic 未检测到有线网卡 | unplugged 网线未插好或未上电 | nic-disabled 有线网卡已禁用 | apipa 未获取到有效 IP
-              conflict 本机地址冲突 | readfail 读取失败 | ipmismatch 本机 IP 不在 PLC 网段
-              resumed 上次改过本机 IP·恢复入口 | restore 恢复原网络确认
-    本机网络设置 10：net-setup 默认 | net-multi 多网卡下拉 | net-error 地址校验 | net-warning 同网段其他网卡
-              net-nonadmin 需要管理员权限 | net-applying 应用中 | net-success 已连接 | net-failed 设置失败
-              net-unreachable 本机已设·PLC 不可达 | net-conflict 地址冲突回退
-    连接设置 3：conn 默认 | conn-error PLC 地址校验 | conn-diag 诊断展开（共 31 态）
-  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范执行。
+  改版依据：用户 2026-12-29 反馈 ——
+    ① 上位机布局优化、重新设计 UI 布局；连接设置与本机网络设置分开；
+    ② 为什么没有日志显示，只有打开日志目录；
+    ③ 设置按键不要放到标题栏，放到菜单栏里；
+    ④ 对照着 LG 上位机来做，要高级感、科技感，全部重新设计。
+  设计基准：以 LG_Production_System 的 StudioTheme 视觉体系为准（不另起风格、不混搭）：
+    · 左轨 84px 导航（品牌标 + 导航图标 + 底部 SYS · OK / 版本）
+    · 页头 68px：等宽英文眉标 + 24px 大标题 + 青色短规线；右侧状态胶囊 + 遥测 chips + 时钟 + 窗口按钮
+    · 菜单栏 34px：把「设置」放进菜单栏（设置(S) → 连接设置… / 本机网络设置…），标题栏不出现任何设置/业务按钮
+    · 网格底 + 深空青令牌 + 单强调色 #3AE0CF + 琥珀 / 绿 / 红语义色
+    · 卡片：青色竖条 + 中文标题 + 等宽英文小标 + 右上编号与范围（01 / 03 等）；凹槽读数、编号方片、等宽数字
+    · 提示窗：左侧 4px 色带 + 状态环 + ALERT/级别/名称 + 标题 + 等宽副标 + 带刻度的标尺 + 角标面板 + 来源/时间/级别元信息 + kbd 提示 + 色调节按钮
+  布局（1514×860）：
+    左轨 84 | 页头 68（0–68）| 菜单栏 34（68–102）| 工作区 116–748 | 操作栏 54（758–812）| 页脚微标 824–840
+    三栏：A 312（设备状态 372 + 操作说明 246）| B 524（运动参数 426 + 设备信息 192）| C 518（运行日志 398 + 连接与校验 220）
+  核心变化：
+    · 布局全部重排为 LG 左轨 + 三栏控制台；不再使用 v4.0 的「标题栏 / 工具栏」文字条方案
+    · 设置入口只在菜单栏「设置(S)」下：连接设置…（700 宽独立弹窗，仅 PLC 连接参数 + 诊断单表）
+      与 本机网络设置…（820 宽独立弹窗），两者彻底分开
+    · 主界面右侧常驻「运行日志」卡片（10 行：时间 / 类别 / 内容 + 类别 chips + 查看全部 › + 打开日志目录）；
+      「查看全部」打开 960×660 运行日志窗口（带数量筛选、暂停滚动、清空显示、自动滚动、打开日志目录）
+    · 弹窗全部改为 LG 提示窗风格：左侧色带仪表栏 + 状态环 + 双语标题 + 刻度标尺 + 角标面板 + 元数据 + kbd 键位 + 单调按钮
+  调研（去其糟粕取其精华）：
+    · LG_Production_System 主窗体 / 参数设置 / 提示窗 视觉稿（本次直接对照的母版）：
+      左轨导航 + 大标题页头 + 状态胶囊 + 编号卡片 + 等宽英文微标 + 凹槽读数 + 色带仪表提示窗
+    · WinCC Unified HMI Template Suite：Title Bar / MainNavigation / MainWindow / Status Bar 分区与 8px 栅格
+    · NI「UI Design: Typical Screen Layout」：Menu Bar → Toolbar → Workspace → Status Bar
+    · 三菱 GX Works2 / GX Works3 / TIA 博途：菜单栏含全部命令、底部输出窗口、状态栏
+    · Microsoft Windows UX（Menus / Toolbars）：菜单访问键、命令省略号、快捷键、工具栏只镜像高频命令
+    · 煤矿智能化控制系统 UI 优化（煤炭科学研究总院）：深色底 + 蓝色科技感主调 + 克制的安全警示色
+    · QianToolsUI / Robotics Fleet Dashboard（Dribbble）：深蓝黑底 + 钢蓝强调、近黑底 + 单一高电压强调色
+    · FUI 科幻 HUD（Curio / Sci-Fi Interface / Phosphor Console）：虚空黑 + 青色发光细线、环形仪表、网格、等宽小读数、双语标签
+    · ABB 800xA / Transnet HMI / Softwell / ISA-101：固定事件区不被弹窗遮挡；正常低饱和、异常才用色
+    · WinCC Alarm View / CODESYS CEL / Schneider Machine Expert Log / Android Logcat：时间 + 级别 + 内容三列、
+      带数量筛选、暂停滚动与自动滚动分离
+    · KDE HIG / Microsoft app settings：设置按关注点拆多个对话框、确认 / 取消固定底部
+  来源：
+    · https://raw.githubusercontent.com/bazinga-lil/personal-ai-profile/main/projects/lg-production-system/Docs/UI设计规范/HTML源稿/master.css
+    · https://support.industry.siemens.com/cs/attachments/91174767/91174767_HMITemplateSuiteUnified_V5.0_DOC_en.pdf
+    · http://www.shturl.cc/b2a27b61337df0b1bc701d8c43580b6d
+    · http://fs.gongkong.com/uploadfile/bbs/201212/2012120610230800001.pdf
+    · https://media.distrelec.com/Web/Downloads/_m/an/GX_Works2_eng_man.pdf
+    · https://eu-assets.contentstack.com/v3/assets/blt5412ff9af9aef77f/blt656046ff71e8a937/617277f4acf2416aff234e5c/338895.pdf
+    · https://www.ad.siemens.com.cn/download/documentdetail_6683.html
+    · https://learn.microsoft.com/zh-cn/Windows/win32/uxguide/cmd-menus
+    · https://learn.microsoft.com/zh-cn/windows/win32/uxguide/cmd-toolbars
+    · https://www.chinacaj.net/pdfDownload/2/534978/3/1.pdf
+    · https://www.nuget.org/packages/QianToolsUI/
+    · https://dribbble.com/shots/27637829-Robotics-Fleet-Dashboard-Dark-Monitoring-UI
+    · https://designbycurio.com/zh/learn/fui-sci-fi-hud
+    · https://chrislemke.github.io/website_designs/designs/Sci_Fi_Interface.html
+    · http://raw.githubusercontent.com/shocknawe/evangelion-mui-theme/HEAD/components/README.md
+    · https://library.e.abb.com/public/3d78c2290d004e058f33ed16fbaf2d71/3BSE068129%20en%20B%20Operator%20workplace%20and%20process%20graphics%20-%20Best%20practice%20guidelines.pdf
+    · https://www.etenders.gov.za/home/Download/?blobName=a5abe9d3-3de2-4c93-a107-f4e4f802ab70.pdf&downloadedFileName=39.%20E354086-00000-271-078-0006%2002_HMIStyleGuide.pdf
+    · https://softwellautomation.com/hmi-screen-design-best-practices
+    · https://develop.kde.org/hig/platform/settings/
+    · https://learn.microsoft.com/en-us/windows/apps/design/app-settings/guidelines-for-app-settings
+    · https://docs.tia.siemens.cloud/r/en-us/v20/creating-screens-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/display-and-operating-elements-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/objects-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/alarm-view-rt-professional
+    · https://product-help.schneider-electric.com/Machine%20Expert/V2.2/en/SoMProg/SoMProg/D-SE-0083391.html
+    · https://vp0.com/blogs/terminal-log-auto-scroll-ui-swiftui
+  状态参数（?state=，键盘 ← / → 循环，共 35 态）：
+    主界面与弹窗 18：ready notready dirty confirm success unsynced failed running offline nonic unplugged nic-disabled
+              apipa conflict readfail ipmismatch resumed restore
+    本机网络设置 10：net-setup net-multi net-error net-warning net-nonadmin net-applying net-success net-failed
+              net-unreachable net-conflict
+    连接设置 3：conn conn-error conn-diag
+    运行日志 2：logview logview-filter
+    菜单 2：menu-set menu-view
+  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v4.0 执行。
 -->
 <style>
 :root{
   --bg0:#090E14;
   --bg1:#05080C;
+  --rail:#080D13;
   --header:#070C12;
   --surface-top:#0E1720;
   --surface-bottom:#0C141C;
@@ -60,10 +93,14 @@
   --text:#E8F0F6;
   --text2:#8999A7;
   --text3:#6E8592;
-  --text4:#5E7280;
+  --text4:#4F6270;
+  --text-muted:#586674;
   --accent:#3AE0CF;
   --accent-pale:#C9FCF4;
   --accent-dim:#227A72;
+  --chan-b:#7FB4FF;
+  --chan-b-pale:#D6E8FF;
+  --chan-c:#EAF3FA;
   --success:#4ADE80;
   --warning:#F5B54C;
   --danger:#F87171;
@@ -76,423 +113,565 @@ html,body{width:1514px;height:860px;overflow:hidden;background:var(--bg1);}
 body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;}
 .app{position:relative;width:1514px;height:860px;overflow:hidden;}
 
-/* ---------- 背景与边框 ---------- */
+/* ============ 背景 ============ */
 .backdrop{position:absolute;inset:0;
   background:
     radial-gradient(980px 700px at -3% -12%, rgba(58,224,207,.085), rgba(58,224,207,0) 62%),
-    radial-gradient(880px 640px at 104% 112%, rgba(127,180,255,.055), rgba(127,180,255,0) 60%),
+    radial-gradient(880px 640px at 104% 112%, rgba(127,180,255,.065), rgba(127,180,255,0) 60%),
     linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 100%);
 }
-.grid{position:absolute;left:0;top:64px;right:0;bottom:0;
+.grid{position:absolute;left:84px;top:102px;right:0;bottom:0;
   background-image:
-    linear-gradient(rgba(120,170,190,.032) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120,170,190,.032) 1px, transparent 1px);
+    linear-gradient(rgba(120,170,190,.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,170,190,.038) 1px, transparent 1px);
   background-size:56px 56px;
-  -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.36), rgba(0,0,0,.82));
-  mask-image:linear-gradient(180deg, rgba(0,0,0,.36), rgba(0,0,0,.82));
+  -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.88));
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.88));
 }
-.vignette{position:absolute;left:0;right:0;bottom:0;height:220px;
-  background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
-}
-.bracket{position:absolute;width:18px;height:18px;border-color:rgba(58,224,207,.30);border-style:solid;pointer-events:none;}
-.bracket.tl{left:12px;top:12px;border-width:1px 0 0 1px;}
-.bracket.tr{right:12px;top:12px;border-width:1px 1px 0 0;}
-.bracket.bl{left:12px;bottom:12px;border-width:0 0 1px 1px;}
-.bracket.br{right:12px;bottom:12px;border-width:0 1px 1px 0;}
+.scanline{position:absolute;left:84px;right:0;top:62%;height:1px;background:rgba(58,224,207,.05);}
+.vignette{position:absolute;left:84px;right:0;bottom:0;height:220px;
+  background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.42));}
 
-/* ---------- 页头 ---------- */
-.header{position:absolute;left:0;top:0;width:1514px;height:64px;
+/* ============ 左轨（84px，对照 LG 主窗体） ============ */
+.rail{position:absolute;left:0;top:0;width:84px;height:860px;z-index:30;
+  background:linear-gradient(180deg,#080D13 0%,#060A0F 100%);
+  border-right:1px solid rgba(58,224,207,.10);
+}
+.rail-brand{position:absolute;left:24px;top:14px;width:36px;height:36px;}
+.rail-home{position:absolute;left:0;top:14px;width:2px;height:40px;border-radius:0 1px 1px 0;
+  background:linear-gradient(180deg,rgba(58,224,207,.92),rgba(58,224,207,.26));
+  box-shadow:0 0 8px rgba(58,224,207,.22);}
+.nav-caption{position:absolute;left:0;top:76px;width:84px;text-align:center;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:1.8px;color:#40525E;}
+.nav-wrap{position:absolute;left:6px;top:102px;width:72px;display:flex;flex-direction:column;gap:10px;}
+.nav-item{position:relative;width:72px;height:60px;border-radius:10px;border:1px solid transparent;}
+.nav-item .ico{position:absolute;left:26px;top:9px;width:20px;height:20px;color:#6E8592;}
+.nav-item .lbl{position:absolute;left:0;top:34px;width:72px;text-align:center;
+  font-size:12px;letter-spacing:.2px;color:#7E94A2;white-space:nowrap;}
+.nav-item.selected{background:rgba(58,224,207,.045);border-color:rgba(58,224,207,.14);}
+.nav-item.selected::before{content:"";position:absolute;left:-1px;top:11px;width:2px;height:38px;border-radius:1px;background:var(--accent);}
+.nav-item.selected .ico{color:var(--accent);}
+.nav-item.selected .lbl{color:var(--accent-pale);}
+.nav-item.off{opacity:.45;}
+.rail-foot{position:absolute;left:12px;top:754px;width:60px;height:1px;background:#16222C;}
+.rail-sys{position:absolute;left:0;top:770px;width:84px;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-family:var(--mono);font-size:9px;letter-spacing:1.1px;color:#5F7380;}
+.rail-sys i{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 6px rgba(74,222,128,.65);}
+.rail-ver{position:absolute;left:0;top:802px;width:84px;text-align:center;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:1px;color:#4A5C68;}
+
+/* ============ 页头 68px（标题 + 状态，不放设置按钮） ============ */
+.header{position:absolute;left:84px;top:0;width:1430px;height:68px;z-index:20;
   background:linear-gradient(180deg,#070C12 0%,#060A0F 100%);
-  border-bottom:1px solid rgba(58,224,207,.08);z-index:10;
+  border-bottom:1px solid rgba(58,224,207,.08);
 }
-.brand{position:absolute;left:24px;top:14px;width:36px;height:36px;}
-.title{position:absolute;left:72px;top:9px;font-size:20px;font-weight:700;letter-spacing:1px;line-height:28px;color:var(--text);}
-.subtitle{position:absolute;left:73px;top:37px;font-size:12px;letter-spacing:.3px;line-height:16px;color:var(--text3);}
-.header-right{position:absolute;right:24px;top:17px;height:30px;display:flex;align-items:center;gap:8px;}
-.linkbar{height:30px;border-radius:15px;border:1px solid #1B2B35;background:#080F15;display:flex;align-items:center;gap:9px;padding:0 13px;white-space:nowrap;}
-.linkbar .node{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);}
-.linkbar .node i{display:block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px rgba(58,224,207,.55);}
-.linkbar .node em{font-style:normal;font-size:12px;letter-spacing:.2px;}
-.linkbar .node b{font-family:var(--num);font-weight:600;font-size:13px;letter-spacing:.4px;color:#DCEAF2;line-height:16px;}
-.linkbar .lb-arrow{display:flex;align-items:center;color:#3B6870;}
-.linkbar .lb-arrow svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-.linkbar.ok{border-color:rgba(58,224,207,.20);}
-.linkbar.ok .node i{background:var(--success);box-shadow:0 0 7px rgba(74,222,128,.55);}
-.linkbar.warn{border-color:rgba(245,181,76,.30);background:#0C0F12;}
-.linkbar.warn .node:first-child i{background:var(--warning);box-shadow:0 0 7px rgba(245,181,76,.55);}
-.linkbar.warn .lb-arrow{color:#C9973F;}
-.linkbar.off{border-color:#17252E;background:#070D12;}
-.linkbar.off .node i{background:#5F7382;box-shadow:none;}
-.linkbar.off .node b{color:#9FB2BE;}
-.linkbar.off .lb-arrow{color:#3E4F5B;}
-.pill{height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:7px;
-  font-size:12px;font-weight:600;letter-spacing:.2px;white-space:nowrap;}
-.pill .dot{width:6px;height:6px;border-radius:50%;}
+.eyebrow{position:absolute;left:28px;top:10px;font-family:var(--mono);font-size:9px;
+  letter-spacing:2.2px;color:#5C8490;white-space:nowrap;}
+.page-title{position:absolute;left:26px;top:24px;font-size:24px;font-weight:700;letter-spacing:1px;line-height:32px;color:var(--text);white-space:nowrap;}
+.page-title .ver{margin-left:10px;display:inline-block;height:19px;padding:0 7px;border-radius:4px;border:1px solid rgba(58,224,207,.26);
+  background:rgba(58,224,207,.05);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.8px;line-height:17px;color:#8FE3D8;vertical-align:4px;}
+.page-rule{position:absolute;left:28px;top:60px;width:44px;height:2px;background:rgba(58,224,207,.55);}
+.header-right{position:absolute;right:24px;top:0;height:68px;display:flex;align-items:center;gap:10px;}
+.pill{height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.3px;white-space:nowrap;}
+.pill i{width:6px;height:6px;border-radius:50%;flex:none;}
 .pill.live{border:1px solid rgba(74,222,128,.30);background:rgba(74,222,128,.065);color:#B7F7CC;}
-.pill.live .dot{background:var(--success);box-shadow:0 0 8px rgba(74,222,128,.7);}
+.pill.live i{background:var(--success);box-shadow:0 0 8px rgba(74,222,128,.7);}
 .pill.idle{border:1px solid rgba(110,133,146,.28);background:rgba(110,133,146,.05);color:#9FB2BE;}
-.pill.idle .dot{background:#6E8592;}
-.hchip{height:30px;border-radius:8px;border:1px solid #1B2B35;background:#0A1117;display:flex;align-items:center;padding:0 10px;gap:7px;}
-.hchip .hl{font-size:12px;letter-spacing:.2px;color:#6E8592;}
-.hchip .hv{font-family:var(--num);font-size:13px;font-weight:600;letter-spacing:.4px;color:#DCEAF2;}
-.icon-btn{width:34px;height:30px;border-radius:7px;border:1px solid #1B2B35;background:#0A1117;
-  display:flex;align-items:center;justify-content:center;color:#8FA4B2;}
-.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-.icon-btn.wide{width:104px;gap:6px;font-size:12px;color:#AFC2CF;}
-.icon-btn.wide span{font-size:12px;}
-.winbtns{display:flex;align-items:center;gap:4px;margin-left:4px;}
-.winbtn{width:28px;height:28px;border-radius:6px;border:1px solid #16242E;background:#080F15;
-  display:flex;align-items:center;justify-content:center;color:#667C8A;font-family:var(--mono);font-size:12px;}
+.pill.idle i{background:#6E8592;}
+.hchip{height:30px;border-radius:8px;border:1px solid #1B2B35;background:#0A1117;display:flex;align-items:center;padding:0 10px;gap:7px;white-space:nowrap;}
+.hchip .hl{font-size:12px;color:#5F7380;}
+.hchip .hv{font-family:var(--num);font-size:12px;font-weight:600;letter-spacing:.4px;color:#DCEAF2;}
+.clock{height:30px;display:flex;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:#C5D4DF;white-space:nowrap;padding:0 4px;}
+.winbtn{width:30px;height:28px;border-radius:6px;border:1px solid #1B2B35;background:#0A1117;
+  display:flex;align-items:center;justify-content:center;color:#7E94A2;}
+.winbtn svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.4;}
 
-/* ---------- 卡片底座 ---------- */
+/* ============ 菜单栏 34px（设置入口在这里） ============ */
+.menubar{position:absolute;left:84px;top:68px;width:1430px;height:34px;z-index:24;
+  background:rgba(8,13,19,.92);border-bottom:1px solid #16242E;display:flex;align-items:center;padding:0 24px;gap:2px;}
+.menu-item{position:relative;height:34px;padding:0 14px;display:flex;align-items:center;
+  font-size:12px;letter-spacing:.4px;color:#9FB2BE;white-space:nowrap;}
+.menu-item .acc{font-family:var(--mono);font-size:9px;color:#4F6270;margin-left:3px;letter-spacing:0;}
+.menu-item.open{color:#C9FCF4;background:linear-gradient(180deg, rgba(58,224,207,0), rgba(58,224,207,.075));
+  box-shadow:inset 0 -2px 0 var(--accent);}
+.menu-item.open .acc{color:#8FE3D8;}
+.mb-hint{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:1.1px;color:#3E5360;white-space:nowrap;}
+.menu-drop{display:none;position:absolute;left:0;top:34px;z-index:70;width:344px;padding:0;border-radius:8px;border:1px solid #29404D;
+  background:linear-gradient(180deg,#0F1A24 0%,#0A131B 100%);box-shadow:0 22px 54px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;}
+.menu-item.open .menu-drop{display:block;}
+.menu-drop.view{width:302px;}
+.menu-drop.file{width:282px;}
+.menu-drop.help{width:240px;}
+.md-head{height:28px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:9px;letter-spacing:1.6px;color:#5C8490;background:rgba(58,224,207,.05);border-bottom:1px solid var(--hairline);text-transform:uppercase;}
+.mdi{height:40px;padding:0 12px;display:flex;align-items:center;gap:10px;border-left:2px solid transparent;white-space:nowrap;}
+.mdi.hover{background:rgba(58,224,207,.07);border-left-color:var(--accent);}
+.mdi .ic{flex:none;width:24px;height:24px;border-radius:5px;border:1px solid #22343D;background:#0A1117;display:flex;align-items:center;justify-content:center;color:#8FE3D8;}
+.mdi .ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.mdi .lab{font-size:13px;font-weight:600;letter-spacing:.2px;color:#DCEAF2;}
+.mdi.hover .lab{color:#C9FCF4;}
+.mdi .sub{margin-left:auto;font-size:12px;color:#6E8592;}
+.mdi .chk{margin-left:auto;font-size:12px;font-weight:600;color:#8FE3D8;}
+.mdi .key{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:#6E8592;}
+.msep{height:1px;background:var(--hairline);margin:4px 10px;}
+
+/* ============ 卡片底座（对照 LG 参数设置） ============ */
 .card{position:absolute;border-radius:12px;border:1px solid var(--border);
   background:linear-gradient(180deg,var(--surface-top) 0%,var(--surface-bottom) 100%);
   box-shadow:0 18px 40px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.025);
   overflow:hidden;
 }
-.card-edge{position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg, rgba(58,224,207,.35), rgba(58,224,207,0) 42%);}
-.card-head{position:absolute;left:20px;right:20px;top:0;height:56px;display:flex;align-items:center;gap:10px;}
-.card-head .bar{width:4px;height:20px;border-radius:2px;background:rgba(58,224,207,.86);box-shadow:0 0 12px rgba(58,224,207,.32);}
-.ctitle{font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text);line-height:20px;}
-.cmeta{margin-left:auto;font-size:12px;letter-spacing:.2px;color:var(--text3);white-space:nowrap;}
+.card-edge{position:absolute;left:14px;right:14px;top:0;height:1px;
+  background:linear-gradient(90deg, rgba(58,224,207,.55) 0%, rgba(58,224,207,.12) 34%, rgba(58,224,207,0) 66%);}
+.card-head{position:absolute;left:20px;right:20px;top:0;height:56px;display:flex;align-items:center;}
+.card-head .bar{flex:none;width:3px;height:22px;margin-right:11px;
+  background:linear-gradient(180deg,var(--accent),rgba(58,224,207,.35));box-shadow:0 0 10px rgba(58,224,207,.42);}
+.ch-txt{min-width:0;}
+.ctitle{font-size:16px;font-weight:700;letter-spacing:.6px;line-height:22px;color:var(--text);white-space:nowrap;}
+.csub{margin-top:2px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;line-height:11px;color:#5C8490;white-space:nowrap;}
+.ch-right{margin-left:auto;text-align:right;white-space:nowrap;}
+.ch-right b{display:block;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:1.4px;color:#5A7382;line-height:13px;}
+.ch-right span{display:block;margin-top:3px;font-family:var(--mono);font-size:8.5px;letter-spacing:1.1px;color:#3E5360;line-height:10px;}
 .hairline{position:absolute;left:20px;right:20px;top:56px;height:1px;background:var(--hairline);}
 
-/* ---------- 设备状态卡 ---------- */
-.status-card{left:24px;top:80px;width:380px;height:344px;}
-.status-list{position:absolute;left:20px;top:70px;width:340px;display:flex;flex-direction:column;gap:12px;}
-.status-tile{position:relative;height:78px;border-radius:9px;border:1px solid var(--hairline);
-  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);
-  display:flex;align-items:center;gap:14px;padding:0 16px;overflow:hidden;
-}
-.status-tile::after{content:"";position:absolute;right:0;top:0;width:1px;height:100%;background:linear-gradient(180deg, rgba(58,224,207,.16), rgba(58,224,207,0));}
-.ring{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(58,224,207,.34);
-  background:radial-gradient(circle at 50% 50%, rgba(58,224,207,.10), rgba(58,224,207,.02) 70%);
-  box-shadow:0 0 16px rgba(58,224,207,.10), inset 0 0 8px rgba(58,224,207,.08);
-  display:flex;align-items:center;justify-content:center;
-}
-.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(58,224,207,.32);}
-.ring i{display:block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(58,224,207,.7);}
-.slabel{font-size:12px;letter-spacing:.2px;color:var(--text3);line-height:16px;}
-.sval{margin-top:2px;font-size:19px;font-weight:700;letter-spacing:.5px;line-height:26px;color:var(--accent-pale);}
-.stag{margin-left:auto;font-size:12px;letter-spacing:.2px;color:#77BDB3;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.a1{left:108px;top:116px;width:312px;height:372px;}
+.a2{left:108px;top:502px;width:312px;height:246px;}
+.b1{left:434px;top:116px;width:524px;height:426px;}
+.b2{left:434px;top:556px;width:524px;height:192px;}
+.c1{left:972px;top:116px;width:518px;height:398px;}
+.c2{left:972px;top:528px;width:518px;height:220px;}
+
+/* ============ 设备状态卡 ============ */
+.st-list{position:absolute;left:20px;top:66px;width:272px;display:flex;flex-direction:column;gap:10px;}
+.st-item{position:relative;height:86px;border-radius:8px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);display:flex;align-items:center;gap:12px;padding:0 14px;overflow:hidden;}
+.st-item::before{content:"";position:absolute;left:0;top:14px;width:2px;height:58px;border-radius:0 1px 1px 0;
+  background:linear-gradient(180deg,rgba(58,224,207,.85),rgba(58,224,207,.18));}
+.s-ring{position:relative;flex:none;width:34px;height:34px;border-radius:50%;
+  border:1.5px solid rgba(58,224,207,.52);
+  background:radial-gradient(circle at 50% 50%, rgba(58,224,207,.10), rgba(58,224,207,.015) 70%);
+  box-shadow:0 0 18px rgba(58,224,207,.12), inset 0 0 9px rgba(58,224,207,.08);
+  display:flex;align-items:center;justify-content:center;}
+.s-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed rgba(58,224,207,.34);}
+.s-ring i{display:block;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 11px rgba(58,224,207,.75);}
+.s-txt{min-width:0;}
+.slabel{font-size:12px;letter-spacing:.2px;line-height:15px;color:var(--text3);white-space:nowrap;}
+.slabel b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:6px;}
+.sval{margin-top:3px;font-size:17px;font-weight:700;letter-spacing:.6px;line-height:23px;color:var(--accent-pale);white-space:nowrap;}
+.stag{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;color:#77BDB3;white-space:nowrap;}
 .stag i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(119,189,179,.85);}
-.status-tile.off{border-color:#15232C;background:linear-gradient(180deg,#081017 0%,#070D13 100%);}
-.status-tile.off::after{display:none;}
-.status-tile.off .ring{border-color:rgba(110,133,146,.32);background:rgba(110,133,146,.04);box-shadow:none;}
-.status-tile.off .ring::before{border-color:rgba(110,133,146,.20);}
-.status-tile.off .ring i{background:#5E7383;box-shadow:none;}
-.status-tile.off .sval{color:#74899A;}
-.status-tile.off .slabel{color:#586E7B;}
+.st-item.off::before{display:none;}
+.st-item.off{border-color:#15232C;background:linear-gradient(180deg,#081017 0%,#070D13 100%);}
+.st-item.off .s-ring{border-color:rgba(110,133,146,.32);background:rgba(110,133,146,.04);box-shadow:none;}
+.st-item.off .s-ring::before{border-color:rgba(110,133,146,.20);}
+.st-item.off .s-ring i{background:#5E7383;box-shadow:none;}
+.st-item.off .sval{color:#74899A;}
+.st-item.off .slabel{color:#586E7B;}
+.card-meta{position:absolute;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:#4F6270;white-space:nowrap;}
 
-/* ---------- 操作说明卡 ---------- */
-.guide-card{left:24px;top:440px;width:380px;height:356px;}
-.steps{position:absolute;left:20px;top:70px;width:340px;display:flex;flex-direction:column;gap:10px;}
-.steps::before{content:"";position:absolute;left:13px;top:30px;height:88px;width:1px;
-  background:linear-gradient(180deg, rgba(58,224,207,.36), rgba(58,224,207,.06));}
-.step{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:40px;}
-.step-no{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid rgba(58,224,207,.28);
-  background:rgba(58,224,207,.065);color:var(--accent-pale);
-  font-family:var(--num);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;
-}
-.step-t{font-size:13px;font-weight:600;letter-spacing:.2px;line-height:18px;color:#D6E3EC;}
-.step-d{margin-top:1px;font-size:12px;line-height:17px;color:var(--text3);}
-.safety{position:absolute;left:20px;top:224px;width:340px;height:36px;border-radius:8px;
-  border:1px solid rgba(245,181,76,.24);background:rgba(245,181,76,.055);
-  display:flex;align-items:center;gap:8px;padding:0 11px;color:#EBC98E;font-size:12px;letter-spacing:.1px;
-}
+/* ============ 操作说明卡 ============ */
+.guide-steps{position:absolute;left:20px;top:64px;width:272px;display:flex;flex-direction:column;gap:6px;}
+.gstep{display:flex;align-items:flex-start;gap:10px;height:36px;}
+.gnum{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid rgba(58,224,207,.28);background:rgba(58,224,207,.06);
+  font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent-pale);display:flex;align-items:center;justify-content:center;}
+.gt{font-size:13px;font-weight:600;letter-spacing:.2px;line-height:17px;color:#D6E3EC;white-space:nowrap;}
+.gd{margin-top:1px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
+.safety{position:absolute;left:20px;top:190px;width:272px;height:38px;border-radius:8px;
+  border:1px solid rgba(245,181,76,.28);background:rgba(245,181,76,.055);
+  display:flex;align-items:center;gap:8px;padding:0 10px;color:#FBE2AE;font-size:12px;letter-spacing:.1px;white-space:nowrap;}
 .safety svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
-.kv-list{position:absolute;left:20px;top:274px;width:340px;display:flex;flex-direction:column;gap:2px;}
-.kv{display:flex;align-items:center;justify-content:space-between;height:18px;}
-.kv .k{font-size:12px;color:var(--text4);letter-spacing:.2px;}
-.kv .v{font-family:var(--num);font-size:12px;letter-spacing:.3px;color:#92A6B4;}
 
-/* ---------- 参数卡 ---------- */
-.param-card{left:424px;width:1066px;}
-.motion-card{top:80px;height:348px;}
-.device-card{top:444px;height:352px;}
-.col-head{position:absolute;left:20px;right:20px;top:56px;height:26px;display:grid;align-items:center;
-  grid-template-columns:270px 220px 32px 334px 1fr;column-gap:8px;padding:0 12px 0 14px;
-}
-.col-head span{font-size:12px;letter-spacing:.2px;color:var(--text4);}
-.rows{position:absolute;left:20px;right:20px;top:84px;display:flex;flex-direction:column;}
-.prow{position:relative;display:grid;align-items:center;height:74px;
-  grid-template-columns:270px 220px 32px 334px 1fr;column-gap:8px;padding:0 12px 0 14px;
-  border-radius:8px;
-}
-.prow + .prow{margin-top:4px;}
-.prow::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--hairline-soft);}
-.prow:last-child::after{display:none;}
-.prow::before{content:"";position:absolute;left:0;top:13px;width:2px;height:48px;border-radius:2px;background:transparent;}
-.prow.dirty{background:rgba(245,181,76,.038);}
-.prow.dirty::before{background:var(--warning);box-shadow:0 0 8px rgba(245,181,76,.45);}
-.prow.unsynced{background:rgba(245,181,76,.038);}
-.prow.unsynced::before{background:var(--warning);box-shadow:0 0 8px rgba(245,181,76,.45);}
-.prow.success{background:rgba(74,222,128,.032);}
-.prow.success::before{background:var(--success);box-shadow:0 0 8px rgba(74,222,128,.35);}
-.prow.failed{background:rgba(248,113,113,.036);}
-.prow.failed::before{background:var(--danger);box-shadow:0 0 8px rgba(248,113,113,.42);}
+/* ============ 参数行（对照 LG 参数设置） ============ */
+.col-head,.prow{display:grid;grid-template-columns:24px 1fr 100px 12px 112px 92px;column-gap:7px;align-items:center;padding:0 10px;}
+.col-head{position:absolute;left:20px;right:20px;top:58px;height:22px;}
+.col-head span{font-size:12px;color:#586674;white-space:nowrap;}
+.col-head span b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:5px;}
+.col-head .r{text-align:right;}
+.rows{position:absolute;left:20px;right:20px;top:86px;display:flex;flex-direction:column;gap:10px;}
+.prow{position:relative;height:96px;border-radius:8px;}
+.prow + .prow::before{content:"";position:absolute;left:0;right:0;top:-5px;height:1px;background:rgba(26,39,50,.55);}
+.prow::after{content:"";position:absolute;left:0;top:14px;width:2px;height:68px;border-radius:1px;background:transparent;}
+.prow.dirty{background:rgba(245,181,76,.045);}
+.prow.dirty::after{background:var(--warning);box-shadow:0 0 9px rgba(245,181,76,.45);}
+.prow.unsynced{background:rgba(245,181,76,.045);}
+.prow.unsynced::after{background:var(--warning);box-shadow:0 0 9px rgba(245,181,76,.45);}
+.prow.success{background:rgba(74,222,128,.035);}
+.prow.success::after{background:var(--success);box-shadow:0 0 9px rgba(74,222,128,.35);}
+.prow.failed{background:rgba(248,113,113,.045);}
+.prow.failed::after{background:var(--danger);box-shadow:0 0 9px rgba(248,113,113,.42);}
+.pnum{width:24px;height:24px;border-radius:5px;border:1px solid #22343D;background:#0A1117;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2px;color:#7C93A2;display:flex;align-items:center;justify-content:center;}
+.prow.dirty .pnum,.prow.unsynced .pnum{border-color:rgba(245,181,76,.42);color:#FBE2AE;}
+.prow.success .pnum{border-color:rgba(74,222,128,.36);color:#C8F7D8;}
+.prow.failed .pnum{border-color:rgba(248,113,113,.45);color:#FFD1D1;}
 .plabel{min-width:0;}
-.plabel .ptitle{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:20px;color:#E1ECF3;}
-.plabel .psub{margin-top:3px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;}
+.plabel .ptitle{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:20px;color:#E1ECF3;white-space:nowrap;}
+.plabel .psub{margin-top:3px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .prow.failed .psub{color:#F5B8B8;}
-.prow.unsynced .psub{color:#EBC98E;}
-.cur{height:46px;border-radius:8px;border:1px solid var(--hairline);
-  background:linear-gradient(180deg,#081017,#070D13);
-  display:flex;align-items:baseline;justify-content:flex-end;padding:0 14px;line-height:41px;overflow:hidden;
-}
+.prow.unsynced .psub{color:#FBE2AE;}
+.cur{height:48px;border-radius:8px;border:1px solid #16242E;
+  background:linear-gradient(180deg,#060B10 0%,#05090D 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.022), inset 0 0 24px rgba(0,0,0,.38);
+  display:flex;align-items:center;justify-content:flex-end;padding:0 9px;overflow:hidden;}
 .cur.txt{justify-content:flex-start;}
-.cur .cv{font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;white-space:nowrap;}
-.cur .unit{margin-left:6px;font-family:var(--num);font-size:12px;color:var(--text3);letter-spacing:.2px;}
-.arrow{display:flex;align-items:center;justify-content:center;color:#3C5664;font-size:16px;font-family:var(--num);}
-.newbox{height:46px;border-radius:8px;border:1px solid var(--control-line);
-  background:linear-gradient(180deg,#0B131A,#091017);
-  display:flex;align-items:center;padding:0 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
-}
+.cur .cv{font-family:var(--num);font-size:20px;line-height:1;font-weight:600;letter-spacing:.7px;color:#DCEAF2;white-space:nowrap;}
+.cur .unit{margin-left:4px;margin-top:4px;font-family:var(--num);font-size:11px;line-height:1;color:var(--text3);}
+.arrow{display:flex;align-items:center;justify-content:center;color:#3C5664;font-size:13px;font-family:var(--num);}
+.newbox{height:48px;border-radius:8px;border:1px solid var(--control-line);
+  background:linear-gradient(180deg,#0B131A 0%,#091017 100%);
+  display:flex;align-items:center;padding:0 9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.02);}
 .newbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;
-  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.8px;color:var(--text);text-align:right;
-}
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.7px;color:var(--text);text-align:right;}
 .prow.txt-row .newbox input{text-align:left;}
-.newbox input::placeholder{color:#455966;}
-.newbox .unit{flex:none;margin-left:6px;font-family:var(--num);font-size:12px;color:var(--text3);}
+.newbox input::placeholder{color:#3E5360;}
+.newbox .unit{flex:none;margin-left:4px;font-family:var(--num);font-size:11px;color:var(--text3);}
 .newbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px rgba(58,224,207,.14), inset 0 1px 0 rgba(255,255,255,.02);}
-.prow.dirty .newbox,.prow.unsynced .newbox{border-color:rgba(245,181,76,.56);box-shadow:0 0 0 2px rgba(245,181,76,.09);}
-.prow.dirty .newbox input,.prow.unsynced .newbox input{color:#FBE1B7;}
+.prow.dirty .newbox,.prow.unsynced .newbox{border-color:rgba(245,181,76,.55);box-shadow:0 0 0 2px rgba(245,181,76,.10);}
+.prow.dirty .newbox input,.prow.unsynced .newbox input{color:#FBE2AE;}
 .prow.success .newbox{border-color:rgba(74,222,128,.42);}
-.prow.failed .newbox{border-color:rgba(248,113,113,.56);box-shadow:0 0 0 2px rgba(248,113,113,.09);}
-.prow.failed .newbox input{color:#FECACA;}
-.row-chip{justify-self:end;height:26px;padding:0 9px;border-radius:13px;border:1px solid rgba(58,224,207,.18);
-  background:rgba(58,224,207,.045);display:inline-flex;align-items:center;gap:5px;
-  font-size:12px;letter-spacing:.2px;color:#77BDB3;white-space:nowrap;
-}
-.row-chip svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
-.prow.dirty .row-chip,.prow.unsynced .row-chip{border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.075);color:#F4D69C;}
-.prow.success .row-chip{border-color:rgba(74,222,128,.34);background:rgba(74,222,128,.06);color:#A7F3C4;}
-.prow.failed .row-chip{border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);color:#FBC4C4;}
-.prow.off .cur{border-color:#16242E;background:#070D12;}
-.prow.off .cur .cv,.prow.off .newbox input{color:#4E6370;}
+.prow.failed .newbox{border-color:rgba(248,113,113,.55);box-shadow:0 0 0 2px rgba(248,113,113,.10);}
+.prow.failed .newbox input{color:#FFD1D1;}
+.row-chip{justify-self:end;height:24px;padding:0 8px;border-radius:12px;border:1px solid rgba(58,224,207,.18);
+  background:rgba(58,224,207,.045);display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;letter-spacing:.1px;color:#77BDB3;white-space:nowrap;}
+.row-chip svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.prow.dirty .row-chip,.prow.unsynced .row-chip{border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.075);color:#FBE2AE;}
+.prow.success .row-chip{border-color:rgba(74,222,128,.34);background:rgba(74,222,128,.06);color:#C8F7D8;}
+.prow.failed .row-chip{border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);color:#FFD1D1;}
+.prow.off .cur{border-color:#16242E;background:#070C11;}
+.prow.off .cur .cv,.prow.off .newbox input{color:#425662;}
 .prow.off .newbox{border-color:#1B2A34;background:#0A1016;}
 .prow.off .row-chip{border-color:rgba(110,133,146,.20);background:rgba(110,133,146,.04);color:#63798A;}
 .prow.off .psub{color:#4F6270;}
-.card-foot-note{position:absolute;left:34px;bottom:12px;font-size:12px;letter-spacing:.1px;color:var(--text4);}
-.device-card .rows{top:88px;gap:6px;}
-.device-card .prow{height:96px;}
-.device-card .cur{height:50px;line-height:45px;}
-.device-card .newbox{height:50px;}
-.device-card .cur .cv{font-size:22px;letter-spacing:1px;}
-.device-card .prow::before{top:22px;height:52px;}
+.prow.off .pnum{border-color:#1B2A34;color:#4F6270;}
+.card-foot-note{position:absolute;left:30px;bottom:12px;font-size:12px;line-height:16px;letter-spacing:.1px;color:#4F6270;white-space:nowrap;}
 
-/* ---------- 底栏 ---------- */
-.actionbar{position:absolute;left:0;right:0;bottom:0;height:64px;
-  background:linear-gradient(180deg,#070D13 0%,#060A0F 100%);
-  border-top:1px solid rgba(58,224,207,.10);z-index:20;
-}
-.actionbar::before{content:"";position:absolute;left:24px;right:24px;top:0;height:1px;
-  background:linear-gradient(90deg, rgba(58,224,207,.28), rgba(58,224,207,0) 36%);}
-.foot-left{position:absolute;left:24px;top:12px;height:40px;display:flex;align-items:center;gap:11px;}
+/* 设备信息卡（更紧凑） */
+.b2 .col-head{top:56px;height:18px;}
+.b2 .rows{top:80px;gap:6px;}
+.b2 .prow{height:48px;}
+.b2 .prow + .prow::before{top:-3px;}
+.b2 .prow::after{top:6px;height:36px;}
+.b2 .pnum{width:22px;height:22px;font-size:9.5px;}
+.b2 .plabel .ptitle{font-size:13px;line-height:18px;}
+.b2 .plabel .psub{margin-top:1px;font-size:12px;line-height:15px;}
+.b2 .cur{height:40px;}
+.b2 .newbox{height:40px;}
+.b2 .cur .cv{font-size:18px;letter-spacing:.5px;}
+.b2 .newbox input{font-size:18px;letter-spacing:.5px;}
+
+/* ============ 运行日志卡 ============ */
+.log-tools{position:absolute;left:20px;right:20px;top:62px;height:24px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.lf{height:22px;padding:0 8px;border-radius:11px;border:1px solid #1B2B35;background:#0A1117;
+  font-size:12px;color:var(--text3);display:inline-flex;align-items:center;}
+.lf.on{border-color:rgba(58,224,207,.34);background:rgba(58,224,207,.09);color:#C9FCF4;font-weight:600;}
+.log-sp{flex:1;}
+.lg-act{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
+.lg-act svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.log-list{position:absolute;left:20px;right:20px;top:92px;display:flex;flex-direction:column;}
+.log-row{display:grid;grid-template-columns:84px 34px 1fr;align-items:center;column-gap:8px;height:26px;padding:0 2px;white-space:nowrap;}
+.log-row + .log-row{border-top:1px solid rgba(20,31,40,.55);}
+.lg-time{font-family:var(--mono);font-size:10.5px;letter-spacing:.1px;color:#5A7180;}
+.lg-tag{width:34px;height:18px;border-radius:4px;border:1px solid #22323D;background:#0C151C;
+  font-size:12px;line-height:16px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.1px;color:#93A6B4;}
+.lg-tag.comm{color:#8FB8C8;}
+.lg-tag.rd{color:#9BC8B4;}
+.lg-tag.wr{color:#8FE3D8;border-color:rgba(58,224,207,.24);background:rgba(58,224,207,.05);}
+.lg-tag.warn{color:#FBE2AE;border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.08);}
+.lg-tag.err{color:#FFD1D1;border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);}
+.lg-msg{font-size:12px;line-height:18px;letter-spacing:.1px;color:#B7C7D3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-row.warn .lg-msg{color:#FBE2AE;}
+.log-row.err .lg-msg{color:#F5B8B8;}
+.log-meta{position:absolute;left:20px;right:20px;top:360px;height:16px;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:#4F6270;white-space:nowrap;}
+.log-meta .live{display:inline-flex;align-items:center;gap:5px;color:#B7F7CC;font-weight:600;}
+.log-meta .live i{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 6px rgba(74,222,128,.6);}
+
+/* ============ 连接与校验卡 ============ */
+.lk-strip{position:absolute;left:20px;right:20px;top:66px;height:54px;display:flex;align-items:center;gap:8px;}
+.lk-node{flex:1;min-width:0;height:54px;border-radius:8px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);padding:6px 12px;overflow:hidden;}
+.lk-node .k{font-size:12px;line-height:14px;color:var(--text3);white-space:nowrap;}
+.lk-node .k b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:5px;}
+.lk-node .v{margin-top:3px;font-family:var(--num);font-size:16px;font-weight:600;letter-spacing:.4px;line-height:22px;color:#DCEAF2;white-space:nowrap;}
+.lk-arrow{flex:none;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#3B6870;}
+.lk-arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.lk-strip.ok .lk-node{border-color:rgba(58,224,207,.20);}
+.lk-strip.ok .lk-node .k::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--success);box-shadow:0 0 6px rgba(74,222,128,.6);}
+.lk-strip.warn .lk-node:first-child{border-color:rgba(245,181,76,.34);background:linear-gradient(180deg,#12130F 0%,#090F13 100%);}
+.lk-strip.warn .lk-node:first-child .v{color:#FBE2AE;}
+.lk-strip.warn .lk-node:first-child .k::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--warning);box-shadow:0 0 6px rgba(245,181,76,.55);}
+.lk-strip.warn .lk-arrow{color:#C9973F;}
+.lk-strip.off .lk-node{border-color:#17252E;background:#070D12;}
+.lk-strip.off .lk-node .v{color:#9FB2BE;}
+.lk-strip.off .lk-arrow{color:#3E4F5B;}
+.lk-metrics{position:absolute;left:20px;right:20px;top:132px;height:50px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;column-gap:8px;}
+.lk-m{min-width:0;}
+.lk-m .ml{font-size:12px;line-height:15px;color:var(--text3);white-space:nowrap;}
+.lk-m .ml b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:4px;}
+.lk-m .mv{margin-top:4px;font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.4px;line-height:22px;color:#DCEAF2;white-space:nowrap;}
+.lk-m .mv .u{margin-left:3px;font-family:var(--num);font-size:10px;font-weight:400;color:var(--text3);}
+.lk-meta{position:absolute;left:20px;right:20px;top:190px;height:16px;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:9px;letter-spacing:.9px;color:#4F6270;white-space:nowrap;}
+
+/* ============ 操作栏 + 页脚 ============ */
+.actionbar{position:absolute;left:108px;top:758px;width:1382px;height:54px;border:1px solid var(--hairline);border-radius:10px;
+  background:rgba(7,12,17,.55);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:22;}
+.ab-left{display:flex;align-items:center;gap:11px;min-width:0;}
 .foot-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(58,224,207,.65);flex:none;}
 .foot-dot[data-tone="success"]{background:var(--success);box-shadow:0 0 10px rgba(74,222,128,.60);}
 .foot-dot[data-tone="warn"]{background:var(--warning);box-shadow:0 0 10px rgba(245,181,76,.55);}
 .foot-dot[data-tone="danger"]{background:var(--danger);box-shadow:0 0 10px rgba(248,113,113,.55);}
 .foot-dot[data-tone="off"]{background:#63798A;box-shadow:none;}
-.foot-title{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:19px;color:#DCEAF2;}
-.foot-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;}
-.foot-right{position:absolute;right:24px;top:12px;height:40px;display:flex;align-items:center;gap:10px;}
-.btn{height:40px;padding:0 20px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  font-size:13px;font-weight:600;letter-spacing:.3px;white-space:nowrap;
-}
-.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.btn-ghost{border:1px solid var(--control-line);background:#0A1117;color:#9EB1BE;}
-.btn-ghost.disabled{color:#475B68;border-color:#16242E;background:#080E13;}
-.btn-ghost.accent{color:#8FE3D8;border-color:rgba(58,224,207,.32);}
-.btn-primary{border:1px solid rgba(58,224,207,.55);background:linear-gradient(180deg,#123E3C,#0F3231);color:#C9FCF4;
-  box-shadow:0 0 20px rgba(58,224,207,.10), inset 0 1px 0 rgba(255,255,255,.06);}
-.btn-primary.disabled{border-color:#1B2C35;background:#0A1218;color:#4C6270;box-shadow:none;}
-.btn-primary.success{border-color:rgba(74,222,128,.45);background:linear-gradient(180deg,#123426,#0E2A20);color:#B7F7CC;box-shadow:none;}
-.btn-primary.reconnect{border-color:rgba(58,224,207,.55);background:linear-gradient(180deg,#123E3C,#0F3231);color:#C9FCF4;}
+.foot-title{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:18px;color:#E8F0F6;white-space:nowrap;}
+.foot-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.1px;white-space:nowrap;}
+.ab-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.abtn{height:36px;padding:0 18px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;font-weight:600;letter-spacing:.4px;white-space:nowrap;}
+.abtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.abtn.ghost{border:1px solid var(--control-line);background:rgba(10,17,23,.7);color:#9EB1BE;}
+.abtn.ghost.disabled{color:#42576A;border-color:#16242E;background:#080E13;}
+.abtn.ghost.accent{border-color:rgba(58,224,207,.32);color:#8FE3D8;}
+.abtn.primary{border:1px solid rgba(58,224,207,.50);background:linear-gradient(180deg, rgba(58,224,207,.20) 0%, rgba(58,224,207,.10) 100%);
+  color:#C9FCF4;box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.25);}
+.abtn.primary.disabled{border-color:#1B2C35;background:#0A1218;color:#4C6270;box-shadow:none;}
+.abtn.primary.success{border-color:rgba(74,222,128,.40);background:rgba(74,222,128,.12);color:#C8F7D8;box-shadow:none;}
+.footer-line{position:absolute;left:108px;top:824px;width:1382px;height:16px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:#4F6270;white-space:nowrap;}
+.footer-line .fl-c,.footer-line .fl-r{font-family:var(--mono);font-size:9px;letter-spacing:1.2px;color:#3E5360;}
 
-/* ---------- 模态底座 ---------- */
-.overlay{position:absolute;inset:0;background:rgba(3,7,10,.72);backdrop-filter:blur(2.5px);z-index:50;display:none;}
+/* ============ 模态层 ============ */
+.overlay{position:absolute;inset:0;background:rgba(3,7,10,.74);backdrop-filter:blur(2.5px);z-index:200;display:none;}
 .overlay.show{display:block;}
-.modal{position:absolute;border-radius:14px;border:1px solid #29404D;
-  background:linear-gradient(180deg,#101B25 0%,#0B131B 100%);
-  box-shadow:0 28px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden;
-}
-.modal::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;
-  background:linear-gradient(90deg, rgba(58,224,207,.5), rgba(58,224,207,0) 55%);}
-.m-head{position:absolute;left:28px;right:28px;top:24px;display:flex;align-items:center;gap:12px;}
-.m-ic{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(58,224,207,.45);background:rgba(58,224,207,.08);
-  display:flex;align-items:center;justify-content:center;color:#8FE3D8;font-family:var(--num);font-size:13px;font-weight:700;}
-.m-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.m-ic.warn{border-color:rgba(245,181,76,.45);background:rgba(245,181,76,.08);color:#F4D69C;}
-.m-ic.danger{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#FBC4C4;}
-.m-title{font-size:18px;font-weight:700;letter-spacing:.5px;line-height:24px;color:var(--text);}
-.m-sub{margin-top:3px;font-size:12px;line-height:16px;color:var(--text3);}
-.m-close{margin-left:auto;color:#718795;font-size:14px;line-height:20px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
-.m-hair{position:absolute;left:28px;right:28px;top:84px;height:1px;background:var(--hairline);}
-.modal .btn{height:38px;padding:0 18px;}
-.m-foot{position:absolute;left:28px;right:28px;bottom:22px;height:40px;display:flex;align-items:center;gap:10px;}
-.m-foot .btns{margin-left:auto;display:flex;gap:10px;}
+.mw{--tone:var(--accent);--tone-rgb:58,224,207;--tone-pale:#C9FCF4;position:absolute;border:1px solid #1E2E38;border-radius:14px;overflow:hidden;
+  background:linear-gradient(155deg,#0E1922 0%,#0A131B 52%,#070D14 100%);
+  box-shadow:0 30px 90px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.06);}
+.mw.tone-warning{--tone:#F5B54C;--tone-rgb:245,181,76;--tone-pale:#FBE2AE;}
+.mw.tone-danger{--tone:#F87171;--tone-rgb:248,113,113;--tone-pale:#FFD1D1;}
+.mw.tone-success{--tone:#4ADE80;--tone-rgb:74,222,128;--tone-pale:#C8F7D8;}
+.mw-glow{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(560px 340px at -30px -80px, rgba(var(--tone-rgb),.10) 0%, rgba(var(--tone-rgb),0) 68%),
+    radial-gradient(460px 320px at 104% 108%, rgba(74,110,206,.05) 0%, rgba(74,110,206,0) 70%);}
+.mw-br{position:absolute;width:14px;height:14px;border:0 solid rgba(var(--tone-rgb),.24);}
+.mw-br.tl{left:8px;top:8px;border-left-width:1px;border-top-width:1px;}
+.mw-br.tr{right:8px;top:8px;border-right-width:1px;border-top-width:1px;}
+.mw-br.bl{left:8px;bottom:8px;border-left-width:1px;border-bottom-width:1px;}
+.mw-br.br{right:8px;bottom:8px;border-right-width:1px;border-bottom-width:1px;}
+.mw-rail{position:absolute;left:0;top:0;width:92px;height:100%;background:linear-gradient(180deg,#0B151E 0%,#081018 100%);border-right:1px solid #1A2732;}
+.mw-edge{position:absolute;left:0;top:0;width:4px;height:100%;background:var(--tone);}
+.mw-edge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg, rgba(4,7,11,0) 0 23px, rgba(4,7,11,.62) 23px 24px);}
+.mw-ticks{position:absolute;right:0;top:0;width:5px;height:100%;background:repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 31px, rgba(255,255,255,.055) 31px 32px);}
+.mw-glyph{position:absolute;left:14px;top:26px;width:64px;height:64px;color:var(--tone);}
+.mw-glyph .rg{fill:var(--tone);opacity:.08;}
+.mw-glyph .ro{fill:none;stroke:var(--tone);stroke-width:1.6;opacity:.88;}
+.mw-glyph .ri{fill:none;stroke:var(--tone);stroke-width:1;opacity:.34;}
+.mw-glyph .rt{fill:none;stroke:var(--tone);stroke-width:4;opacity:.55;stroke-dasharray:1.4 9.8;}
+.mw-glyph .rc{fill:none;stroke:var(--tone);stroke-width:1;opacity:.30;}
+.mw-glyph .sy{fill:none;stroke:var(--tone);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.96;}
+.mw-glyph .sd{fill:var(--tone);opacity:.96;}
+.mw-meta{position:absolute;left:14px;top:106px;width:68px;}
+.mw-kicker{font-family:var(--mono);font-size:8.5px;letter-spacing:1.8px;color:var(--text-muted);white-space:nowrap;}
+.mw-code{margin-top:8px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.9px;color:var(--tone);white-space:nowrap;}
+.mw-name{margin-top:6px;font-size:12px;color:var(--text2);white-space:nowrap;}
+.mw-ack{position:absolute;left:12px;bottom:14px;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8.5px;letter-spacing:.2px;color:var(--text-muted);white-space:nowrap;}
+.mw-ack i{width:5px;height:5px;border-radius:50%;background:var(--tone);box-shadow:0 0 8px rgba(var(--tone-rgb),.5);flex:none;}
+.mw-body{position:absolute;left:92px;top:0;right:0;bottom:0;}
+.mw-title{position:absolute;left:28px;top:20px;font-size:22px;font-weight:700;letter-spacing:.4px;line-height:30px;color:var(--text);white-space:nowrap;}
+.mw-sub{position:absolute;left:29px;top:57px;font-family:var(--mono);font-size:9px;letter-spacing:2.2px;color:var(--text-muted);white-space:nowrap;}
+.mw-close{position:absolute;right:26px;top:20px;width:32px;height:32px;border:1px solid #1A2732;border-radius:8px;background:rgba(10,19,27,.6);
+  color:var(--text3);font-size:15px;line-height:30px;text-align:center;}
+.mw-ruler{position:absolute;left:28px;right:26px;top:88px;height:7px;
+  background:linear-gradient(90deg, rgba(var(--tone-rgb),.55) 0 40px, var(--hairline) 40px 100%);}
+.mw-ruler::after{content:"";position:absolute;left:0;top:1px;width:100%;height:6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 15px, rgba(255,255,255,.09) 15px 16px) left bottom / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, rgba(var(--tone-rgb),0) 0 79px, rgba(var(--tone-rgb),.34) 79px 80px) left bottom / 100% 7px no-repeat;}
+.mw-keys{position:absolute;left:28px;bottom:14px;height:42px;display:flex;align-items:center;gap:9px;color:var(--text-muted);font-size:12px;white-space:nowrap;}
+.mw-btns{position:absolute;right:26px;bottom:14px;display:flex;align-items:center;gap:10px;}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:22px;padding:0 6px;border:1px solid #26333F;border-radius:4px;
+  background:#0A131A;font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:var(--text3);}
+.ksep{width:1px;height:14px;background:var(--hairline);margin:0 3px;}
+.wbtn{height:40px;padding:0 18px;border:1px solid #22343F;border-radius:8px;background:rgba(10,17,23,.7);color:#9FB2BE;
+  font-size:12.5px;font-weight:600;letter-spacing:.4px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;}
+.wbtn.sm{height:34px;padding:0 12px;font-size:12px;}
+.wconfirm{height:40px;padding:0 22px;border:1px solid rgba(var(--tone-rgb),.40);border-radius:8px;
+  background:linear-gradient(180deg, rgba(var(--tone-rgb),.17) 0%, rgba(var(--tone-rgb),.10) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 10px 24px rgba(0,0,0,.28);
+  color:var(--tone-pale);font-size:12.5px;font-weight:700;letter-spacing:1px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;}
+.wconfirm.disabled{opacity:.45;border-color:#26333F;background:#0A131A;color:#556B78;box-shadow:none;}
+.wlink{font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
+.wres{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.wres i{width:6px;height:6px;border-radius:50%;display:block;flex:none;}
+.wres.ok{color:#B7F7CC;}
+.wres.ok i{background:var(--success);box-shadow:0 0 7px rgba(74,222,128,.6);}
+.wres.err{color:#FFD1D1;}
+.wres.err i{background:var(--danger);box-shadow:0 0 7px rgba(248,113,113,.55);}
+.m-panel{position:absolute;left:28px;right:26px;border:1px solid var(--hairline);border-radius:10px;
+  background:linear-gradient(180deg,#081018 0%,#060B11 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.025);}
+.m-panel::before{content:"";position:absolute;left:8px;top:8px;width:7px;height:7px;border-left:1px solid rgba(var(--tone-rgb),.25);border-top:1px solid rgba(var(--tone-rgb),.25);}
+.m-panel::after{content:"";position:absolute;right:8px;bottom:8px;width:7px;height:7px;border-right:1px solid rgba(var(--tone-rgb),.25);border-bottom:1px solid rgba(var(--tone-rgb),.25);}
+.mw-meta-row{position:absolute;left:28px;right:26px;height:48px;border-top:1px solid var(--hairline);display:grid;}
+.mw-meta-row .mm{padding:9px 0 0 14px;min-width:0;}
+.mw-meta-row .mm:first-child{padding-left:0;}
+.mw-meta-row .mm + .mm{border-left:1px solid var(--hairline);}
+.mw-meta-row .ml{display:block;font-size:12px;letter-spacing:.3px;color:var(--text-muted);white-space:nowrap;}
+.mw-meta-row .ml b{font-family:var(--mono);font-size:8.5px;letter-spacing:1.1px;font-weight:400;margin-left:4px;}
+.mw-meta-row .mv{display:block;margin-top:6px;font-size:12px;color:var(--text2);white-space:nowrap;}
+.mw-meta-row .mv.num{font-family:var(--mono);letter-spacing:.3px;color:#DCEAF2;}
+.mw-meta-row .mv.tone{color:var(--tone);font-family:var(--mono);font-weight:700;letter-spacing:.9px;}
 
-/* ---------- 确认写入弹窗 ---------- */
-.cf-table{position:absolute;left:28px;right:28px;top:102px;}
-.ct-head,.ct-row{display:grid;grid-template-columns:1fr 172px 172px;align-items:center;column-gap:12px;padding:0 14px;}
-.ct-head{height:26px;font-size:12px;color:var(--text4);letter-spacing:.2px;}
-.ct-row{height:56px;border-radius:8px;border:1px solid var(--hairline);background:rgba(8,16,22,.72);margin-top:8px;}
-.ct-row .name{font-size:13px;font-weight:600;color:#DCEAF2;}
-.ct-row .old{font-family:var(--num);font-size:18px;letter-spacing:.7px;color:#9FB2BE;}
-.ct-row .new{font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.7px;color:#FBE1B7;}
-.cf-note{position:absolute;left:28px;right:28px;top:216px;border-radius:8px;border:1px solid rgba(58,224,207,.16);
-  background:rgba(58,224,207,.035);padding:11px 14px;font-size:12px;line-height:18px;color:#9FB9BE;display:flex;gap:9px;}
-.cf-note svg{flex:none;width:15px;height:15px;margin-top:1px;stroke:#8FE3D8;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+/* 确认写入 / 运行中拒绝 */
+.cf-h,.cf-r{display:grid;grid-template-columns:1fr 168px 168px;align-items:center;column-gap:10px;padding:0 18px;}
+.cf-h{height:30px;font-size:12px;color:var(--text-muted);}
+.cf-r{height:58px;border-top:1px solid var(--hairline-soft);}
+.cf-r .nm{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;}
+.cf-r .old{font-family:var(--num);font-size:19px;letter-spacing:.6px;color:#9FB2BE;white-space:nowrap;}
+.cf-r .new{font-family:var(--num);font-size:19px;font-weight:600;letter-spacing:.6px;color:var(--tone-pale);white-space:nowrap;}
+.cf-n{height:42px;border-top:1px solid var(--hairline-soft);display:flex;align-items:center;padding:0 18px;font-size:12px;color:var(--text2);white-space:nowrap;}
+.rn-main{position:absolute;left:18px;top:16px;right:18px;font-size:16px;font-weight:700;line-height:24px;color:var(--tone-pale);white-space:nowrap;}
+.rn-sub{position:absolute;left:18px;top:50px;right:18px;font-size:12px;line-height:20px;color:var(--text2);white-space:nowrap;}
 
-/* ---------- 运行中拒绝写入弹窗 ---------- */
-.run-title{position:absolute;left:28px;right:28px;top:104px;font-size:16px;font-weight:700;line-height:24px;color:#FBD5D5;letter-spacing:.2px;}
-.run-desc{position:absolute;left:28px;right:28px;top:136px;font-size:12px;line-height:20px;color:var(--text3);}
+/* 恢复原网络确认 */
+.rst-row{display:flex;align-items:center;height:44px;padding:0 18px;gap:12px;}
+.rst-row + .rst-row{border-top:1px solid var(--hairline-soft);}
+.rst-row .rk{width:64px;flex:none;font-size:12px;color:var(--text-muted);white-space:nowrap;}
+.rst-row .rv{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rst-note{position:absolute;left:28px;right:26px;top:268px;font-size:12px;line-height:18px;color:var(--text2);white-space:nowrap;}
 
-/* ---------- 恢复原网络确认弹窗 ---------- */
-.rst-list{position:absolute;left:28px;right:28px;top:102px;border:1px solid var(--hairline);border-radius:9px;background:rgba(8,16,22,.72);padding:0 14px;}
-.rst-row{display:flex;align-items:center;height:46px;border-bottom:1px solid var(--hairline-soft);gap:14px;}
-.rst-row:last-child{border-bottom:0;}
-.rst-row .k{width:56px;flex:none;font-size:12px;color:var(--text3);}
-.rst-row .v{font-size:13px;font-weight:600;color:#DCEAF2;letter-spacing:.2px;}
-.rst-row .v.num{font-family:var(--num);font-size:15px;letter-spacing:.5px;}
-.rst-note{top:256px;}
-
-/* ---------- 本机网络设置弹窗 ---------- */
-.nm-body{position:absolute;left:28px;right:28px;top:100px;}
-.nm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.nm-tile{position:relative;height:92px;border-radius:9px;border:1px solid var(--hairline);
-  background:linear-gradient(180deg,#0A1219,#081016);padding:11px 16px;}
-.nm-tile.warn{border-color:rgba(245,181,76,.30);background:linear-gradient(180deg,#12130F,#090F13);}
-.nm-tile.ok{border-color:rgba(74,222,128,.30);background:linear-gradient(180deg,#0B1612,#081016);}
-.nm-cap{font-size:12px;line-height:16px;color:var(--text3);letter-spacing:.2px;}
-.nm-val{margin-top:3px;font-family:var(--num);font-size:22px;line-height:28px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;}
-.nm-sub{margin-top:5px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
-.nm-tag{position:absolute;right:12px;top:10px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;line-height:20px;
-  display:inline-flex;align-items:center;white-space:nowrap;
-  border:1px solid rgba(245,181,76,.40);background:rgba(245,181,76,.08);color:#F4D69C;}
-.nm-tag.ok{border-color:rgba(74,222,128,.36);background:rgba(74,222,128,.07);color:#A7F3C4;}
-.nm-tag.neu{border-color:rgba(58,224,207,.30);background:rgba(58,224,207,.06);color:#BDEFE8;}
-.nm-label{margin-top:14px;height:18px;font-size:12px;line-height:18px;color:var(--text3);letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;}
-.nm-lk{color:#8FE3D8;font-weight:600;}
-.nm-selwrap{position:relative;margin-top:6px;}
-.nm-sel{height:42px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;align-items:center;gap:10px;padding:0 14px;}
-.nm-sel .nm{font-size:13px;font-weight:600;color:#DCEAF2;white-space:nowrap;}
-.nm-sel .ds{font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.nm-sel .rt{margin-left:auto;font-size:12px;font-weight:600;color:#77BDB3;white-space:nowrap;}
-.nm-sel .cv{width:12px;height:12px;stroke:#7C93A2;stroke-width:1.6;fill:none;flex:none;}
+/* 本机网络设置（820×620） */
+.nm-tile{position:absolute;top:102px;width:330px;height:88px;border:1px solid var(--hairline);border-radius:9px;
+  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);padding:9px 14px;}
+.nm-tile.warn{border-color:rgba(245,181,76,.30);background:linear-gradient(180deg,#12130F 0%,#090F13 100%);}
+.nm-tile.ok{border-color:rgba(74,222,128,.30);background:linear-gradient(180deg,#0B1612 0%,#081016 100%);}
+.nm-cap{font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
+.nm-cap b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:var(--text-muted);margin-left:5px;}
+.nm-val{margin-top:3px;font-family:var(--num);font-size:22px;line-height:26px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;white-space:nowrap;}
+.nm-sub{margin-top:4px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
+.nm-tag{position:absolute;right:12px;top:9px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;line-height:20px;
+  border:1px solid rgba(245,181,76,.40);background:rgba(245,181,76,.08);color:var(--tone-pale);white-space:nowrap;}
+.nm-tag.ok{border-color:rgba(74,222,128,.36);background:rgba(74,222,128,.07);color:#C8F7D8;}
+.nm-tag.neu{border-color:rgba(58,224,207,.30);background:rgba(58,224,207,.06);color:#C9FCF4;}
+.nm-lrow{position:absolute;left:28px;right:28px;top:198px;height:18px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--text3);white-space:nowrap;}
+.nm-lrow b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:var(--text-muted);margin-left:5px;}
+.nm-sel{position:absolute;left:28px;right:28px;top:220px;height:44px;border:1px solid var(--control-line);border-radius:8px;
+  background:linear-gradient(180deg,#0C151D 0%,#091017 100%);display:flex;align-items:center;gap:10px;padding:0 14px;white-space:nowrap;}
+.nm-sel .nm{font-size:13px;font-weight:600;color:#DCEAF2;flex:none;}
+.nm-sel .ds{font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;}
+.nm-sel .rt{margin-left:auto;font-size:12px;color:#77BDB3;flex:none;}
+.nm-sel .cv{width:12px;height:12px;stroke:#7C93A2;fill:none;stroke-width:1.6;flex:none;}
 .nm-sel .cv.up{transform:rotate(180deg);}
-.nm-drop{position:absolute;left:0;right:0;top:46px;z-index:5;border-radius:9px;border:1px solid #2B4352;
-  background:#0D1821;box-shadow:0 18px 36px rgba(0,0,0,.55);padding:4px;}
-.di{padding:8px 11px;border-radius:6px;}
-.di.on{background:rgba(58,224,207,.07);}
-.di + .di{border-top:1px solid var(--hairline-soft);}
-.di-top{display:flex;align-items:center;gap:9px;height:20px;}
-.di-top .nm{font-size:13px;font-weight:600;color:#DCEAF2;}
-.di-top .ds{font-size:12px;color:var(--text3);white-space:nowrap;}
-.di-tag{margin-left:auto;font-size:12px;color:#77BDB3;white-space:nowrap;}
-.di-tag.warn{color:#F4D69C;}
-.di-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--text3);font-family:var(--num);letter-spacing:.2px;}
-.nm-notice{margin-top:8px;border-radius:8px;border:1px solid rgba(245,181,76,.28);background:rgba(245,181,76,.06);
-  padding:7px 12px;font-size:12px;line-height:17px;color:#EBC98E;display:flex;align-items:center;gap:8px;}
-.nm-notice svg{flex:none;width:14px;height:14px;stroke:#F4D69C;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.nm-row{display:flex;align-items:flex-end;gap:16px;margin-top:12px;}
-.nm-field{flex:1;min-width:0;}
-.nm-field.narrow{flex:none;width:224px;}
-.nm-flabel{font-size:12px;line-height:16px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
-.nm-ipbox{height:46px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;align-items:center;padding:0 14px;font-family:var(--num);}
+.nm-drop{position:absolute;left:28px;right:28px;top:268px;z-index:5;border:1px solid #2B4352;border-radius:9px;background:#0D1821;
+  box-shadow:0 18px 36px rgba(0,0,0,.55);padding:4px;}
+.ndi{padding:9px 12px;border-radius:6px;}
+.ndi.on{background:rgba(58,224,207,.07);}
+.ndi + .ndi{border-top:1px solid var(--hairline-soft);}
+.ndi-top{display:flex;align-items:center;gap:8px;height:18px;white-space:nowrap;}
+.ndi .nn{font-size:13px;font-weight:600;color:#DCEAF2;}
+.ndi .nd{font-size:12px;color:var(--text3);}
+.ndi .nt{margin-left:auto;font-size:12px;color:#77BDB3;}
+.ndi .nt.warn{color:var(--tone-pale);}
+.ndi-sub{margin-top:3px;font-family:var(--num);font-size:12px;letter-spacing:.3px;color:var(--text3);white-space:nowrap;}
+.nm-notice{position:absolute;left:28px;right:28px;top:270px;height:34px;border:1px solid rgba(245,181,76,.28);border-radius:8px;
+  background:rgba(245,181,76,.06);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--tone-pale);white-space:nowrap;}
+.nm-notice svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.nm-form{position:absolute;left:0;top:0;right:0;bottom:0;}
+.nm-form.dim{opacity:.5;}
+.nm-flabel{position:absolute;left:28px;right:28px;height:18px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--text3);white-space:nowrap;}
+.nm-flabel b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:var(--text-muted);margin:0 4px;}
+.nm-ipbox{position:absolute;left:28px;width:448px;height:46px;border:1px solid var(--control-line);border-radius:8px;
+  background:linear-gradient(180deg,#060D12,#050A0F);display:flex;align-items:center;padding:0 14px;font-family:var(--num);}
 .nm-ipbox.err{border-color:rgba(248,113,113,.62);box-shadow:0 0 0 2px rgba(248,113,113,.10);}
 .nm-ipbox .pre{font-size:20px;font-weight:600;letter-spacing:.6px;color:#9FB2BE;}
-.nm-ipbox input{width:72px;margin-left:2px;border:0;outline:0;background:transparent;padding:0;
-  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:#FBE1B7;}
-.nm-ipbox.err input{color:#FECACA;}
-.nm-mask{height:46px;border-radius:8px;border:1px solid var(--hairline);background:#081017;display:flex;align-items:center;padding:0 14px;
-  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:#9FB2BE;}
-.nm-hint{margin-top:6px;height:16px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
+.nm-ipbox input{width:74px;margin-left:2px;border:0;outline:0;background:transparent;padding:0;
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:var(--tone-pale);}
+.nm-ipbox.err input{color:#FFD1D1;}
+.nm-mask{position:absolute;left:490px;width:210px;height:46px;border:1px solid var(--hairline);border-radius:8px;
+  background:#081017;display:flex;align-items:center;padding:0 14px;
+  font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.6px;color:#9FB2BE;white-space:nowrap;}
+.nm-hint{position:absolute;left:28px;right:28px;height:16px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
 .nm-hint.err{color:#F5B8B8;}
-.nm-risk{margin-top:12px;border-radius:8px;border:1px solid rgba(245,181,76,.24);background:rgba(245,181,76,.055);padding:10px 14px;
-  display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:18px;color:#EBC98E;}
-.nm-risk svg{flex:none;width:14px;height:14px;margin-top:2px;stroke:#F4D69C;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;}
-.nm-result{margin-top:12px;min-height:20px;}
-.nm-result .r-title{display:flex;align-items:center;gap:7px;font-size:13px;line-height:20px;font-weight:600;}
-.nm-result .r-sub{margin-top:2px;font-size:12px;line-height:17px;color:var(--text3);}
-.nm-result.warn .r-title{color:#F4D69C;}
-.nm-result.run .r-title{color:#C9FCF4;}
-.nm-result.ok .r-title{color:#A7F3C4;}
-.nm-result.err .r-title{color:#F5B8B8;}
+.nm-risk{position:absolute;left:28px;right:28px;height:50px;border-radius:8px;border:1px solid rgba(245,181,76,.24);
+  background:rgba(245,181,76,.055);padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:12px;line-height:17px;color:var(--tone-pale);}
+.nm-risk svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.nm-risk div{white-space:nowrap;}
+.nm-result{position:absolute;left:28px;right:28px;height:48px;}
+.nm-result .r-title{display:flex;align-items:center;gap:7px;font-size:13px;line-height:20px;font-weight:600;white-space:nowrap;}
 .nm-result .r-title svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-.nm-result.err .r-title svg{width:14px;height:14px;stroke:#F5B8B8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.nm-result .r-sub{margin-top:2px;font-size:12px;line-height:17px;color:var(--text2);white-space:nowrap;}
+.nm-result.warn .r-title{color:var(--tone-pale);}
+.nm-result.run .r-title{color:#C9FCF4;}
+.nm-result.ok .r-title{color:#C8F7D8;}
+.nm-result.err .r-title{color:#FFD1D1;}
 .spin{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(58,224,207,.25);border-top-color:var(--accent);animation:sp 1s linear infinite;}
 @keyframes sp{to{transform:rotate(360deg);}}
-.nm-foot{position:absolute;left:28px;right:28px;bottom:22px;height:40px;display:flex;align-items:center;gap:18px;}
-.nm-links{display:flex;gap:18px;font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
-.nm-btns{margin-left:auto;display:flex;gap:10px;}
-.nm-form.dim{opacity:.58;}
-.nm.is-applying .nm-lk,.nm.is-locked .nm-lk{visibility:hidden;}
-.nm.is-applying .nm-links{opacity:.35;}
-.nm.is-applying .nm-result .r-title{color:#C9FCF4;}
+.nm.is-applying .mw-close{visibility:hidden;}
+.nm.is-applying .mw-keys{opacity:.35;}
 .nm.is-locked .nm-ipbox input,.nm.is-locked .nm-ipbox .pre{color:#9FB2BE;}
 
-/* ---------- 连接设置弹窗 ---------- */
-.cm-body{position:absolute;left:28px;right:28px;top:102px;display:grid;grid-template-columns:480px 328px;column-gap:16px;}
-.cm-sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;height:18px;}
-.cm-sec-h .t{font-size:14px;font-weight:600;color:#DCEAF2;letter-spacing:.3px;}
-.cm-sec-h .h{font-size:12px;color:var(--text3);}
-.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
-.cm-field{min-width:0;}
-.cm-field .fl{display:flex;align-items:center;justify-content:space-between;height:16px;margin-bottom:6px;font-size:12px;color:var(--text3);}
+/* 连接设置（700×540 / 800） */
+.cm-sh{position:absolute;left:28px;right:28px;top:102px;height:18px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;}
+.cm-sh .t{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.3px;}
+.cm-sh .t b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1.2px;color:var(--text-muted);margin-left:6px;}
+.cm-sh .h{font-size:12px;color:var(--text3);}
+.cm-grid{position:absolute;left:28px;right:28px;top:128px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:8px;}
+.cm-field{height:64px;}
+.cm-field .fl{display:flex;align-items:center;justify-content:space-between;height:16px;margin-bottom:6px;font-size:12px;color:var(--text3);white-space:nowrap;}
+.cm-field .fl b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:var(--text-muted);margin-left:5px;}
 .cm-field .fl em{font-style:normal;font-size:12px;color:#F5B8B8;}
-.cm-ci{height:42px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;align-items:center;padding:0 13px;
-  font-family:var(--num);font-size:16px;font-weight:600;letter-spacing:.3px;color:#DCEAF2;white-space:nowrap;}
-.cm-ci .u{margin-left:auto;font-size:12px;color:var(--text3);font-weight:400;letter-spacing:.2px;}
-.cm-field.err .cm-ci{border-color:rgba(248,113,113,.62);background:#120B0E;box-shadow:0 0 0 2px rgba(248,113,113,.08);color:#FECACA;}
-.cm-seg{height:42px;border-radius:8px;border:1px solid var(--control-line);background:#060D12;display:flex;padding:3px;gap:3px;}
+.cm-ci{height:42px;border:1px solid var(--control-line);border-radius:8px;background:linear-gradient(180deg,#0B131A,#091017);
+  display:flex;align-items:center;padding:0 12px;font-family:var(--num);font-size:16px;font-weight:600;letter-spacing:.4px;color:#DCEAF2;white-space:nowrap;}
+.cm-ci .u{margin-left:auto;font-family:var(--num);font-size:11px;font-weight:400;color:var(--text3);}
+.cm-field.err .cm-ci{border-color:rgba(248,113,113,.62);background:#120B0E;box-shadow:0 0 0 2px rgba(248,113,113,.08);color:#FFD1D1;}
+.cm-seg{height:42px;border:1px solid var(--control-line);border-radius:8px;background:#060D12;display:flex;padding:3px;gap:3px;}
 .cm-seg span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;color:var(--text3);white-space:nowrap;}
 .cm-seg span.on{background:rgba(58,224,207,.10);border:1px solid rgba(58,224,207,.30);color:#C9FCF4;font-weight:600;}
-.cm-card{border:1px solid var(--hairline);border-radius:10px;background:linear-gradient(180deg,#0A1219,#081016);padding:13px 16px 14px;}
-.cm-card-h{display:flex;align-items:center;justify-content:space-between;height:22px;}
-.cm-card-h .t{font-size:14px;font-weight:600;color:#DCEAF2;letter-spacing:.3px;}
-.cm-tag{height:22px;padding:0 9px;border-radius:11px;font-size:12px;line-height:20px;display:inline-flex;align-items:center;
-  border:1px solid rgba(245,181,76,.40);background:rgba(245,181,76,.08);color:#F4D69C;white-space:nowrap;}
-.cm-ip{margin-top:7px;font-family:var(--num);font-size:21px;line-height:26px;font-weight:600;letter-spacing:.8px;color:#DCEAF2;}
-.cm-ipsub{margin-top:2px;font-size:12px;line-height:16px;color:var(--text3);}
-.cm-adapter{margin-top:10px;padding-top:9px;border-top:1px solid var(--hairline-soft);display:flex;align-items:center;gap:9px;height:30px;}
-.cm-adapter .k{flex:none;font-size:12px;color:var(--text4);}
-.cm-adapter .v{font-size:12px;color:#B7C7D3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cm-note{margin-top:6px;font-size:12px;line-height:17px;color:var(--text3);}
-.cm-netbtn{margin-top:10px;height:34px;width:100%;font-size:12px;border-radius:7px;}
-.cm-diagbar{position:absolute;left:28px;right:28px;top:362px;height:46px;border:1px solid var(--hairline);border-radius:9px;
-  background:rgba(10,17,23,.62);display:flex;align-items:center;gap:10px;padding:0 14px;}
-.cm-diagbar .t{font-size:13px;font-weight:600;color:#DCEAF2;}
+.cm-tip{position:absolute;left:28px;right:28px;top:350px;height:32px;border:1px solid rgba(58,224,207,.16);border-radius:8px;
+  background:rgba(58,224,207,.035);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#9FB9BE;white-space:nowrap;}
+.cm-tip svg{flex:none;width:13px;height:13px;stroke:#8FE3D8;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.cm-diagbar{position:absolute;left:28px;right:28px;top:396px;height:46px;border:1px solid var(--hairline);border-radius:9px;
+  background:rgba(10,17,23,.62);display:flex;align-items:center;gap:10px;padding:0 14px;white-space:nowrap;}
+.cm-diagbar .t{font-size:13px;font-weight:600;color:var(--text);}
+.cm-diagbar .t b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1.2px;color:var(--text-muted);margin-left:6px;}
 .cm-diagbar .d{font-size:12px;color:var(--text3);}
 .cm-toggle{margin-left:auto;font-size:12px;font-weight:600;color:#8FE3D8;display:flex;align-items:center;gap:5px;}
 .cm-toggle svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .cm-toggle svg.up{transform:rotate(180deg);}
-.cm-diag{position:absolute;left:28px;right:28px;top:416px;height:246px;border:1px solid var(--hairline);border-radius:9px;
-  background:rgba(8,15,21,.55);padding:10px 14px;}
-.cm-tables{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.dt-head,.dt-row{display:grid;align-items:center;column-gap:8px;padding:0 8px;}
-.dt-a .dt-head,.dt-a .dt-row{grid-template-columns:1fr 68px 40px;}
-.dt-b .dt-head,.dt-b .dt-row{grid-template-columns:1fr 62px 78px;}
-.dt-head{height:24px;font-size:12px;color:var(--text4);}
-.dt-row{height:26px;font-size:12px;color:#C6D5E0;border-top:1px solid var(--hairline-soft);white-space:nowrap;}
-.dt-row .ad{font-family:var(--num);font-size:12px;letter-spacing:.3px;color:#9FB2BE;}
+.cm-diag{position:absolute;left:28px;right:28px;top:450px;height:256px;border:1px solid var(--hairline);border-radius:9px;
+  background:rgba(8,15,21,.55);padding:6px 14px;}
+.dt-head,.dt-row{display:grid;grid-template-columns:1fr 84px 54px 132px;align-items:center;column-gap:8px;padding:0 8px;}
+.dt-head{height:24px;font-size:12px;color:var(--text-muted);}
+.dt-row{height:22px;font-size:12px;color:#C6D5E0;border-top:1px solid var(--hairline-soft);white-space:nowrap;}
+.dt-row .ad{font-family:var(--mono);font-size:11px;letter-spacing:.3px;color:#9FB2BE;}
 .dt-row .rw{color:var(--text3);}
 .dt-row .rw.hot{color:#8FE3D8;}
-.cm-log{margin-top:8px;padding-top:8px;border-top:1px solid var(--hairline-soft);height:36px;font-size:12px;line-height:18px;color:var(--text3);white-space:nowrap;}
-.cm-log b{font-family:var(--num);font-weight:600;color:#A9BBC8;letter-spacing:.2px;}
-.cm-foot{gap:16px;}
-.cm-foot .m-link{padding-left:16px;border-left:1px solid var(--hairline);}
-.cm-testres{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;}
-.cm-testres i{display:block;width:6px;height:6px;border-radius:50%;}
-.cm-testres.ok{color:#A7F3C4;}
-.cm-testres.ok i{background:var(--success);box-shadow:0 0 6px rgba(74,222,128,.6);}
-.cm-testres.err{color:#F5B8B8;}
-.cm-testres.err i{background:var(--danger);box-shadow:0 0 6px rgba(248,113,113,.55);}
-.m-link{font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
-.m-foot .btns{margin-left:auto;}
+.dt-row .rel{color:var(--text3);}
 
-/* ---------- 审计输出隐藏 ---------- */
+/* 运行日志窗口（960×660） */
+.lv-tools{position:absolute;left:28px;right:26px;top:102px;height:30px;display:flex;align-items:center;}
+.lv-filters{display:flex;gap:6px;}
+.lv-f{height:26px;padding:0 10px;border:1px solid #1B2B35;border-radius:13px;background:#0A1117;
+  font-size:12px;color:var(--text3);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.lv-f b{font-family:var(--num);font-size:12px;font-weight:600;color:#7C93A2;letter-spacing:.2px;}
+.lv-f.on{border-color:rgba(58,224,207,.38);background:rgba(58,224,207,.09);color:#C9FCF4;font-weight:600;}
+.lv-f.on b{color:#8FE3D8;}
+.lv-acts{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.lv-list{position:absolute;left:28px;right:26px;top:142px;height:404px;border:1px solid var(--hairline);border-radius:10px;
+  background:rgba(6,11,16,.72);padding:6px 12px;overflow:hidden;}
+.lv-head,.lv-row{display:grid;grid-template-columns:94px 36px 1fr;align-items:center;column-gap:10px;padding:0 6px;white-space:nowrap;}
+.lv-head{height:26px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--hairline-soft);}
+.lv-row{height:24px;font-size:12px;color:#B7C7D3;}
+.lv-row.warn .lg-msg{color:#FBE2AE;}
+.lv-row.err .lg-msg{color:#F5B8B8;}
+.lv-status{position:absolute;left:32px;right:30px;top:556px;height:18px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--text3);white-space:nowrap;}
+.lv-live{display:inline-flex;align-items:center;gap:6px;color:#B7F7CC;font-weight:600;}
+.lv-live i{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 7px rgba(74,222,128,.6);}
+
+/* 审计隐藏 */
 #__audit{display:none;}
 </style>
 </head>
@@ -500,101 +679,217 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 <div class="app" id="app">
   <div class="backdrop"></div>
   <div class="grid"></div>
+  <div class="scanline"></div>
   <div class="vignette"></div>
-  <div class="bracket tl"></div><div class="bracket tr"></div><div class="bracket bl"></div><div class="bracket br"></div>
 
-  <!-- ===== 页头 ===== -->
-  <div class="header">
-    <svg class="brand" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <circle cx="18" cy="18" r="12.5" stroke="#3AE0CF" stroke-width="1.8" opacity=".9"/>
-      <circle cx="18" cy="18" r="6.4" stroke="#3AE0CF" stroke-width="1" opacity=".42"/>
-      <line x1="4" y1="18" x2="12" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
-      <line x1="24" y1="18" x2="32" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
-      <line x1="18" y1="4" x2="18" y2="12" stroke="#3AE0CF" stroke-width="1.1" opacity=".58"/>
-      <line x1="16" y1="16" x2="20" y2="20" stroke="#3AE0CF" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="18" cy="18" r="2" fill="#3AE0CF"/>
+  <!-- ================= 左轨（84px） ================= -->
+  <aside class="rail">
+    <div class="rail-home"></div>
+    <svg class="rail-brand" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="13" stroke="#3AE0CF" stroke-width="2.2" opacity=".92"/>
+      <circle cx="18" cy="18" r="7.2" stroke="#3AE0CF" stroke-width="1" opacity=".34"/>
+      <line x1="1" y1="18" x2="22" y2="18" stroke="#3AE0CF" stroke-width="1.1" opacity=".50"/>
+      <circle cx="24.5" cy="18" r="3.2" fill="#3AE0CF" opacity=".14"/>
+      <circle cx="24.5" cy="18" r="1.7" fill="#3AE0CF"/>
+      <line x1="18" y1="2" x2="18" y2="6.5" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
+      <line x1="18" y1="29.5" x2="18" y2="34" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
+      <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
     </svg>
-    <div class="title">轴参数设置</div>
-    <div class="subtitle">汇川 Easy521 · 轴 1</div>
-    <div class="header-right">
-      <div class="linkbar ok" id="linkbar"></div>
-      <div class="pill live" id="connPill"><span class="dot"></span><span id="connText">已连接</span></div>
-      <div class="hchip" id="paramChip"><span class="hl">参数</span><span class="hv">10 项</span></div>
-      <div class="icon-btn wide" id="rereadBtn" title="重新读取">
-        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span>重新读取</span>
+    <div class="nav-caption">NAV · 05</div>
+    <div class="nav-wrap">
+      <div class="nav-item selected">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <line x1="2" y1="5" x2="18" y2="5"/><circle cx="7.5" cy="5" r="2"/>
+          <line x1="2" y1="10" x2="18" y2="10"/><circle cx="13" cy="10" r="2"/>
+          <line x1="2" y1="15" x2="18" y2="15"/><circle cx="6" cy="15" r="2"/>
+        </svg>
+        <div class="lbl">轴参数</div>
       </div>
-      <div class="icon-btn" id="gearBtn" title="连接设置">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M5 2.5h8l3 3v12H5z"/><line x1="7.5" y1="9" x2="13.5" y2="9"/><line x1="7.5" y1="12" x2="13.5" y2="12"/>
+        </svg>
+        <div class="lbl">运行日志</div>
       </div>
-      <div class="winbtns"><div class="winbtn">─</div><div class="winbtn">□</div><div class="winbtn">✕</div></div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="10" cy="10" r="7.5"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r=".6" fill="currentColor"/>
+        </svg>
+        <div class="lbl">操作说明</div>
+      </div>
+      <div class="nav-item" id="navReread">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M16 6a7 7 0 1 0 1.4 6.2"/><polyline points="16,2.8 16,6 12.8,6"/>
+        </svg>
+        <div class="lbl">重新读取</div>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h4l1.5 1.5h6.5A1.5 1.5 0 0 1 17.5 7.5V14a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 14z"/>
+        </svg>
+        <div class="lbl">日志目录</div>
+      </div>
     </div>
-  </div>
+    <div class="rail-foot"></div>
+    <div class="rail-sys"><i></i>SYS · OK</div>
+    <div class="rail-ver">v1.0.0</div>
+  </aside>
 
-  <!-- ===== 设备状态 ===== -->
-  <div class="card status-card">
-    <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span><span class="ctitle">设备状态</span><span class="cmeta">轴 1</span></div>
-    <div class="hairline"></div>
-    <div class="status-list" id="statusList"></div>
-  </div>
+  <!-- ================= 页头 68px ================= -->
+  <header class="header">
+    <div class="eyebrow">INOVANCE EASY521 · AXIS 01 · PLC PARAMETER CONSOLE</div>
+    <div class="page-title">PLC参数设置<span class="ver">v1.0.0</span></div>
+    <div class="page-rule"></div>
+    <div class="header-right">
+      <div class="pill live" id="connPill"><i></i><span id="connText">已连接 · 10 / 10</span></div>
+      <div class="hchip"><span class="hl">读取</span><span class="hv" id="latVal">38 ms</span></div>
+      <div class="hchip"><span class="hl">轮询</span><span class="hv">500 ms</span></div>
+      <div class="clock">12-29&nbsp;&nbsp;17:10:22</div>
+      <div class="winbtn"><svg viewBox="0 0 10 10"><line x1="1" y1="5" x2="9" y2="5"/></svg></div>
+      <div class="winbtn close"><svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></div>
+    </div>
+  </header>
 
-  <!-- ===== 操作说明 ===== -->
-  <div class="card guide-card">
+  <!-- ================= 菜单栏 34px（设置入口在这里） ================= -->
+  <nav class="menubar">
+    <div class="menu-item" id="mi-file">文件<span class="acc">(F)</span>
+      <div class="menu-drop file">
+        <div class="md-head"><span>FILE</span><span>06</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></span><span class="lab">重新读取</span><span class="key">F5</span></div>
+        <div class="msep"></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg></span><span class="lab">放弃修改</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></svg></span><span class="lab">保存修改</span><span class="key">Ctrl+S</span></div>
+        <div class="msep"></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="lab">退出</span><span class="key">Alt+F4</span></div>
+      </div>
+    </div>
+    <div class="menu-item" id="mi-set">设置<span class="acc">(S)</span>
+      <div class="menu-drop set">
+        <div class="md-head"><span>SETTINGS</span><span>03</span></div>
+        <div class="mdi hover"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span><span class="lab">连接设置…</span><span class="sub">PLC 链路 · 诊断</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg></span><span class="lab">本机网络设置…</span><span class="sub">本机 IP · 网卡</span></div>
+        <div class="msep"></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="lab">打开日志目录</span><span class="sub">资源管理器</span></div>
+      </div>
+    </div>
+    <div class="menu-item" id="mi-view">视图<span class="acc">(V)</span>
+      <div class="menu-drop view">
+        <div class="md-head"><span>VIEW</span><span>03</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="lab">运行日志</span><span class="chk">✓ 已显示</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span class="lab">操作说明</span><span class="chk">✓ 已显示</span></div>
+        <div class="msep"></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="lab">查看全部日志…</span><span class="sub">最近 128 条</span></div>
+      </div>
+    </div>
+    <div class="menu-item" id="mi-help">帮助<span class="acc">(H)</span>
+      <div class="menu-drop help">
+        <div class="md-head"><span>HELP</span><span>02</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span class="lab">操作说明</span><span class="key">F1</span></div>
+        <div class="mdi"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="lab">关于 PLC参数设置</span><span class="key">v1.0.0</span></div>
+      </div>
+    </div>
+    <div class="mb-hint">F5 REFRESH · CTRL+S SAVE</div>
+  </nav>
+
+  <!-- ================= 设备状态（01） ================= -->
+  <section class="card a1">
     <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span><span class="ctitle">操作说明</span><span class="cmeta">3 步完成</span></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">设备状态</div><div class="csub">DEVICE STATUS · AXIS 01</div></div>
+      <div class="ch-right"><b>01</b><span>03 ITEMS</span></div>
+    </div>
     <div class="hairline"></div>
-    <div class="steps">
-      <div class="step">
-        <span class="step-no">1</span>
-        <div><div class="step-t">修改新值</div><div class="step-d">只输入需要改的项，未修改的项不会下发</div></div>
-      </div>
-      <div class="step">
-        <span class="step-no">2</span>
-        <div><div class="step-t">确认写入</div><div class="step-d">核对「当前值 → 写入值」后再确认</div></div>
-      </div>
-      <div class="step">
-        <span class="step-no">3</span>
-        <div><div class="step-t">自动回读</div><div class="step-d">工具逐项写后回读，确认生效</div></div>
-      </div>
+    <div class="st-list" id="statusList"></div>
+    <div class="card-meta" id="statusMeta"><span>READ 10 / 10 · 4 REQ</span><span>38 ms</span></div>
+  </section>
+
+  <!-- ================= 操作说明（02） ================= -->
+  <section class="card a2">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">操作说明</div><div class="csub">OPERATION GUIDE · 3 STEPS</div></div>
+      <div class="ch-right"><b>02</b><span>GUIDE</span></div>
+    </div>
+    <div class="hairline"></div>
+    <div class="guide-steps">
+      <div class="gstep"><span class="gnum">1</span><div><div class="gt">修改新值</div><div class="gd">只改要改的项，未改的项不下发</div></div></div>
+      <div class="gstep"><span class="gnum">2</span><div><div class="gt">确认写入</div><div class="gd">核对「当前值 → 写入值」再确认</div></div></div>
+      <div class="gstep"><span class="gnum">3</span><div><div class="gt">自动回读</div><div class="gd">逐项写后回读，确认生效</div></div></div>
     </div>
     <div class="safety">
       <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 10-4.1-2.4-7-5.6-7-10V6l7-3z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>
-      <span>轴 1 运行中时禁止写入，保存前自动检查</span>
+      <span>轴 1 运行中禁止写入，保存前自动检查</span>
     </div>
-    <div class="kv-list">
-      <div class="kv"><span class="k">设备型号</span><span class="v">Easy521</span></div>
-      <div class="kv"><span class="k">连接地址</span><span class="v">192.168.10.10 : 502</span></div>
-      <div class="kv"><span class="k">参数数量</span><span class="v">10 项</span></div>
-    </div>
-  </div>
+  </section>
 
-  <!-- ===== 运动参数 ===== -->
-  <div class="card param-card motion-card">
+  <!-- ================= 运动参数（03） ================= -->
+  <section class="card b1">
     <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span><span class="ctitle">运动参数</span><span class="cmeta">轴 1 · 写入后自动回读</span></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">运动参数</div><div class="csub">MOTION PARAMETERS · AXIS 01</div></div>
+      <div class="ch-right"><b>03</b><span>PARAM 01 — 03</span></div>
+    </div>
     <div class="hairline"></div>
-    <div class="col-head"><span>参数</span><span>当前值</span><span></span><span>新值</span><span></span></div>
+    <div class="col-head"><span></span><span>参数<b>PARAM</b></span><span class="r">当前值<b>CURRENT</b></span><span></span><span>新值<b>NEW</b></span><span></span></div>
     <div class="rows" id="motionRows"></div>
-    <div class="card-foot-note">仅下发改动项；每项写入后自动回读核对</div>
-  </div>
+    <div class="card-foot-note">只下发改动项 · 写入后逐项回读核对</div>
+  </section>
 
-  <!-- ===== 设备信息 ===== -->
-  <div class="card param-card device-card">
+  <!-- ================= 设备信息（04） ================= -->
+  <section class="card b2">
     <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span><span class="ctitle">设备信息</span><span class="cmeta">修改后自动刷新显示</span></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">设备信息</div><div class="csub">DEVICE IDENTITY · READBACK</div></div>
+      <div class="ch-right"><b>04</b><span>PARAM 04 — 05</span></div>
+    </div>
     <div class="hairline"></div>
-    <div class="col-head"><span>参数</span><span>当前显示</span><span></span><span>新值</span><span></span></div>
+    <div class="col-head"><span></span><span>参数<b>PARAM</b></span><span class="r">当前显示<b>CURRENT</b></span><span></span><span>新值<b>NEW</b></span><span></span></div>
     <div class="rows" id="deviceRows"></div>
-    <div class="card-foot-note">保存后回读：保存值与当前显示值一致才算成功</div>
-  </div>
+  </section>
 
-  <!-- ===== 底栏 ===== -->
+  <!-- ================= 运行日志（05） ================= -->
+  <section class="card c1">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">运行日志</div><div class="csub">RUN LOG · LIVE TAIL</div></div>
+      <div class="ch-right"><b>05</b><span>LIVE TAIL</span></div>
+    </div>
+    <div class="hairline"></div>
+    <div class="log-tools">
+      <span class="lf on">全部</span><span class="lf">通讯</span><span class="lf">读写</span><span class="lf">警告</span><span class="lf">错误</span>
+      <span class="log-sp"></span>
+      <span class="lg-act">查看全部 ›</span>
+      <span class="lg-act"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>打开日志目录</span>
+    </div>
+    <div class="log-list" id="logList"></div>
+    <div class="log-meta"><span id="logMetaText">本次运行 128 条 · 最新 10 条</span><span class="live"><i></i>自动刷新</span></div>
+  </section>
+
+  <!-- ================= 连接与校验（06） ================= -->
+  <section class="card c2">
+    <div class="card-edge"></div>
+    <div class="card-head"><span class="bar"></span>
+      <div class="ch-txt"><div class="ctitle">连接与校验</div><div class="csub">LINK &amp; READBACK · MODBUS TCP</div></div>
+      <div class="ch-right"><b>06</b><span>LINK</span></div>
+    </div>
+    <div class="hairline"></div>
+    <div class="lk-strip ok" id="linkStrip"></div>
+    <div class="lk-metrics" id="linkMetrics"></div>
+    <div class="lk-meta"><span>MODBUS · TCP · 10 PARAMS</span><span>READBACK VERIFIED</span></div>
+  </section>
+
+  <!-- ================= 操作栏 + 页脚 ================= -->
   <div class="actionbar">
-    <div class="foot-left" id="footLeft"></div>
-    <div class="foot-right" id="footRight"></div>
+    <div class="ab-left" id="footLeft"></div>
+    <div class="ab-right" id="footRight"></div>
+  </div>
+  <div class="footer-line">
+    <span>提示：只输入需要改的项，未修改的项不会下发；保存前自动检查轴 1 是否停止。</span>
+    <span class="fl-c">PLC PARAMETER CONSOLE</span>
+    <span class="fl-r">MODBUS TCP · AXIS 01 · v1.0.0</span>
   </div>
 
-  <!-- ===== 模态层 ===== -->
+  <!-- ================= 模态层 ================= -->
   <div class="overlay" id="overlay"><div id="overlayHost"></div></div>
   <script type="application/json" id="__audit">{}</script>
 </div>
@@ -602,9 +897,9 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 <script>
 (function () {
   'use strict';
-  var STATES = ['ready','dirty','confirm','success','unsynced','failed','running','offline','ipmismatch','nonic','unplugged','nic-disabled','apipa','conflict','readfail','notready','resumed','restore',
+  var STATES = ['ready','notready','dirty','confirm','success','unsynced','failed','running','offline','nonic','unplugged','nic-disabled','apipa','conflict','readfail','ipmismatch','resumed','restore',
     'net-setup','net-multi','net-error','net-warning','net-nonadmin','net-applying','net-success','net-failed','net-unreachable','net-conflict',
-    'conn','conn-error','conn-diag'];
+    'conn','conn-error','conn-diag','logview','logview-filter','menu-set','menu-view'];
 
   var ICON = {
     sync: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
@@ -613,13 +908,12 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
     clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     x: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
     minus: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
-    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>',
     warn: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9.5v4.5"/><path d="M12 17.2v.3"/></svg>',
     arrow: '<svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>',
-    gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>',
-    stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+    folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
     restore: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg>',
-    chev: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>'
   };
 
   var CHIP = {
@@ -632,116 +926,290 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
   };
 
   var PARAMS = [
-    { key: 'home',    group: 'motion', title: '零点位置偏移', sub: '轴 1 原点偏移位置', cur: '0.000',   nv: '0.000',   unit: 'mm' },
-    { key: 'acc',     group: 'motion', title: '加速度',       sub: '轴 1 加速度',       cur: '500.000', nv: '500.000', unit: '' },
-    { key: 'dec',     group: 'motion', title: '减速度',       sub: '轴 1 减速度',       cur: '500.000', nv: '500.000', unit: '' },
-    { key: 'name',    group: 'device', title: '设备名称',     sub: '当前显示名称',      cur: 'DH1200',  nv: 'DH1200',  unit: '', shape: 'txt' },
-    { key: 'version', group: 'device', title: '版本号',       sub: '当前显示版本',      cur: 'v1.2',    nv: 'v1.2',    unit: '', shape: 'txt' }
+    { idx: '01', key: 'home',    group: 'motion', title: '零点位置偏移', sub: '原点偏移位置', cur: '0.000',   nv: '0.000',   unit: 'mm' },
+    { idx: '02', key: 'acc',     group: 'motion', title: '加速度',       sub: '轴 1 加速度',       cur: '500.000', nv: '500.000', unit: '' },
+    { idx: '03', key: 'dec',     group: 'motion', title: '减速度',       sub: '轴 1 减速度',       cur: '500.000', nv: '500.000', unit: '' },
+    { idx: '04', key: 'name',    group: 'device', title: '设备名称',     sub: '当前显示名称',      cur: 'DH1200',  nv: 'DH1200',  unit: '', shape: 'txt' },
+    { idx: '05', key: 'version', group: 'device', title: '版本号',       sub: '当前显示版本',      cur: 'v1.2',    nv: 'v1.2',    unit: '', shape: 'txt' }
   ];
 
   var ST_ON = [
-    { label: '连接状态', val: '已连接', tag: '正常', on: true },
-    { label: '使能准备好', val: '已就绪', tag: '就绪', on: true },
-    { label: '原点初始化状态', val: '已初始化', tag: '完成', on: true }
+    { label: '连接状态', en: 'LINK', val: '已连接', tag: '正常', on: true },
+    { label: '使能准备好', en: 'READY', val: '已就绪', tag: '就绪', on: true },
+    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true }
   ];
   var ST_OFF = [
-    { label: '连接状态', val: '未连接', tag: '', on: false },
-    { label: '使能准备好', val: '未读取', tag: '', on: false },
-    { label: '原点初始化状态', val: '未读取', tag: '', on: false }
+    { label: '连接状态', en: 'LINK', val: '未连接', tag: '', on: false },
+    { label: '使能准备好', en: 'READY', val: '未读取', tag: '', on: false },
+    { label: '原点初始化状态', en: 'HOME', val: '未读取', tag: '', on: false }
   ];
   var ST_NOTREADY = [
-    { label: '连接状态', val: '已连接', tag: '正常', on: true },
-    { label: '使能准备好', val: '未就绪', tag: '', on: false },
-    { label: '原点初始化状态', val: '已初始化', tag: '完成', on: true }
+    { label: '连接状态', en: 'LINK', val: '已连接', tag: '正常', on: true },
+    { label: '使能准备好', en: 'READY', val: '未就绪', tag: '', on: false },
+    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true }
+  ];
+
+  /* ================= 运行日志数据（主界面取最新 10 条，日志窗口取最新 15 条） ================= */
+  var P_CONN = [
+    ['10:24:18.905', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
+    ['10:24:19.012', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
+    ['10:24:19.218', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
+    ['10:24:19.420', '通讯', 'comm', 'TCP 连接建立 · 握手 12 ms'],
+    ['10:24:19.602', '读取', 'rd',   '读取状态字（只读）· 1 个请求 / 16 ms'],
+    ['10:24:19.618', '界面', 'ui',   '状态轮询启动 · 500 ms'],
+    ['10:24:31.844', '通讯', 'comm', '重新读取：连接 192.168.10.10:502 成功 · 42 ms'],
+    ['10:24:31.902', '界面', 'ui',   '开始读取 10 项参数']
+  ];
+  var LOG = {};
+  LOG.ready = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
+    ['10:24:37.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
+  ]);
+  LOG.dirty = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
+    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
+    ['10:24:40.513', '界面', 'ui',   '未下发给 PLC，点「保存修改」后写入']
+  ]);
+  LOG.running = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
+    ['10:24:45.107', '界面', 'ui',   '确认写入：加速度 800.000'],
+    ['10:24:45.142', '警告', 'warn', '轴 1 正在运行，拒绝写入 · 本次未下发任何参数']
+  ]);
+  LOG.success = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
+    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 800.000 · 一致'],
+    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致'],
+    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
+  ]);
+  LOG.unsynced = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 设备名称 DH1200 → DH1200-2（待保存 1 项）'],
+    ['10:24:45.233', '写入', 'wr',   '设备名称 ← DH1200-2（R5100，保存区）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 保存区设备名称 = DH1200-2 · 显示仍为 DH1200'],
+    ['10:24:45.271', '界面', 'ui',   '已写入保存区，重启 PLC 后生效'],
+    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
+  ]);
+  LOG.failed = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
+    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 500.000 · 不一致'],
+    ['10:24:45.271', '错误', 'err',  '写入失败：加速度回读不一致（写入 800.000 / 回读 500.000）'],
+    ['10:24:45.272', '界面', 'ui',   '新值已保留在输入框，可重新保存']
+  ]);
+  LOG.notready = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:32.190', '警告', 'warn', '轴 1 使能未准备好，当前仅可查看参数'],
+    ['10:24:32.191', '界面', 'ui',   '已加载轴 1 的 10 项参数']
+  ]);
+  LOG.resumed = P_CONN.concat([
+    ['10:24:26.755', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:26.760', '界面', 'ui',   '上次为连接 PLC 修改过本机 IP（192.168.10.100）'],
+    ['10:24:26.761', '界面', 'ui',   '仍可恢复原网络设置']
+  ]);
+
+  var P_OFF = [
+    ['14:05:06.120', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
+    ['14:05:06.240', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
+    ['14:05:06.410', '界面', 'ui',   '检查本机有线网卡与网段']
+  ];
+  LOG.offline = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
+    ['14:05:10.126', '通讯', 'comm', '连接 192.168.10.10:502 失败：连接超时（1000 ms）'],
+    ['14:05:10.127', '警告', 'warn', '无法连接 PLC，状态轮询暂停'],
+    ['14:05:10.128', '界面', 'ui',   '请检查 PLC 是否上电、网线与 PLC 的 IP 是否正确'],
+    ['14:05:15.100', '通讯', 'comm', '重试连接 192.168.10.10:502：超时（1000 ms）'],
+    ['14:05:20.110', '通讯', 'comm', '重试连接 192.168.10.10:502：超时（1000 ms）'],
+    ['14:05:20.111', '界面', 'ui',   '自动重试已暂停，等待用户处理']
+  ]);
+  LOG.ipmismatch = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.1.36/24'],
+    ['14:05:09.124', '警告', 'warn', '本机 192.168.1.36 不在 PLC 网段 192.168.10.x'],
+    ['14:05:09.125', '界面', 'ui',   '未发起连接 · 请设置本机 IP 或修改 PLC 地址'],
+    ['14:05:09.126', '通讯', 'comm', '等待网络设置生效'],
+    ['14:05:12.204', '界面', 'ui',   '入口：设置 → 本机网络设置…'],
+    ['14:05:12.205', '界面', 'ui',   '建议本机设为 192.168.10.100 / 24'],
+    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
+  ]);
+  LOG.apipa = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 未获取到有效 IP'],
+    ['14:05:09.121', '警告', 'warn', '本机未获取到有效 IP，不在 PLC 网段 192.168.10.x'],
+    ['14:05:09.122', '界面', 'ui',   '请设置本机 IP（建议 192.168.10.100–199）'],
+    ['14:05:09.123', '通讯', 'comm', '等待网络设置生效'],
+    ['14:05:12.204', '界面', 'ui',   '入口：设置 → 本机网络设置…'],
+    ['14:05:12.205', '界面', 'ui',   '当前未检测到 DHCP 分配的地址'],
+    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
+  ]);
+  LOG.conflict = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
+    ['14:05:09.124', '警告', 'warn', '本机地址 192.168.10.100 与网络内设备冲突'],
+    ['14:05:09.125', '界面', 'ui',   '请重新设置本机 IP（建议 192.168.10.101–199）'],
+    ['14:05:09.126', '通讯', 'comm', '等待网络设置生效'],
+    ['14:05:12.204', '界面', 'ui',   '入口：设置 → 本机网络设置…'],
+    ['14:05:12.205', '警告', 'warn', '冲突地址：192.168.10.100 · 已暂停连接'],
+    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
+  ]);
+  LOG.nonic = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '未检测到已连接的有线网卡'],
+    ['14:05:09.121', '警告', 'warn', '无可用网卡，无法连接 PLC 192.168.10.10'],
+    ['14:05:09.122', '界面', 'ui',   '请用网线连接电脑与 PLC，或插入 USB 转网口'],
+    ['14:05:09.123', '界面', 'ui',   '点「重新检测」后再试'],
+    ['14:05:12.204', '通讯', 'comm', '枚举网络适配器 · 0 个可用'],
+    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
+    ['14:05:12.206', '通讯', 'comm', '未发起连接']
+  ]);
+  LOG.unplugged = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 网线未连接'],
+    ['14:05:09.121', '警告', 'warn', '以太网未连接或 PLC 未上电'],
+    ['14:05:09.122', '界面', 'ui',   '请检查网线与 PLC 电源'],
+    ['14:05:09.123', '界面', 'ui',   '插好后点「重新检测」'],
+    ['14:05:12.204', '通讯', 'comm', '链路状态：断开'],
+    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
+    ['14:05:12.206', '通讯', 'comm', '未发起连接']
+  ]);
+  LOG['nic-disabled'] = P_OFF.concat([
+    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 已禁用'],
+    ['14:05:09.121', '警告', 'warn', '有线网卡已禁用，无法连接 PLC 192.168.10.10'],
+    ['14:05:09.122', '界面', 'ui',   '请在网络连接中启用有线网卡'],
+    ['14:05:09.123', '界面', 'ui',   '或点「打开网络连接」手动启用'],
+    ['14:05:12.204', '通讯', 'comm', '枚举网络适配器 · 1 个已禁用'],
+    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
+    ['14:05:12.206', '通讯', 'comm', '未发起连接']
+  ]);
+  LOG.readfail = P_CONN.concat([
+    ['10:24:32.041', '通讯', 'comm', '连接 192.168.10.10:502 成功 · 42 ms'],
+    ['10:24:32.186', '读取', 'rd',   '开始读取 10 项参数'],
+    ['10:24:32.402', '读取', 'rd',   '读取 加速度 失败：响应超时'],
+    ['10:24:32.403', '读取', 'rd',   '重试读取 加速度：响应超时'],
+    ['10:24:32.404', '错误', 'err',  '读取失败：加速度 · PLC 无响应'],
+    ['10:24:32.405', '界面', 'ui',   '请点「重新连接」再试']
+  ]);
+
+  var LOG_FULL = [
+    ['10:24:18.905', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
+    ['10:24:19.012', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
+    ['10:24:19.218', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.1.36/24'],
+    ['10:24:19.219', '警告', 'warn', '本机 192.168.1.36 不在 PLC 网段 192.168.10.x'],
+    ['10:24:19.220', '界面', 'ui',   '未发起连接 · 请设置本机 IP 或修改 PLC 地址'],
+    ['10:24:23.204', '界面', 'ui',   '打开本机网络设置'],
+    ['10:24:24.118', '界面', 'ui',   '设置本机 IP：192.168.10.100 / 255.255.255.0（以太网）'],
+    ['10:24:26.402', '通讯', 'comm', '本机 IP 已生效，重新检测网络'],
+    ['10:24:26.540', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
+    ['10:24:26.610', '通讯', 'comm', '连接 192.168.10.10:502（从站 1）成功 · 42 ms'],
+    ['10:24:26.755', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:26.760', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
+    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
+    ['10:24:45.107', '界面', 'ui',   '确认写入：加速度 800.000'],
+    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 800.000 · 一致'],
+    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致'],
+    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms'],
+    ['10:24:56.402', '写入', 'wr',   '设备名称 ← DH1200-2（R5100，保存区）'],
+    ['10:24:56.455', '读取', 'rd',   '回读 保存区设备名称 = DH1200-2 · 显示仍为 DH1200'],
+    ['10:24:56.460', '警告', 'warn', '设备名称已写入保存区，重启 PLC 后生效']
   ];
 
   var CFG = {};
   CFG.ready = {
     conn: true,
+    logs: 'ready',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'ok' },
     status: ST_ON,
     rows: {},
     foot: { tone: 'ok', title: '全部参数与 PLC 一致', sub: '10 项已读取 · 上次读取 10:24:31' },
     actions: { discard: { dis: true }, primary: { text: '保存修改', cls: 'disabled' } }
   };
-  CFG.dirty = { ...CFG.ready, rows: { acc: { status: 'dirty', nv: '800.000' } },
+  CFG.dirty = { ...CFG.ready, logs: 'dirty', rows: { acc: { status: 'dirty', nv: '800.000' } },
     foot: { tone: 'warn', title: '1 项已修改，尚未写入', sub: '加速度 500.000 → 800.000' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
   CFG.confirm = { ...CFG.dirty, modal: 'confirm' };
-  CFG.success = { ...CFG.ready, rows: { acc: { status: 'success', cur: '800.000', nv: '800.000' } },
-    foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '加速度 800.000 已生效 · 上次回读 10:24:52' },
+  CFG.success = { ...CFG.ready, logs: 'success', rows: { acc: { status: 'success', cur: '800.000', nv: '800.000' } },
+    foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '加速度 800.000 已生效 · 上次回读 10:24:45' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG.unsynced = { ...CFG.ready,
-    rows: { name: { status: 'unsynced', cur: 'DH1200', nv: 'DH1200-2', sub: '已写入保存区 · 当前显示仍为 DH1200' } },
+  CFG.unsynced = { ...CFG.ready, logs: 'unsynced',
+    rows: { name: { status: 'unsynced', cur: 'DH1200', nv: 'DH1200-2', sub: '保存区已写入' } },
     foot: { tone: 'warn', title: '已写入保存区，重启 PLC 后生效', sub: '设备名称 已写入 DH1200-2 · 当前显示仍为 DH1200' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG.failed = { ...CFG.ready,
-    rows: { acc: { status: 'failed', cur: '500.000', nv: '800.000', sub: '写入未生效：回读 500.000' } },
+  CFG.failed = { ...CFG.ready, logs: 'failed',
+    rows: { acc: { status: 'failed', cur: '500.000', nv: '800.000', sub: '回读 500.000' } },
     foot: { tone: 'danger', title: '写入失败：加速度回读不一致', sub: '写入 800.000 · PLC 回读 500.000 · 新值已保留，可重试' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
-  CFG.running = { ...CFG.dirty, modal: 'running' };
+  CFG.running = { ...CFG.dirty, logs: 'running', modal: 'running' };
   CFG.offline = {
     conn: false,
+    logs: 'offline',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'off', title: '无法连接 192.168.10.10:502', sub: '请检查 PLC 是否上电、网线、PLC 的 IP 是否正确' },
-    actions: { discard: { dis: true }, primary: { text: '重新连接', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '重新连接', cls: '' } }
   };
   CFG.ipmismatch = {
     conn: false,
+    logs: 'ipmismatch',
     link: { local: '192.168.1.36', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机 IP 不在 PLC 网段', sub: '本机 192.168.1.36 · PLC 192.168.10.10（需 192.168.10.x）' },
-    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: '' } }
   };
   CFG.nonic = {
     conn: false,
+    logs: 'nonic',
     link: { local: '无有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '未检测到有线网卡', sub: '请用网线连接电脑与 PLC，或插入 USB 转网口后点「重新检测」' },
-    actions: { discard: { dis: true }, primary: { text: '重新检测', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '重新检测', cls: '' } }
   };
   CFG.unplugged = {
     conn: false,
+    logs: 'unplugged',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '网线未插好或 PLC 未上电', sub: '以太网 未连接 · 插好网线后再点「重新检测」' },
-    actions: { discard: { dis: true }, primary: { text: '重新检测', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '重新检测', cls: '' } }
   };
   CFG['nic-disabled'] = {
     conn: false,
+    logs: 'nic-disabled',
     link: { local: '无有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '有线网卡已禁用', sub: '请在网络连接中启用有线网卡，或点「打开网络连接」手动启用' },
-    actions: { discard: { dis: true }, primary: { text: '打开网络连接', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '打开网络连接', cls: '' } }
   };
   CFG.apipa = {
     conn: false,
+    logs: 'apipa',
     link: { local: '未获取到有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机 IP 不在 PLC 网段', sub: '本机未获取到有效 IP · PLC 192.168.10.10（需 192.168.10.x）' },
-    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: '' } }
   };
   CFG.conflict = {
     conn: false,
+    logs: 'conflict',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机地址 192.168.10.100 与网络内设备冲突', sub: '请重新设置本机 IP（建议 192.168.10.101–199）' },
-    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '设置本机 IP', cls: '' } }
   };
   CFG.readfail = {
     conn: false,
+    logs: 'readfail',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'danger', title: '读取失败：加速度', sub: 'PLC 无响应 · 请点「重新连接」再试' },
-    actions: { discard: { dis: true }, primary: { text: '重新连接', cls: 'reconnect' } }
+    actions: { discard: { dis: true }, primary: { text: '重新连接', cls: '' } }
   };
-  CFG.notready = { ...CFG.ready, status: ST_NOTREADY,
+  CFG.notready = { ...CFG.ready, logs: 'notready', status: ST_NOTREADY,
     foot: { tone: 'warn', title: '已连接，轴 1 尚未就绪', sub: '使能未准备好 · 10 项已读取 10:24:31' } };
-  CFG.resumed = { ...CFG.ready,
+  CFG.resumed = { ...CFG.ready, logs: 'resumed',
     foot: { tone: 'ok', title: '全部参数与 PLC 一致', sub: '上次为连接 PLC 修改过本机 IP（192.168.10.100）· 可恢复原网络设置' },
     actions: { extra: '恢复原网络设置', discard: { dis: true }, primary: { text: '保存修改', cls: 'disabled' } } };
-  CFG.restore = { ...CFG.ready, modal: 'restore' };
+  CFG.restore = { ...CFG.resumed, modal: 'restore' };
   CFG['net-setup'] = { ...CFG.ipmismatch, modal: 'net-setup' };
   CFG['net-multi'] = { ...CFG.ipmismatch, modal: 'net-multi' };
   CFG['net-error'] = { ...CFG.ipmismatch, modal: 'net-error' };
@@ -755,32 +1223,42 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
   CFG.conn = { ...CFG.ipmismatch, modal: 'conn' };
   CFG['conn-error'] = { ...CFG.ipmismatch, modal: 'conn-error' };
   CFG['conn-diag'] = { ...CFG.ipmismatch, modal: 'conn-diag' };
+  CFG.logview = { ...CFG.ready, modal: 'logview' };
+  CFG['logview-filter'] = { ...CFG.ready, modal: 'logview-filter' };
+  CFG['menu-set'] = { ...CFG.ready, menu: 'set' };
+  CFG['menu-view'] = { ...CFG.ready, menu: 'view' };
 
   var $ = function (id) { return document.getElementById(id); };
-
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-  function renderHeader(cfg) {
-    var lb = cfg.link;
-    $('linkbar').className = 'linkbar ' + lb.mode;
-    $('linkbar').innerHTML =
-      '<span class="node"><i></i><em>本机</em><b>' + esc(lb.local) + '</b></span>' +
-      '<span class="lb-arrow">' + ICON.arrow + '</span>' +
-      '<span class="node"><i></i><em>PLC</em><b>' + esc(lb.plc) + '</b></span>';
+  /* ================= 主界面渲染 ================= */
+  function renderHeader(cfg, state) {
     $('connPill').className = 'pill ' + (cfg.conn ? 'live' : 'idle');
-    $('connText').textContent = cfg.conn ? '已连接' : '未连接 PLC';
-    $('paramChip').style.display = cfg.conn ? 'flex' : 'none';
-    $('rereadBtn').style.display = cfg.conn ? 'flex' : 'none';
+    $('connText').textContent = cfg.conn ? '已连接 · 10 / 10' : '未连接 · 0 / 10';
+    $('latVal').textContent = cfg.conn ? '38 ms' : '—';
+    $('navReread').className = 'nav-item' + (cfg.conn ? '' : ' off');
+  }
+
+  function renderMenu(cfg) {
+    $('mi-file').className = 'menu-item' + (cfg.menu === 'file' ? ' open' : '');
+    $('mi-set').className = 'menu-item' + (cfg.menu === 'set' ? ' open' : '');
+    $('mi-view').className = 'menu-item' + (cfg.menu === 'view' ? ' open' : '');
+    $('mi-help').className = 'menu-item' + (cfg.menu === 'help' ? ' open' : '');
   }
 
   function renderStatus(cfg) {
     $('statusList').innerHTML = cfg.status.map(function (t) {
-      return '<div class="status-tile ' + (t.on ? '' : 'off') + '">' +
-        '<div class="ring"><i></i></div>' +
-        '<div><div class="slabel">' + t.label + '</div><div class="sval">' + t.val + '</div></div>' +
+      return '<div class="st-item ' + (t.on ? '' : 'off') + '">' +
+        '<div class="s-ring"><i></i></div>' +
+        '<div class="s-txt"><div class="slabel">' + t.label + '<b>' + t.en + '</b></div><div class="sval">' + t.val + '</div></div>' +
         (t.tag ? '<div class="stag"><i></i>' + t.tag + '</div>' : '') +
       '</div>';
     }).join('');
+    if (cfg.conn) {
+      $('statusMeta').innerHTML = '<span>READ 10 / 10 · 4 REQ</span><span>38 ms</span>';
+    } else {
+      $('statusMeta').innerHTML = '<span>READ 0 / 10 · WAITING</span><span>—</span>';
+    }
   }
 
   function paramRow(p, ov) {
@@ -798,6 +1276,7 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
       ? '<input type="text" value="" placeholder="—" disabled aria-label="' + p.title + '">' + (p.unit ? '<span class="unit">' + p.unit + '</span>' : '')
       : '<input type="text" value="' + esc(nv) + '" aria-label="' + p.title + '">' + (p.unit ? '<span class="unit">' + p.unit + '</span>' : '');
     return '<div class="' + cls + '" data-key="' + p.key + '">' +
+      '<span class="pnum">' + p.idx + '</span>' +
       '<div class="plabel"><div class="ptitle">' + p.title + '</div><div class="psub">' + esc(sub) + '</div></div>' +
       '<div class="cur' + (p.shape === 'txt' ? ' txt' : '') + '">' + curHtml + '</div>' +
       '<div class="arrow">→</div>' +
@@ -816,225 +1295,342 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
     });
   }
 
+  function logRow(r) {
+    var cls = r[2];
+    return '<div class="log-row' + (cls === 'warn' ? ' warn' : cls === 'err' ? ' err' : '') + '">' +
+      '<span class="lg-time">' + r[0] + '</span>' +
+      '<span class="lg-tag' + (cls && cls !== 'ui' ? ' ' + cls : '') + '">' + r[1] + '</span>' +
+      '<span class="lg-msg">' + esc(r[3]) + '</span></div>';
+  }
+
+  function renderLogs(cfg) {
+    var rows = (LOG[cfg.logs || 'ready'] || LOG.ready).slice(-10);
+    $('logList').innerHTML = rows.map(logRow).join('');
+    $('logMetaText').textContent = '本次运行 128 条 · 最新 ' + rows.length + ' 条';
+  }
+
+  function renderLink(cfg, state) {
+    var lb = cfg.link;
+    $('linkStrip').className = 'lk-strip ' + lb.mode;
+    $('linkStrip').innerHTML =
+      '<div class="lk-node"><div class="k">本机<b>LOCAL</b></div><div class="v">' + esc(lb.local) + '</div></div>' +
+      '<div class="lk-arrow">' + ICON.arrow + '</div>' +
+      '<div class="lk-node"><div class="k">PLC<b>PLC</b></div><div class="v">' + esc(lb.plc) + '</div></div>';
+    var rtt = cfg.conn ? '38 ms' : '—';
+    var readN = cfg.conn ? '10 项' : '0 项';
+    var failN = state === 'readfail' ? '1 项' : '0 项';
+    $('linkMetrics').innerHTML =
+      '<div class="lk-m"><div class="ml">读取耗时<b>RTT</b></div><div class="mv">' + rtt + '</div></div>' +
+      '<div class="lk-m"><div class="ml">轮询周期<b>POLL</b></div><div class="mv">500<span class="u">ms</span></div></div>' +
+      '<div class="lk-m"><div class="ml">已读项<b>READ</b></div><div class="mv">' + readN + '</div></div>' +
+      '<div class="lk-m"><div class="ml">失败项<b>FAIL</b></div><div class="mv">' + failN + '</div></div>';
+  }
+
   function renderFoot(cfg) {
     var f = cfg.foot;
     $('footLeft').innerHTML = '<span class="foot-dot" data-tone="' + f.tone + '"></span>' +
       '<div><div class="foot-title">' + esc(f.title) + '</div><div class="foot-sub">' + esc(f.sub) + '</div></div>';
     var a = cfg.actions || {};
     var html = '';
-    if (a.extra) html += '<div class="btn btn-ghost accent">' + ICON.restore + '<span>' + a.extra + '</span></div>';
-    html += '<div class="btn btn-ghost' + (a.discard && a.discard.dis ? ' disabled' : '') + '">放弃修改</div>';
+    if (a.extra) html += '<div class="abtn ghost accent">' + ICON.restore + '<span>' + a.extra + '</span></div>';
+    html += '<div class="abtn ghost' + (a.discard && a.discard.dis ? ' disabled' : '') + '">放弃修改</div>';
     var p = a.primary || { text: '保存修改', cls: 'disabled' };
-    html += '<div class="btn btn-primary ' + p.cls + '">' + esc(p.text) + '</div>';
+    html += '<div class="abtn primary ' + p.cls + '">' + esc(p.text) + '</div>';
     $('footRight').innerHTML = html;
   }
 
-  /* ================= 模态模板 ================= */
+  /* ================= LG 提示窗式模态壳 ================= */
+  function glyph(tone) {
+    var sym = '';
+    if (tone === 'warning') sym = '<path class="sy" d="M32 21v15"/><circle class="sd" cx="32" cy="43.5" r="2.2"/>';
+    else if (tone === 'danger') sym = '<path class="sy" d="M23 23l18 18M41 23 23 41"/>';
+    else if (tone === 'success') sym = '<path class="sy" d="M21 33l8 8 14-17"/>';
+    else sym = '<path class="sy" d="M32 29v15"/><circle class="sd" cx="32" cy="22.5" r="2.2"/>';
+    return '<svg class="mw-glyph" viewBox="0 0 64 64" fill="none">' +
+      '<circle class="rg" cx="32" cy="32" r="30"/>' +
+      '<circle class="ro" cx="32" cy="32" r="26"/>' +
+      '<circle class="ri" cx="32" cy="32" r="16"/>' +
+      '<circle class="rt" cx="32" cy="32" r="21.5"/>' +
+      '<path class="rc" d="M7 13V7h6M51 7h6v6M57 51v6h-6M13 57h-6v-6"/>' +
+      sym +
+    '</svg>';
+  }
 
+  function shell(o) {
+    var w = o.w, h = o.h;
+    var left = (o.left !== undefined) ? o.left : Math.round((1514 - w) / 2);
+    var top = (o.top !== undefined) ? o.top : Math.round((860 - h) / 2);
+    return '<div class="mw tone-' + o.tone + (o.rootCls ? ' ' + o.rootCls : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px">' +
+      '<div class="mw-glow"></div>' +
+      '<div class="mw-br tl"></div><div class="mw-br tr"></div><div class="mw-br bl"></div><div class="mw-br br"></div>' +
+      '<div class="mw-rail"><div class="mw-edge"></div><div class="mw-ticks"></div>' + glyph(o.tone) +
+        '<div class="mw-meta"><div class="mw-kicker">' + o.kicker + '</div><div class="mw-code">' + o.code + '</div><div class="mw-name">' + o.name + '</div></div>' +
+        '<div class="mw-ack"><i></i>' + (o.ack || 'ACK REQUIRED') + '</div>' +
+      '</div>' +
+      '<div class="mw-body">' +
+        '<div class="mw-title">' + o.title + '</div>' +
+        '<div class="mw-sub">' + o.sub + '</div>' +
+        (o.close === false ? '' : '<div class="mw-close">×</div>') +
+        '<div class="mw-ruler"></div>' +
+        o.body +
+        '<div class="mw-keys">' + o.keys + '</div>' +
+        '<div class="mw-btns">' + o.btns + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function metaRow(top, left, cells) {
+    return '<div class="mw-meta-row" style="top:' + top + 'px;left:' + left + 'px;right:26px;grid-template-columns:repeat(' + cells.length + ',1fr)">' +
+      cells.map(function (c) {
+        return '<div class="mm"><span class="ml">' + c[0] + '</span><span class="mv ' + (c[2] || '') + '">' + c[1] + '</span></div>';
+      }).join('') + '</div>';
+  }
+
+  function keys(arr) {
+    return arr.map(function (k) {
+      if (!k) return '<span class="ksep"></span>';
+      if (k.kbd) return '<kbd>' + k.kbd + '</kbd><span>' + k.t + '</span>';
+      return '<span>' + k.t + '</span>';
+    }).join('');
+  }
+
+  var T_CHECK = '<svg viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></svg>';
+  var T_X = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>';
+
+  /* ---------- 确认写入（680×420） ---------- */
   function confirmModal() {
-    return '<div class="modal cf" style="left:447px;top:234px;width:620px;height:392px">' +
-      '<div class="m-head"><div class="m-ic warn">!</div><div><div class="m-title">确认写入参数</div>' +
-      '<div class="m-sub">请确认设备处于停止状态</div></div><div class="m-close">✕</div></div>' +
-      '<div class="m-hair"></div>' +
-      '<div class="cf-table">' +
-        '<div class="ct-head"><span>参数</span><span>当前值</span><span>写入值</span></div>' +
-        '<div class="ct-row"><span class="name">加速度</span><span class="old">500.000</span><span class="new">800.000</span></div>' +
+    var body =
+      '<div class="m-panel" style="top:104px;height:132px">' +
+        '<div class="cf-h"><span>参数</span><span>当前值</span><span>写入值</span></div>' +
+        '<div class="cf-r"><span class="nm">加速度</span><span class="old">500.000</span><span class="new">800.000</span></div>' +
+        '<div class="cf-n">写入前已确认轴 1 停止；写入后逐项回读，显示值刷新后才算成功。</div>' +
       '</div>' +
-      '<div class="cf-note">' + ICON.info + '<div>写入前已确认轴 1 处于停止状态；写入后工具逐项回读，设备名称 / 版本号的当前显示值同步刷新后才算成功。</div></div>' +
-      '<div class="m-foot"><div class="btns"><div class="btn btn-ghost">取消</div><div class="btn btn-primary">确认写入</div></div></div>' +
-    '</div>';
+      metaRow(252, 28, [['来源<b>SOURCE</b>', '轴 1', ''], ['改动<b>CHANGES</b>', '1 项', ''], ['级别<b>LEVEL</b>', 'WARNING', 'tone']]);
+    return shell({
+      w: 680, h: 420, tone: 'warning', kicker: 'ALERT', code: 'WARNING', name: '警告',
+      title: '确认写入参数', sub: 'CONFIRM WRITE · 1 ITEM · AXIS 01', body: body,
+      keys: keys([{ kbd: 'ENTER', t: '确认' }, null, { kbd: 'ESC', t: '取消' }]),
+      btns: '<div class="wbtn">取消</div><div class="wconfirm">确认写入</div>'
+    });
   }
 
+  /* ---------- 运行中拒绝写入（640×370） ---------- */
   function runningModal() {
-    return '<div class="modal run" style="left:497px;top:287px;width:520px;height:286px">' +
-      '<div class="m-head"><div class="m-ic danger">' + ICON.stop + '</div><div><div class="m-title">暂时不能写入</div>' +
-      '<div class="m-sub">写入前检查未通过</div></div><div class="m-close">✕</div></div>' +
-      '<div class="m-hair"></div>' +
-      '<div class="run-title">轴 1 正在运行，请先停止设备再改参数</div>' +
-      '<div class="run-desc">本次没有向 PLC 写入任何参数，新值仍保留在输入框里。<br>设备停止后，回到主界面重新点「保存修改」。</div>' +
-      '<div class="m-foot"><div class="btns"><div class="btn btn-primary">知道了</div></div></div>' +
-    '</div>';
-  }
-
-  function restoreModal() {
-    return '<div class="modal rst" style="left:477px;top:222px;width:560px;height:416px">' +
-      '<div class="m-head"><div class="m-ic">' + ICON.restore + '</div><div><div class="m-title">恢复原网络设置？</div>' +
-      '<div class="m-sub">将把修改过的有线网卡恢复为修改前的配置</div></div><div class="m-close">✕</div></div>' +
-      '<div class="m-hair"></div>' +
-      '<div class="rst-list">' +
-        '<div class="rst-row"><span class="k">网卡</span><span class="v">以太网 · Realtek PCIe GbE Family Controller</span></div>' +
-        '<div class="rst-row"><span class="k">原配置</span><span class="v">自动获取 IP 地址（DHCP）· DNS 自动获取</span></div>' +
-        '<div class="rst-row"><span class="k">当前</span><span class="v num">固定地址 192.168.10.100 / 255.255.255.0</span></div>' +
+    var body =
+      '<div class="m-panel" style="top:104px;height:122px">' +
+        '<div class="rn-main">轴 1 正在运行，请先停止设备再改参数</div>' +
+        '<div class="rn-sub">本次没有向 PLC 写入任何参数，新值仍保留在输入框里。<br>设备停止后，回到主界面重新点「保存修改」。</div>' +
       '</div>' +
-      '<div class="cf-note rst-note">' + ICON.info + '<div>恢复时会短暂断开该网卡的 PLC 通讯；恢复完成后本机将重新自动获取 IP。</div></div>' +
-      '<div class="m-foot"><div class="btns"><div class="btn btn-ghost">取消</div><div class="btn btn-primary">恢复原配置</div></div></div>' +
-    '</div>';
+      metaRow(240, 28, [['来源<b>SOURCE</b>', '写前检查', ''], ['时间<b>TIME</b>', '10:24:45', 'num'], ['级别<b>LEVEL</b>', 'DANGER', 'tone']]);
+    return shell({
+      w: 640, h: 370, tone: 'danger', kicker: 'ALERT', code: 'BLOCKED', name: '阻断',
+      title: '暂时不能写入', sub: 'WRITE BLOCKED · AXIS 01 RUNNING', body: body,
+      keys: keys([{ kbd: 'ENTER', t: '知道了' }]),
+      btns: '<div class="wconfirm">知道了</div>'
+    });
   }
 
+  /* ---------- 恢复原网络确认（660×450） ---------- */
+  function restoreModal() {
+    var body =
+      '<div class="m-panel" style="top:104px;height:152px">' +
+        '<div class="rst-row"><span class="rk">网卡</span><span class="rv">以太网 · Realtek PCIe GbE Family Controller</span></div>' +
+        '<div class="rst-row"><span class="rk">原配置</span><span class="rv">自动获取 IP 地址（DHCP）· DNS 自动获取</span></div>' +
+        '<div class="rst-row"><span class="rk">当前</span><span class="rv">固定地址 192.168.10.100 / 255.255.255.0</span></div>' +
+      '</div>' +
+      '<div class="rst-note">恢复时会短暂断开该网卡的 PLC 通讯；恢复完成后本机将重新自动获取 IP。</div>' +
+      metaRow(306, 28, [['来源<b>SOURCE</b>', 'network-backup.json', 'num'], ['影响<b>IMPACT</b>', '网卡短暂断开', ''], ['级别<b>LEVEL</b>', 'NOTICE', 'tone']]);
+    return shell({
+      w: 660, h: 450, tone: 'info', kicker: 'NOTICE', code: 'RESTORE', name: '网络还原',
+      title: '恢复原网络设置？', sub: 'RESTORE NETWORK · 1 ADAPTER · BACKUP', body: body,
+      keys: keys([{ kbd: 'ESC', t: '取消' }, null, { kbd: 'ENTER', t: '恢复原配置' }]),
+      btns: '<div class="wbtn">取消</div><div class="wconfirm">恢复原配置</div>'
+    });
+  }
+
+  /* ---------- 本机网络设置（820×620） ---------- */
   function netModal(state) {
     var st = {
-      last: '100', localCls: 'warn', localVal: '192.168.1.36', localSub: '自动获取（DHCP）· 不在 PLC 网段', localTag: '不在 PLC 网段',
+      tone: 'warning', code: 'SETUP', name: '网络配置', rootCls: '',
+      localCls: 'warn', localVal: '192.168.1.36', localSub: '自动获取（DHCP）· 不在 PLC 网段', localTag: '不在 PLC 网段', localTagCls: '',
       selName: '以太网', selDesc: 'Realtek PCIe GbE Family Controller', selRight: '已连接 · 1 Gbps', selUp: false,
-      ipErr: false, editable: true,
+      ipLast: '100', ipErr: false, editable: true,
       hintCls: '', hint: '建议使用 100–199；设置前会先探测该地址是否被占用，冲突时自动换下一个。只改这块有线网卡，不影响 Wi-Fi。',
-      notice: '', drop: '', bodyCls: '', formCls: '',
+      notice: '', drop: '', formCls: '', close: true, hideKeys: false,
       rCls: 'warn', rIcon: '', rTitle: '当前本机 192.168.1.36 与 PLC 192.168.10.10 不在同一网段，无法连接 PLC。', rSub: '',
-      btns: [{ text: '取消', cls: 'btn-ghost' }, { text: '设为同网段并连接', cls: 'btn-primary' }],
-      hideClose: false, hideInnerLinks: false
+      btns: [{ t: '取消', cls: 'wbtn' }, { t: '设为同网段并连接', cls: 'wconfirm' }]
     };
     if (state === 'net-multi') {
-      st.selDesc = 'Intel I219-LM'; st.selUp = true;
+      st.code = 'ADAPTER'; st.selDesc = 'Intel I219-LM'; st.selUp = true;
       st.drop = '<div class="nm-drop">' +
-        '<div class="di on"><div class="di-top"><span class="nm">以太网</span><span class="ds">Intel I219-LM · 1 Gbps</span><span class="di-tag">无网关 · 推荐</span></div><div class="di-sub">当前 IPv4 192.168.1.36</div></div>' +
-        '<div class="di"><div class="di-top"><span class="nm">USB 网卡</span><span class="ds">Realtek USB GbE Family Controller · 1 Gbps</span><span class="di-tag warn">有默认网关</span></div><div class="di-sub">当前 IPv4 10.10.0.5</div></div>' +
+        '<div class="ndi on"><div class="ndi-top"><span class="nn">以太网</span><span class="nd">Intel I219-LM · 1 Gbps</span><span class="nt">无网关 · 推荐</span></div><div class="ndi-sub">当前 IPv4 192.168.1.36</div></div>' +
+        '<div class="ndi"><div class="ndi-top"><span class="nn">USB 网卡</span><span class="nd">Realtek USB GbE Family Controller · 1 Gbps</span><span class="nt warn">有默认网关</span></div><div class="ndi-sub">当前 IPv4 10.10.0.5</div></div>' +
       '</div>';
     } else if (state === 'net-error') {
-      st.last = '10'; st.ipErr = true; st.hintCls = 'err'; st.hint = '不能与 PLC 地址 192.168.10.10 相同，请换一个（建议 100–199）';
+      st.code = 'CHECK'; st.ipLast = '10'; st.ipErr = true; st.hintCls = 'err';
+      st.hint = '不能与 PLC 地址 192.168.10.10 相同，请换一个（建议 100–199）';
     } else if (state === 'net-warning') {
+      st.code = 'NOTICE';
       st.notice = '<div class="nm-notice">' + ICON.warn + '<span>另一张网卡也在 192.168.10.x，可能导致走错网卡；建议先禁用或改掉它。</span></div>';
     } else if (state === 'net-nonadmin') {
-      st.formCls = 'dim'; st.editable = false;
-      st.rCls = 'err'; st.rIcon = ICON.x;
+      st.tone = 'danger'; st.code = 'NO ADMIN'; st.name = '权限不足'; st.formCls = 'dim'; st.editable = false;
+      st.rCls = 'err'; st.rIcon = T_X;
       st.rTitle = '需要管理员权限，无法修改本机 IP。';
       st.rSub = '请点「以管理员身份重启」，重启后重新打开本设置。';
-      st.btns = [{ text: '关闭', cls: 'btn-ghost' }, { text: '以管理员身份重启', cls: 'btn-primary' }];
+      st.btns = [{ t: '关闭', cls: 'wbtn' }, { t: '以管理员身份重启', cls: 'wconfirm' }];
     } else if (state === 'net-applying') {
-      st.formCls = 'dim'; st.editable = false; st.bodyCls = 'is-applying'; st.hideClose = true;
-      st.rCls = 'run'; st.rTitle = '正在应用网络设置，请稍候…（约 3–5 秒）';
-      st.btns = [{ text: '正在应用…', cls: 'btn-primary disabled' }];
-      st.hideInnerLinks = true;
+      st.tone = 'info'; st.code = 'APPLYING'; st.rootCls = 'is-applying'; st.formCls = 'dim'; st.editable = false;
+      st.close = false; st.hideKeys = true;
+      st.rCls = 'run'; st.rIcon = '<span class="spin"></span>';
+      st.rTitle = '正在应用网络设置，请稍候…（约 3–5 秒）';
+      st.btns = [{ t: '正在应用…', cls: 'wconfirm disabled' }];
     } else if (state === 'net-success') {
-      st.localCls = 'ok'; st.localVal = '192.168.10.100'; st.localSub = '固定地址 · 掩码 255.255.255.0'; st.localTag = '已与 PLC 同网段';
-      st.formCls = 'dim'; st.editable = false; st.bodyCls = 'is-locked'; st.hideInnerLinks = true;
-      st.rCls = 'ok'; st.rIcon = ICON.check; st.rTitle = '已设为 192.168.10.100 / 24，已重新连接 PLC 并读取 10 项。';
-      st.btns = [{ text: '完成', cls: 'btn-primary success' }];
+      st.tone = 'success'; st.code = 'CONNECTED'; st.name = '已连接';
+      st.localCls = 'ok'; st.localVal = '192.168.10.100'; st.localSub = '固定地址 · 掩码 255.255.255.0'; st.localTag = '已与 PLC 同网段'; st.localTagCls = 'ok';
+      st.formCls = 'dim'; st.editable = false; st.rootCls = 'is-locked'; st.hideKeys = true;
+      st.rCls = 'ok'; st.rIcon = T_CHECK; st.rTitle = '已设为 192.168.10.100 / 24，已重新连接 PLC 并读取 10 项。';
+      st.btns = [{ t: '完成', cls: 'wconfirm' }];
     } else if (state === 'net-failed') {
-      st.rCls = 'err'; st.rIcon = ICON.x;
+      st.tone = 'danger'; st.code = 'FAILED'; st.name = '设置失败';
+      st.rCls = 'err'; st.rIcon = T_X;
       st.rTitle = '设置失败：未能修改本机 IP，原网络设置未变。';
       st.rSub = '原因：命令执行超时 · 可点「打开网络连接」手动设置，或重试。';
-      st.btns = [{ text: '关闭', cls: 'btn-ghost' }, { text: '重试', cls: 'btn-primary' }];
+      st.btns = [{ t: '关闭', cls: 'wbtn' }, { t: '重试', cls: 'wconfirm' }];
     } else if (state === 'net-unreachable') {
-      st.localCls = 'ok'; st.localVal = '192.168.10.100'; st.localSub = '固定地址 · 掩码 255.255.255.0'; st.localTag = '已与 PLC 同网段';
-      st.formCls = 'dim'; st.editable = false; st.bodyCls = 'is-locked'; st.hideInnerLinks = true;
-      st.rCls = 'err'; st.rIcon = ICON.x;
+      st.tone = 'danger'; st.code = 'UNREACHABLE'; st.name = 'PLC 不可达';
+      st.localCls = 'ok'; st.localVal = '192.168.10.100'; st.localSub = '固定地址 · 掩码 255.255.255.0'; st.localTag = '已与 PLC 同网段'; st.localTagCls = 'ok';
+      st.formCls = 'dim'; st.editable = false; st.rootCls = 'is-locked'; st.hideKeys = true;
+      st.rCls = 'err'; st.rIcon = T_X;
       st.rTitle = '本机已设为 192.168.10.100，但连接 192.168.10.10:502 失败。';
       st.rSub = '请检查 PLC 是否上电、网线是否插好、PLC 的 IP 是否为 192.168.10.10。';
-      st.btns = [{ text: '关闭', cls: 'btn-ghost' }, { text: '重试', cls: 'btn-primary' }];
+      st.btns = [{ t: '关闭', cls: 'wbtn' }, { t: '重试', cls: 'wconfirm' }];
     } else if (state === 'net-conflict') {
-      st.last = '101'; st.rCls = 'err'; st.rIcon = ICON.x;
+      st.tone = 'danger'; st.code = 'CONFLICT'; st.name = '地址冲突';
+      st.ipLast = '101'; st.rCls = 'err'; st.rIcon = T_X;
       st.rTitle = '192.168.10.100 与网络内其它设备冲突，已恢复原网络设置。';
       st.rSub = '请换一个地址重试（建议 192.168.10.101–199）。';
     }
-
-    var disabledAttr = st.editable ? '' : ' disabled';
+    var dy = st.notice ? 40 : 0;
     var ipInput = st.editable
-      ? '<input type="text" value="' + st.last + '" aria-label="本机 IP 最后一段" maxlength="3">'
-      : '<input type="text" value="' + st.last + '" aria-label="本机 IP 最后一段" disabled>';
-    var innerLinks = st.hideInnerLinks
-      ? ''
-      : '<span class="nm-lk">重新检测</span>';
-    var internalAuto = st.hideInnerLinks ? '' : '<span class="nm-lk">自动选择空闲地址</span>';
-    var spin = (state === 'net-applying') ? '<span class="spin"></span>' : '';
-    var btnsHtml = st.btns.map(function (b) { return '<div class="btn ' + b.cls + '">' + b.text + '</div>'; }).join('');
-
-    return '<div class="modal nm ' + st.bodyCls + '" style="left:367px;top:130px;width:780px;height:600px">' +
-      '<div class="m-head"><div class="m-ic">IP</div><div><div class="m-title">设置本机 IP 地址</div>' +
-      '<div class="m-sub">让这台电脑与 PLC 192.168.10.10 处于同一网段（192.168.10.x）</div></div>' +
-      (st.hideClose ? '' : '<div class="m-close">✕</div>') + '</div>' +
-      '<div class="m-hair"></div>' +
-      '<div class="nm-body">' +
-        '<div class="nm-grid">' +
-          '<div class="nm-tile ' + st.localCls + '"><div class="nm-cap">本机 IP（当前）</div><div class="nm-val">' + st.localVal + '</div>' +
-            '<div class="nm-sub">' + st.localSub + '</div><span class="nm-tag ' + (st.localCls === 'ok' ? 'ok' : '') + '">' + st.localTag + '</span></div>' +
-          '<div class="nm-tile"><div class="nm-cap">PLC 地址</div><div class="nm-val">192.168.10.10</div>' +
-            '<div class="nm-sub">目标网段 192.168.10.x · 子网掩码 255.255.255.0</div><span class="nm-tag neu">连接目标</span></div>' +
-        '</div>' +
-        '<div class="nm-label"><span>有线网卡</span>' + innerLinks + '</div>' +
-        '<div class="nm-selwrap"><div class="nm-sel"><span class="nm">' + st.selName + '</span><span class="ds">' + st.selDesc + '</span>' +
-          '<span class="rt">' + st.selRight + '</span><svg class="cv' + (st.selUp ? ' up' : '') + '" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>' + st.drop + '</div>' +
-        st.notice +
-        '<div class="nm-form ' + st.formCls + '">' +
-          '<div class="nm-row">' +
-            '<div class="nm-field"><div class="nm-flabel"><span>本机 IP 地址（只改最后一段）</span>' + internalAuto + '</div>' +
-              '<div class="nm-ipbox' + (st.ipErr ? ' err' : '') + '"><span class="pre">192.168.10.</span>' + ipInput + '</div></div>' +
-            '<div class="nm-field narrow"><div class="nm-flabel"><span>子网掩码</span></div><div class="nm-mask">255.255.255.0</div></div>' +
-          '</div>' +
-          '<div class="nm-hint ' + st.hintCls + '">' + st.hint + '</div>' +
-          '<div class="nm-risk">' + ICON.warn + '<div>应用时会断开该网卡的现有网络约 3–5 秒，PLC 通讯会短暂中断。<br>若这块网卡还用于上网或办公，完成后可点「恢复原网络设置」一键还原（原地址、掩码、网关、DNS 会先备份）。</div></div>' +
-        '</div>' +
-        '<div class="nm-result ' + st.rCls + '"><div class="r-title">' + spin + (st.rIcon || '') + '<span>' + st.rTitle + '</span></div>' +
-          (st.rSub ? '<div class="r-sub">' + st.rSub + '</div>' : '') + '</div>' +
+      ? '<input type="text" value="' + st.ipLast + '" aria-label="本机 IP 最后一段" maxlength="3">'
+      : '<input type="text" value="' + st.ipLast + '" aria-label="本机 IP 最后一段" disabled>';
+    var body =
+      '<div class="nm-tile ' + st.localCls + '" style="left:28px">' +
+        '<div class="nm-cap">本机 IP（当前）<b>LOCAL</b></div><div class="nm-val">' + st.localVal + '</div>' +
+        '<div class="nm-sub">' + st.localSub + '</div><span class="nm-tag ' + st.localTagCls + '">' + st.localTag + '</span>' +
       '</div>' +
-      '<div class="nm-foot"><div class="nm-links"><span>打开网络连接</span><span>恢复原网络设置</span></div><div class="nm-btns">' + btnsHtml + '</div></div>' +
-    '</div>';
+      '<div class="nm-tile" style="left:370px">' +
+        '<div class="nm-cap">PLC 地址<b>PLC</b></div><div class="nm-val">192.168.10.10</div>' +
+        '<div class="nm-sub">目标网段 192.168.10.x · 子网掩码 255.255.255.0</div><span class="nm-tag neu">连接目标</span>' +
+      '</div>' +
+      '<div class="nm-lrow"><span>有线网卡<b>ADAPTER</b></span><span class="wlink">重新检测</span></div>' +
+      '<div class="nm-sel"><span class="nm">' + st.selName + '</span><span class="ds">' + st.selDesc + '</span><span class="rt">' + st.selRight + '</span>' +
+        '<svg class="cv' + (st.selUp ? ' up' : '') + '" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6"/></svg></div>' +
+      st.drop + st.notice +
+      '<div class="nm-form ' + st.formCls + '">' +
+        '<div class="nm-flabel" style="top:' + (278 + dy) + 'px"><span>本机 IP 地址<b>IP ADDRESS</b>（只改最后一段）</span><span class="wlink">自动选择空闲地址</span></div>' +
+        '<div class="nm-ipbox' + (st.ipErr ? ' err' : '') + '" style="top:' + (300 + dy) + 'px"><span class="pre">192.168.10.</span>' + ipInput + '</div>' +
+        '<div class="nm-mask" style="top:' + (300 + dy) + 'px">255.255.255.0</div>' +
+        '<div class="nm-hint ' + st.hintCls + '" style="top:' + (352 + dy) + 'px">' + st.hint + '</div>' +
+        '<div class="nm-risk" style="top:' + (374 + dy) + 'px">' + ICON.warn +
+          '<div>应用时会断开该网卡的现有网络约 3–5 秒，PLC 通讯会短暂中断。<br>若这块网卡还用于上网或办公，完成后可点「恢复原网络设置」一键还原（原地址、掩码、网关、DNS 会先备份）。</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nm-result ' + st.rCls + '" style="top:' + (438 + dy) + 'px">' +
+        '<div class="r-title">' + st.rIcon + '<span>' + st.rTitle + '</span></div>' +
+        (st.rSub ? '<div class="r-sub">' + st.rSub + '</div>' : '') +
+      '</div>';
+    var khtml = st.hideKeys ? '' : '<span class="wlink">打开网络连接</span><span class="wlink">恢复原网络设置</span>';
+    var btns = st.btns.map(function (b) { return '<div class="' + b.cls + '">' + b.t + '</div>'; }).join('');
+    return shell({
+      w: 820, h: 620, tone: st.tone, kicker: 'NETWORK', code: st.code, name: st.name, rootCls: 'nm ' + st.rootCls,
+      title: '本机网络设置', sub: 'LOCAL NETWORK · IPv4 · WIRED ADAPTER', body: body,
+      keys: khtml, btns: btns, close: st.close, ack: 'APPLY'
+    });
   }
 
+  /* ---------- 连接设置（700×540 / 800） ---------- */
   function connModal(state) {
     var isErr = state === 'conn-error';
     var isDiag = state === 'conn-diag';
-    var h = isDiag ? 760 : 520;
-    var top = isDiag ? 50 : 170;
+    var h = isDiag ? 800 : 540;
+    var top = isDiag ? 30 : 160;
     var hostVal = isErr ? '192.168.10.15a' : '192.168.10.10';
-    var hostLabel = '主机 IP' + (isErr ? '<em>PLC 地址格式不正确</em>' : '');
-    var rowsA = [
-      ['连接状态', 'R200.15', '只读'],
-      ['使能准备好', 'R200.0', '只读'],
-      ['原点初始化状态', 'R200.14', '只读'],
-      ['零点位置偏移', 'R5000', '读写'],
-      ['加速度', 'R5300', '读写']
+    var rows = [
+      ['连接状态', 'R200.15', '只读', '—'],
+      ['使能准备好', 'R200.0', '只读', '—'],
+      ['原点初始化状态', 'R200.14', '只读', '—'],
+      ['零点位置偏移', 'R5000', '读写', '—'],
+      ['加速度', 'R5300', '读写', '—'],
+      ['减速度', 'R5400', '读写', '—'],
+      ['设备名称（当前显示）', 'R230', '只读', '保存区 R5100'],
+      ['版本号（当前显示）', 'R238', '只读', '保存区 R5200'],
+      ['设置设备名称', 'R5100', '写入', '保存后待重启生效'],
+      ['设置版本号', 'R5200', '写入', '保存后待重启生效']
     ];
-    var rowsB = [
-      ['减速度', 'R5400', '读写'],
-      ['设备名称（当前显示）', 'R230', '保存区 R5100'],
-      ['版本号（当前显示）', 'R238', '保存区 R5200'],
-      ['设置设备名称', 'R5100', '写入'],
-      ['设置版本号', 'R5200', '写入']
-    ];
-    function table(cls, rows, thirdHead) {
-      return '<div class="' + cls + '"><div class="dt-head"><span>参数</span><span>地址</span><span>' + thirdHead + '</span></div>' +
+    var diag = '';
+    if (isDiag) {
+      diag = '<div class="cm-diag">' +
+        '<div class="dt-head"><span>参数</span><span>地址</span><span>读写</span><span>关系</span></div>' +
         rows.map(function (r) {
           var hot = (r[2] === '读写' || r[2] === '写入');
-          return '<div class="dt-row"><span>' + r[0] + '</span><span class="ad">' + r[1] + '</span><span class="rw' + (hot ? ' hot' : '') + '">' + r[2] + '</span></div>';
+          return '<div class="dt-row"><span>' + r[0] + '</span><span class="ad">' + r[1] + '</span><span class="rw' + (hot ? ' hot' : '') + '">' + r[2] + '</span><span class="rel">' + r[3] + '</span></div>';
         }).join('') + '</div>';
     }
-    var diag = isDiag ? '<div class="cm-diag">' +
-      '<div class="cm-tables">' + table('dt-a', rowsA, '读写') + table('dt-b', rowsB, '读写 / 关系') + '</div>' +
-      '<div class="cm-log"><b>最近通讯</b>　10:24:31 读取 10 项成功 · 4 个请求 / 38 ms　｜　10:24:52 写入加速度 800.000 · 回读一致</div>' +
-    '</div>' : '';
-    var testRes = isErr
-      ? '<span class="cm-testres err"><i></i>地址格式不正确，未测试</span>'
-      : '<span class="cm-testres ok"><i></i>连接正常 · 42 ms</span>';
-    return '<div class="modal cm" style="left:317px;top:' + top + 'px;width:880px;height:' + h + 'px">' +
-      '<div class="m-head"><div class="m-ic">' + ICON.gear + '</div><div><div class="m-title">连接设置</div>' +
-      '<div class="m-sub">PLC 连接参数与诊断 · 仅工程师使用</div></div><div class="m-close">✕</div></div>' +
-      '<div class="m-hair"></div>' +
-      '<div class="cm-body">' +
-        '<div class="cm-left">' +
-          '<div class="cm-sec-h"><span class="t">PLC 连接</span><span class="h">保存后按新地址重新连接</span></div>' +
-          '<div class="cm-grid">' +
-            '<div class="cm-field' + (isErr ? ' err' : '') + '"><div class="fl"><span>主机 IP</span>' + (isErr ? '<em>PLC 地址格式不正确</em>' : '') + '</div><div class="cm-ci">' + hostVal + '</div></div>' +
-            '<div class="cm-field"><div class="fl"><span>端口</span></div><div class="cm-ci">502</div></div>' +
-            '<div class="cm-field"><div class="fl"><span>从站</span></div><div class="cm-ci">1</div></div>' +
-            '<div class="cm-field"><div class="fl"><span>轮询周期</span></div><div class="cm-ci">500<span class="u">ms</span></div></div>' +
-            '<div class="cm-field"><div class="fl"><span>超时</span></div><div class="cm-ci">1000<span class="u">ms</span></div></div>' +
-            '<div class="cm-field"><div class="fl"><span>字符串字节序</span></div><div class="cm-seg"><span class="on">低字节在前</span><span>高字节在前</span></div></div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cm-right"><div class="cm-card">' +
-          '<div class="cm-card-h"><span class="t">本机网络</span><span class="cm-tag">不在 PLC 网段</span></div>' +
-          '<div class="cm-ip">192.168.1.36</div><div class="cm-ipsub">本机 IP · 自动获取（DHCP）</div>' +
-          '<div class="cm-adapter"><span class="k">有线网卡</span><span class="v">以太网 · Realtek PCIe GbE Family</span></div>' +
-          '<div class="cm-note">只修改选定的物理有线网卡，不改无线、虚拟网卡或 DNS。</div>' +
-          '<div class="btn btn-ghost cm-netbtn">本机网络设置…</div>' +
-        '</div></div>' +
+    var res = isErr
+      ? '<span class="wres err"><i></i>地址格式不正确，未测试</span>'
+      : '<span class="wres ok"><i></i>连接正常 · 42 ms</span>';
+    var body =
+      '<div class="cm-sh"><span class="t">PLC 连接<b>PLC LINK</b></span><span class="h">保存后按新地址重新连接</span></div>' +
+      '<div class="cm-grid">' +
+        '<div class="cm-field' + (isErr ? ' err' : '') + '"><div class="fl"><span>主机 IP<b>HOST</b></span>' + (isErr ? '<em>PLC 地址格式不正确</em>' : '') + '</div><div class="cm-ci">' + hostVal + '</div></div>' +
+        '<div class="cm-field"><div class="fl"><span>端口<b>PORT</b></span></div><div class="cm-ci">502</div></div>' +
+        '<div class="cm-field"><div class="fl"><span>从站<b>STATION</b></span></div><div class="cm-ci">1</div></div>' +
+        '<div class="cm-field"><div class="fl"><span>轮询周期<b>POLL</b></span></div><div class="cm-ci">500<span class="u">ms</span></div></div>' +
+        '<div class="cm-field"><div class="fl"><span>超时<b>TIMEOUT</b></span></div><div class="cm-ci">1000<span class="u">ms</span></div></div>' +
+        '<div class="cm-field"><div class="fl"><span>字符串字节序<b>BYTE ORDER</b></span></div><div class="cm-seg"><span class="on">低字节在前</span><span>高字节在前</span></div></div>' +
       '</div>' +
-      '<div class="cm-diagbar"><span class="t">诊断</span><span class="d">参数地址对照 · 最近通讯记录</span>' +
-        '<span class="cm-toggle">' + (isDiag ? '收起' : '展开') + ICON.chev.replace('<svg ', '<svg class="' + (isDiag ? 'up' : '') + '" ') + '</span></div>' +
-      diag +
-      '<div class="m-foot cm-foot"><div class="btn btn-ghost">测试连接</div>' + testRes +
-        '<span class="m-link">打开日志目录</span>' +
-        '<div class="btns"><div class="btn btn-ghost">取消</div><div class="btn btn-primary">保存设置</div></div></div>' +
-    '</div>';
+      '<div class="cm-tip">' + ICON.info + '<span>本机 IP 与网卡不在这里修改，请到「设置 → 本机网络设置」单独设置</span></div>' +
+      '<div class="cm-diagbar"><span class="t">诊断<b>DIAGNOSTICS</b></span><span class="d">参数地址对照 · 寄存器映射</span>' +
+        '<span class="cm-toggle">' + (isDiag ? '收起' : '展开') + '<svg class="' + (isDiag ? 'up' : '') + '" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>' +
+      diag;
+    var keysHtml = '<div class="wbtn sm">测试连接</div>' + res + '<span class="ksep"></span><span class="wlink">查看运行日志</span>';
+    return shell({
+      w: 700, h: h, top: top, tone: 'info', kicker: 'ENGINEER', code: 'LINK', name: '工程师',
+      title: '连接设置', sub: 'PLC CONNECTION · TIMING · DIAGNOSTICS', body: body,
+      keys: keysHtml, btns: '<div class="wbtn">取消</div><div class="wconfirm">保存设置</div>', ack: 'ENGINEER'
+    });
+  }
+
+  /* ---------- 运行日志窗口（960×660） ---------- */
+  function logViewModal(filtered) {
+    var rows = filtered ? LOG_FULL.filter(function (r) { return r[2] === 'warn'; }) : LOG_FULL.slice(-15);
+    var chips = [['全部', '128'], ['界面', '24'], ['通讯', '32'], ['读取', '48'], ['写入', '22'], ['警告', '2'], ['错误', '0']];
+    var chipsHtml = chips.map(function (c) {
+      var on = filtered ? (c[0] === '警告') : (c[0] === '全部');
+      return '<span class="lv-f' + (on ? ' on' : '') + '">' + c[0] + '<b>' + c[1] + '</b></span>';
+    }).join('');
+    var rowsHtml = rows.map(function (r) {
+      var cls = r[2];
+      return '<div class="lv-row' + (cls === 'warn' ? ' warn' : cls === 'err' ? ' err' : '') + '">' +
+        '<span class="lg-time">' + r[0] + '</span>' +
+        '<span class="lg-tag' + (cls && cls !== 'ui' ? ' ' + cls : '') + '">' + r[1] + '</span>' +
+        '<span class="lg-msg">' + esc(r[3]) + '</span></div>';
+    }).join('');
+    var leftTxt = filtered
+      ? '筛选：警告 · 共 2 条（日志文件按天写入本机，保留 30 天）'
+      : '显示最近 128 条 · 日志文件按天写入本机，保留 30 天';
+    var body =
+      '<div class="lv-tools"><div class="lv-filters">' + chipsHtml + '</div>' +
+        '<div class="lv-acts"><span class="lg-act">' + ICON.pause + '暂停滚动</span><span class="lg-act">清空显示</span></div></div>' +
+      '<div class="lv-list"><div class="lv-head"><span>时间</span><span>类别</span><span>内容</span></div>' + rowsHtml + '</div>' +
+      '<div class="lv-status"><span>' + leftTxt + '</span><span class="lv-live"><i></i>自动滚动：开</span></div>';
+    return shell({
+      w: 960, h: 660, tone: 'info', kicker: 'TELEMETRY', code: 'RUN LOG', name: '日志',
+      title: '运行日志', sub: 'RUN LOG · SESSION 128 · AUTO SCROLL ON', body: body,
+      keys: '<span class="wlink">打开日志目录</span>',
+      btns: '<div class="wconfirm">关闭</div>', ack: 'LIVE · TAIL'
+    });
   }
 
   function renderOverlay(state) {
@@ -1048,6 +1644,8 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
     else if (modal === 'restore') html = restoreModal();
     else if (modal.indexOf('net-') === 0) html = netModal(modal);
     else if (modal === 'conn' || modal === 'conn-error' || modal === 'conn-diag') html = connModal(modal);
+    else if (modal === 'logview') html = logViewModal(false);
+    else if (modal === 'logview-filter') html = logViewModal(true);
     host.innerHTML = html;
     ov.classList.add('show');
   }
@@ -1059,104 +1657,106 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
     current = state;
     var cfg = CFG[state];
     document.body.dataset.state = state;
-    document.title = '轴参数设置 · 1514×860 视觉稿（重设计）· ' + state;
-    renderHeader(cfg);
+    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.0）· ' + state;
+    renderMenu(cfg);
+    renderHeader(cfg, state);
     renderStatus(cfg);
     renderRows(cfg);
+    renderLogs(cfg);
+    renderLink(cfg, state);
     renderFoot(cfg);
     renderOverlay(state);
     runAudit(state);
   }
 
-  /* ================= 自检：溢出 / 裁切 / 字号 / 弹窗越界 ================= */
+  /* ================= 自检 ================= */
   function runAudit(state) {
     var issues = [];
     var app = $('app');
     if (app.scrollWidth > 1514 || app.scrollHeight > 860) issues.push('app overflow ' + app.scrollWidth + 'x' + app.scrollHeight);
     var all = app.querySelectorAll('*');
-    // 字号 >= 12px（仅检查含直接文本的元素）
+    var XHTML = 'http://www.w3.org/1999/xhtml';
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
+      if (el.namespaceURI !== XHTML) continue;
       if (el.closest('#__audit')) continue;
-      var hasText = false;
-      for (var n = 0; n < el.childNodes.length; n++) {
-        if (el.childNodes[n].nodeType === 3 && el.childNodes[n].textContent.trim() !== '') { hasText = true; break; }
-      }
-      if (!hasText) continue;
       var cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       var r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      var fs = parseFloat(cs.fontSize);
-      if (fs < 12) issues.push('font<12:' + (el.className || el.tagName) + '=' + fs + ' "' + el.textContent.trim().slice(0, 12) + '"');
-    }
-    // 溢出隐藏的裁切检查
-    for (var j = 0; j < all.length; j++) {
-      var e = all[j];
-      if (e.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;
-      var s = getComputedStyle(e);
-      if (s.display === 'none' || s.visibility === 'hidden') continue;
-      if (s.overflow === 'hidden' || s.overflowX === 'hidden' || s.overflowY === 'hidden') {
-        if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) {
-          issues.push('clip:' + (e.className || e.tagName) + ' ' + e.scrollWidth + '/' + e.clientWidth + ' x ' + e.scrollHeight + '/' + e.clientHeight);
+      var txt = '';
+      for (var n = 0; n < el.childNodes.length; n++) {
+        if (el.childNodes[n].nodeType === 3) txt += el.childNodes[n].textContent;
+      }
+      txt = txt.trim();
+      if (txt) {
+        var fs = parseFloat(cs.fontSize);
+        var hasCJK = /[\u4e00-\u9fff]/.test(txt);
+        if (hasCJK && fs < 12) issues.push('cjk<12:' + (el.className || el.tagName) + '=' + fs + ' "' + txt.slice(0, 10) + '"');
+        else if (fs < 8.5) issues.push('micro<8.5:' + (el.className || el.tagName) + '=' + fs + ' "' + txt.slice(0, 12) + '"');
+      }
+      if (cs.overflow === 'hidden' || cs.overflowX === 'hidden' || cs.overflowY === 'hidden') {
+        if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+          issues.push('clip:' + (el.className || el.tagName) + ' ' + el.scrollWidth + '/' + el.clientWidth + ' x ' + el.scrollHeight + '/' + el.clientHeight);
         }
       }
     }
-    // 参数行子元素不出行
-    app.querySelectorAll('.prow').forEach(function (row) {
-      var rr = row.getBoundingClientRect();
-      row.querySelectorAll(':scope > *').forEach(function (ch) {
-        var cr = ch.getBoundingClientRect();
-        if (cr.left < rr.left - 0.5 || cr.right > rr.right + 0.5 || cr.top < rr.top - 0.5 || cr.bottom > rr.bottom + 0.5) {
-          issues.push('row-child-out:' + row.dataset.key + ':' + ch.className);
+    app.querySelectorAll('.card').forEach(function (card) {
+      var cr = card.getBoundingClientRect();
+      card.querySelectorAll('*').forEach(function (ch) {
+        if (ch.namespaceURI !== XHTML) return;
+        var s = getComputedStyle(ch); if (s.display === 'none' || s.visibility === 'hidden') return;
+        var rr = ch.getBoundingClientRect(); if (rr.width === 0 || rr.height === 0) return;
+        if (rr.left < cr.left - 1 || rr.right > cr.right + 1 || rr.top < cr.top - 1 || rr.bottom > cr.bottom + 1) {
+          issues.push('card-out:' + card.className.split(' ').slice(1).join('.') + ':' + (ch.className || ch.tagName));
         }
       });
     });
-    app.querySelectorAll('.status-tile').forEach(function (tile) {
-      var tr = tile.getBoundingClientRect();
-      tile.querySelectorAll(':scope > *').forEach(function (ch) {
-        var cr = ch.getBoundingClientRect();
-        if (cr.left < tr.left - 0.5 || cr.right > tr.right + 0.5 || cr.top < tr.top - 0.5 || cr.bottom > tr.bottom + 0.5) {
-          issues.push('tile-child-out:' + ch.className);
-        }
-      });
-    });
-    // 模态内元素不越界 + 页脚不遮挡
-    var modal = app.querySelector('.modal');
-    if (modal) {
-      var mr = modal.getBoundingClientRect();
-      modal.querySelectorAll('*').forEach(function (ch) {
-        if (ch.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
-        var cs2 = getComputedStyle(ch);
-        if (cs2.display === 'none') return;
-        var cr = ch.getBoundingClientRect();
-        if (cr.width === 0 || cr.height === 0) return;
-        if (cr.left < mr.left - 1 || cr.right > mr.right + 1 || cr.top < mr.top - 1 || cr.bottom > mr.bottom + 1) {
-          issues.push('modal-out:' + (ch.className || ch.tagName) + ' ' + Math.round(cr.left - mr.left) + ',' + Math.round(cr.top - mr.top) + ' ' + Math.round(cr.width) + 'x' + Math.round(cr.height));
-        }
-      });
-      var foot = modal.querySelector('.m-foot');
-      if (foot) {
-        var fr = foot.getBoundingClientRect();
-        ['.nm-result', '.cf-note', '.cm-diag', '.run-desc', '.rst-note'].forEach(function (sel) {
-          var x = modal.querySelector(sel);
-          if (!x) return;
-          var xr = x.getBoundingClientRect();
-          if (xr.bottom > fr.top - 4) issues.push('foot-overlap:' + sel + ' bottom=' + Math.round(xr.bottom - mr.top) + ' footTop=' + Math.round(fr.top - mr.top));
+    var title = app.querySelector('.page-title');
+    var hr = app.querySelector('.header-right');
+    if (title && hr && title.getBoundingClientRect().right > hr.getBoundingClientRect().left - 20) issues.push('header-overlap');
+    app.querySelectorAll('.menu-drop').forEach(function (d) {
+      if (getComputedStyle(d).display === 'none') return;
+      var dr = d.getBoundingClientRect();
+      if (dr.left < 0 || dr.right > 1514 || dr.top < 0 || dr.bottom > 860) issues.push('menu-drop-out');
+      d.querySelectorAll('.mdi').forEach(function (mi) {
+        if (mi.scrollWidth > mi.clientWidth + 1) issues.push('menu-item-clip:' + mi.textContent.trim());
+        var mr = mi.getBoundingClientRect();
+        mi.querySelectorAll(':scope > *').forEach(function (ch) {
+          var cr = ch.getBoundingClientRect();
+          if (cr.left < mr.left - 0.5 || cr.right > mr.right + 0.5) issues.push('menu-child-out:' + ch.className);
         });
-      }
-      // 按钮文字裁切
-      modal.querySelectorAll('.btn').forEach(function (b) {
+      });
+    });
+    var mw = app.querySelector('.mw');
+    if (mw) {
+      var mr = mw.getBoundingClientRect();
+      if (mr.left < 0 || mr.top < 0 || mr.right > 1514 || mr.bottom > 860) issues.push('mw-offscreen');
+      var footEls = [].slice.call(mw.querySelectorAll('.mw-keys,.mw-btns'));
+      var footTop = Math.min.apply(null, footEls.map(function (f) { return f.getBoundingClientRect().top; }));
+      mw.querySelectorAll('*').forEach(function (ch) {
+        if (ch.namespaceURI !== XHTML) return;
+        var cs2 = getComputedStyle(ch); if (cs2.display === 'none') return;
+        var rr = ch.getBoundingClientRect(); if (rr.width === 0 || rr.height === 0) return;
+        if (rr.left < mr.left - 1 || rr.right > mr.right + 1 || rr.top < mr.top - 1 || rr.bottom > mr.bottom + 1) {
+          issues.push('mw-out:' + (ch.className || ch.tagName));
+        }
+        if (ch.closest('.mw-keys') || ch.closest('.mw-btns') || ch.closest('.mw-rail')) return;
+        if (ch.classList.contains('mw-glow') || ch.classList.contains('mw-body') || ch.classList.contains('mw-br') ||
+            ch.classList.contains('mw-ruler') || ch.classList.contains('nm-form')) return;
+        if (rr.bottom > footTop - 4) {
+          issues.push('footer-overlap:' + (ch.className || ch.tagName) + ' bottom=' + Math.round(rr.bottom - mr.top) + ' footTop=' + Math.round(footTop - mr.top));
+        }
+      });
+      mw.querySelectorAll('.wbtn,.wconfirm,.mw-keys,.mw-btns,.wlink,.wres').forEach(function (b) {
         if (b.scrollWidth > b.clientWidth + 1) issues.push('btn-clip:' + b.textContent.trim());
       });
     }
-    // 底栏按钮文字裁切
-    app.querySelectorAll('.actionbar .btn').forEach(function (b) {
+    app.querySelectorAll('.actionbar .abtn').forEach(function (b) {
       if (b.scrollWidth > b.clientWidth + 1) issues.push('foot-btn-clip:' + b.textContent.trim());
     });
-    // 状态胶囊与链接栏文字裁切
-    app.querySelectorAll('.row-chip, .linkbar b, .pill').forEach(function (b) {
-      if (b.scrollWidth > b.clientWidth + 1) issues.push('chip-clip:' + b.textContent.trim());
+    app.querySelectorAll('.row-chip,.lk-node .v,.nm-tile .nm-val,.col-head span').forEach(function (b) {
+      if (b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).overflow !== 'visible') issues.push('el-clip:' + b.textContent.trim());
     });
     var out = { state: state, ok: issues.length === 0, issues: issues };
     $('__audit').textContent = JSON.stringify(out);
