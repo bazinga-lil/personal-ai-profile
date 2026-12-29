@@ -10,6 +10,7 @@
 | 驱动源码 | [Docs/源码/](Docs/源码/) | `laser_drv.h` / `laser_drv.c`：STM32G473RCT6 与 G431C8U6 双兼容 C 驱动 |
 | 原理图（7 页 A3） | [Docs/原理图/](Docs/原理图/) | `STM32G473_G431_Laser_Driver_完整电路原理图_7页A3.pdf` + `Sch_P1`～`Sch_P7` PNG + 2 张高清框图 |
 | 嘉立创EDA 7 页原理图导出（2026-12-29） | [Docs/原理图/嘉立创EDA_7页原理图_20261229/](Docs/原理图/嘉立创EDA_7页原理图_20261229/) | `LaserDriver_BOM.xlsx` + `SCH_LaserDriver_1-P1`～`7-P7` PNG |
+| 电路教学手册 | [Docs/教学手册/激光器驱动板电路教学手册_20261229.md](Docs/教学手册/激光器驱动板电路教学手册_20261229.md) | 面向有电路基础但不懂模拟电路的读者，逐页逐块讲解 7 页原理图的原理、公式、易错点与 20 道自测题 |
 | 文档索引 | [Docs/README.md](Docs/README.md) | Docs 目录结构与全部文件 |
 
 ## 路径约定
