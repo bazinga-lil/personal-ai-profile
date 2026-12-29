@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173045"/>
+      <stop offset="0.5" stop-color="#0C1924"/>
+      <stop offset="1" stop-color="#060C12"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#B8FFF8"/>
+      <stop offset="0.44" stop-color="#3AE0CF"/>
+      <stop offset="1" stop-color="#169D94"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect x="6" y="6" width="244" height="244" rx="56"/>
+    </clipPath>
+  </defs>
+
+  <rect x="6" y="6" width="244" height="244" rx="56" fill="url(#tile)"/>
+  <g clip-path="url(#tileClip)">
+    <circle cx="128" cy="118" r="112" fill="#3AE0CF" opacity="0.07"/>
+  </g>
+
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#D6FFF9" stroke-width="22">
+      <line x1="128" y1="56" x2="128" y2="30"/>
+      <line x1="200" y1="128" x2="226" y2="128"/>
+      <line x1="128" y1="200" x2="128" y2="226"/>
+      <line x1="56" y1="128" x2="30" y2="128"/>
+    </g>
+    <circle cx="128" cy="128" r="54" stroke="url(#ring)" stroke-width="25"/>
+  </g>
+  <circle cx="128" cy="128" r="25" fill="#F4FFFE"/>
+</svg>

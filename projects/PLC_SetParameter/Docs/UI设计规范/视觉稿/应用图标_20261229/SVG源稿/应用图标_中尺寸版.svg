@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#152B3D"/>
+      <stop offset="0.5" stop-color="#0B1722"/>
+      <stop offset="1" stop-color="#060C12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.58">
+      <stop offset="0" stop-color="#3AE0CF" stop-opacity="0.18"/>
+      <stop offset="0.5" stop-color="#3AE0CF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#3AE0CF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A6F8EF" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#3AE0CF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3AE0CF" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#B8FFF8"/>
+      <stop offset="0.44" stop-color="#3AE0CF"/>
+      <stop offset="1" stop-color="#169D94"/>
+    </linearGradient>
+    <linearGradient id="tick" gradientUnits="userSpaceOnUse" x1="128" y1="24" x2="128" y2="232">
+      <stop offset="0" stop-color="#E6FFFC"/>
+      <stop offset="0.5" stop-color="#9FF6EE"/>
+      <stop offset="1" stop-color="#4FE7D8"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect x="8" y="8" width="240" height="240" rx="55"/>
+    </clipPath>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="55" fill="url(#tile)"/>
+  <g clip-path="url(#tileClip)">
+    <rect x="8" y="8" width="240" height="240" fill="url(#glow)"/>
+  </g>
+  <rect x="8.9" y="8.9" width="238.2" height="238.2" rx="54.2" fill="none" stroke="url(#rim)" stroke-width="1.8"/>
+
+  <g stroke-linecap="round" fill="none">
+    <g stroke="url(#tick)" stroke-width="13">
+      <line x1="128" y1="50" x2="128" y2="30"/>
+      <line x1="206" y1="128" x2="226" y2="128"/>
+      <line x1="128" y1="206" x2="128" y2="226"/>
+      <line x1="50" y1="128" x2="30" y2="128"/>
+    </g>
+    <circle cx="128" cy="128" r="55" stroke="url(#ring)" stroke-width="17"/>
+    <line x1="128" y1="128" x2="151" y2="151" stroke="#EEFFFD" stroke-width="13"/>
+  </g>
+  <circle cx="128" cy="128" r="15" fill="#F4FFFE"/>
+</svg>

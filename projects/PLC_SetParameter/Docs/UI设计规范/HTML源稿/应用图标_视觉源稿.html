@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<title>PLC_SetParameter 应用图标 · 视觉源稿</title>
+<!--
+  说明区（调研结论与来源）
+  · 出稿前调研（原文已核对）：
+    1) Microsoft Learn《Design guidelines for Windows app icons》
+       https://learn.microsoft.com/zh-cn/windows/apps/design/style/iconography/app-icon-design
+       单一隐喻优先（≤2 个）、不使用文字排版、48×48 栅格对齐、外圆角 2px@48 / 内圆角 1px、细节只加在最突出层
+    2) Microsoft Learn《Construct your Windows App's Icon》
+       https://learn.microsoft.com/en-us/windows/apps/design/iconography/app-icon-construction
+       系统先找精确尺寸再向上缩放；至少 16/24/32/48/256；透明底更佳
+    3) Microsoft Learn《Icons (Design basics)》（Win32 UX Guide）
+       https://learn.microsoft.com/zh-cn/windows/win32/uxguide/vis-icons
+       应用图标用 .ico；完整集 16/32/48/256（经典模式含 24/64）
+    4) 仪表 / 精测仪器类 App 图标识别锚点（表盘、刻度、指针、量具）
+       https://www.sohu.com/a/414190284_100015710
+       http://www.lanlanwork.com/dome-haoyuan-jingce.html
+       低饱和 + 高辨识度几何；表盘 / 中心刻度 / 指针是行业通用语义
+  · 取舍：
+    取——深色圆角底板（深色任务栏上有清晰轮廓，冷青单强调与主界面 StudioTheme 一致）；
+        刻度环 + 设定指针（单个隐喻，且与页头 36px 品牌标同源：同心圆 / 十字准星 / 斜线 / 中心点）；
+        按尺寸三档重绘（不是等比缩小），16px 仍可读。
+    舍——字母 / 汉字标、2 个以上隐喻叠加、多彩渐变 / 3D / 发光堆叠、装饰性纹理、整图微缩。
+  · 本文件单文件自包含（内联 SVG），1600 宽；预览板截图：视觉稿/应用图标_20261229/应用图标_预览板.png
+-->
+<style>
+  :root{
+    --bg:#070C11; --panel:#0C161F; --panel-2:#0A1219;
+    --line:#1E2E38; --line-soft:#16232D;
+    --text:#E8F0F6; --sub:#8999A7; --muted:#6E8592;
+    --accent:#3AE0CF; --accent-pale:#C9FCF4; --accent-dim:#227A72;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent}
+  body{font-family:"HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+  .mono{font-family:"Cascadia Mono","Consolas","Courier New",monospace}
+  .board{
+    width:1600px;padding:44px 56px 38px;
+    background:
+      radial-gradient(1000px 430px at 82% -10%, rgba(58,224,207,.11), transparent 66%),
+      linear-gradient(180deg,#08111A 0%, #070C11 30%, #070C11 100%);
+  }
+
+  /* ---------- 页头 ---------- */
+  .hero{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-bottom:30px}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:1.2px;color:var(--accent);font-weight:600}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(58,224,207,.7)}
+  h1{margin:12px 0 10px;font-size:36px;font-weight:600;letter-spacing:.6px;color:#F2F8FC}
+  .lead{margin:0;max-width:1040px;font-size:14.5px;line-height:1.75;color:#9FB2BE}
+  .hero-meta{display:flex;gap:8px;padding-top:6px;flex:none}
+  .pill{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#0B141C;color:var(--sub);font-size:12.5px;display:inline-flex;align-items:center;white-space:nowrap}
+  .pill.accent{color:var(--accent-pale);border-color:#1F615C;background:rgba(58,224,207,.08)}
+
+  /* ---------- 节标题 ---------- */
+  .sec{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+  .sec-no{font-family:"Cascadia Mono",monospace;font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.6px}
+  .sec-title{font-size:19px;font-weight:600;color:#EDF5FA;letter-spacing:.4px}
+  .sec-hint{font-size:12.5px;color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+
+  /* ---------- 01 主图 ---------- */
+  .main-panel{display:grid;grid-template-columns:340px 1fr;gap:40px;padding:30px 34px}
+  .stage{position:relative;width:300px;height:300px;margin:4px auto 0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line-soft);border-radius:18px;background:radial-gradient(220px 180px at 50% 42%, rgba(58,224,207,.07), transparent 72%), #0A131A}
+  .stage .ic{width:256px;height:256px;display:block}
+  .corner{position:absolute;width:12px;height:12px;border:1px solid rgba(58,224,207,.5)}
+  .corner.tl{left:10px;top:10px;border-right:0;border-bottom:0}
+  .corner.tr{right:10px;top:10px;border-left:0;border-bottom:0}
+  .corner.bl{left:10px;bottom:10px;border-right:0;border-top:0}
+  .corner.br{right:10px;bottom:10px;border-left:0;border-top:0}
+  .stage-cap{margin-top:10px;text-align:center;font-size:12.5px;color:var(--muted)}
+  .stage-cap b{color:var(--accent-pale);font-weight:600}
+  .notes{display:grid;gap:12px;align-content:start}
+  .note{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;font-size:13.5px;line-height:1.72;color:#AABBC7}
+  .note .nb{width:24px;height:24px;border-radius:50%;border:1px solid #236963;background:rgba(58,224,207,.09);color:var(--accent);font:600 12px "Cascadia Mono",monospace;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .note b{color:#E4F1F8;font-weight:600}
+  .note code{font-family:"Cascadia Mono",monospace;font-size:12.5px;color:var(--accent-pale);background:rgba(58,224,207,.06);padding:1px 5px;border-radius:4px}
+
+  /* ---------- 02 全尺寸对照 ---------- */
+  .ladder-wrap{display:grid;gap:12px}
+  .tone{border-radius:12px;padding:0 0 2px;overflow:hidden;border:1px solid var(--line)}
+  .tone-head{display:flex;justify-content:space-between;align-items:center;height:34px;padding:0 16px;font-size:12px;letter-spacing:.4px}
+  .tone-dark{background:#202020}
+  .tone-dark .tone-head{color:#9EA4AA;border-bottom:1px solid #2C2C2C}
+  .tone-light{background:#F3F5F7}
+  .tone-light .tone-head{color:#61717D;border-bottom:1px solid #E1E6EA}
+  .ladder{display:flex;align-items:center;justify-content:center;gap:34px;padding:22px 26px 16px;min-height:186px}
+  .sz{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .sz span{font-family:"Cascadia Mono",monospace;font-size:12px}
+  .tone-dark .sz span{color:#8B949C}
+  .tone-light .sz span{color:#5F707C}
+  .ladder .grow{flex:1}
+
+  /* ---------- 03 场景模拟 ---------- */
+  .scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .scene{padding:18px 20px 20px}
+  .scene-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .scene-name{font-size:13.5px;font-weight:600;color:#D6E7F0}
+  .scene-note{font-size:12px;color:var(--muted)}
+  .winbar{height:34px;border-radius:7px;display:flex;align-items:center;padding-left:12px;font-size:12.5px}
+  .winbar .ic{width:16px;height:16px;flex:none;margin-right:9px}
+  .winbar.dark{background:#202020;color:#E4E4E4;border:1px solid #2D2D2D}
+  .winbar.light{background:#F3F3F3;color:#1B1B1B;border:1px solid #D8DCDF}
+  .wb-btns{margin-left:auto;display:flex;align-self:stretch}
+  .wb-btns i{font-style:normal;width:38px;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.78}
+  .taskbar{height:54px;background:#1C1C1C;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:14px}
+  .taskbar .ph{width:24px;height:24px;border-radius:6px;background:#2B2B2B}
+  .task-item{position:relative;width:42px;height:46px;border-radius:6px;background:#2D2D2D;display:flex;align-items:center;justify-content:center}
+  .task-item .ic{width:24px;height:24px}
+  .task-item:after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:14px;height:3px;border-radius:2px;background:var(--accent)}
+  .desk{height:136px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(520px 180px at 26% 0%, rgba(58,224,207,.16), transparent 70%), linear-gradient(135deg,#0C1B27 0%, #102A3B 52%, #09131C 100%)}
+  .desk-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 14px 8px;border-radius:6px;background:rgba(58,224,207,.08);border:1px solid rgba(58,224,207,.28)}
+  .desk-item .ic{width:48px;height:48px}
+  .desk-item span{font-size:12px;color:#EAF3F9;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+
+  /* ---------- 04 规格与导出 ---------- */
+  .spec-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+  .card{padding:20px 22px}
+  .card h3{margin:0 0 12px;font-size:14px;font-weight:600;color:#DCEAF2;letter-spacing:.3px}
+  table{width:100%;border-collapse:collapse}
+  td{padding:7px 2px;border-bottom:1px solid var(--line-soft);font-size:13px;vertical-align:top;line-height:1.55}
+  tr:last-child td{border-bottom:0}
+  td.k{width:104px;color:var(--sub);white-space:nowrap}
+  td.v{color:#B9CBD6}
+  td .m{font-family:"Cascadia Mono",monospace;font-size:12.5px;color:var(--accent-pale)}
+  .size-tag{display:inline-block;min-width:70px;font-family:"Cascadia Mono",monospace;font-size:12px;color:var(--accent)}
+  .export{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#0A1219;border:1px solid var(--line-soft);font-size:12.5px;line-height:1.8;color:#9FB2BE}
+  .export b{color:#DCEAF2;font-weight:600}
+  .export .file{font-family:"Cascadia Mono",monospace;color:var(--accent-pale)}
+
+  /* ---------- 05 调研与来源 ---------- */
+  .research{padding:22px 24px;display:grid;gap:12px}
+  .r-item{font-size:13px;line-height:1.75;color:#AABBC7;padding-bottom:12px;border-bottom:1px solid var(--line-soft)}
+  .r-item:last-child{border-bottom:0;padding-bottom:0}
+  .r-item a{color:var(--accent);text-decoration:none;border-bottom:1px dotted rgba(58,224,207,.5)}
+  .r-item b{color:#E4F1F8;font-weight:600}
+  .take{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);margin-right:6px}
+  .drop{display:inline-block;font-size:12px;font-weight:600;color:#F5B54C;margin-right:6px}
+
+  .foot{margin-top:22px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#5E7280;border-top:1px solid var(--line-soft);padding-top:14px}
+  .foot .mono{color:#7E93A1}
+</style>
+</head>
+<body>
+
+<!-- ===== 内联 SVG 符号：完整版 / 中尺寸版 / 小尺寸版 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-full" viewBox="0 0 256 256">
+    <defs>
+      <linearGradient id="fTile" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#152B3D"/><stop offset="0.5" stop-color="#0B1722"/><stop offset="1" stop-color="#060C12"/>
+      </linearGradient>
+      <radialGradient id="fGlow" cx="0.5" cy="0.42" r="0.58">
+        <stop offset="0" stop-color="#3AE0CF" stop-opacity="0.18"/><stop offset="0.5" stop-color="#3AE0CF" stop-opacity="0.05"/><stop offset="1" stop-color="#3AE0CF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fRim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#A6F8EF" stop-opacity="0.42"/><stop offset="0.45" stop-color="#3AE0CF" stop-opacity="0.10"/><stop offset="1" stop-color="#3AE0CF" stop-opacity="0.26"/>
+      </linearGradient>
+      <linearGradient id="fRing" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+        <stop offset="0" stop-color="#B8FFF8"/><stop offset="0.44" stop-color="#3AE0CF"/><stop offset="1" stop-color="#169D94"/>
+      </linearGradient>
+      <linearGradient id="fTick" gradientUnits="userSpaceOnUse" x1="128" y1="24" x2="128" y2="232">
+        <stop offset="0" stop-color="#E6FFFC"/><stop offset="0.5" stop-color="#9FF6EE"/><stop offset="1" stop-color="#4FE7D8"/>
+      </linearGradient>
+      <clipPath id="fClip"><rect x="8" y="8" width="240" height="240" rx="55"/></clipPath>
+    </defs>
+    <rect x="8" y="8" width="240" height="240" rx="55" fill="url(#fTile)"/>
+    <g clip-path="url(#fClip)"><rect x="8" y="8" width="240" height="240" fill="url(#fGlow)"/></g>
+    <rect x="8.75" y="8.75" width="238.5" height="238.5" rx="54.25" fill="none" stroke="url(#fRim)" stroke-width="1.5"/>
+    <g stroke-linecap="round" fill="none">
+      <g stroke="#3AE0CF" stroke-width="5" opacity="0.68">
+        <line x1="199" y1="87" x2="208" y2="81.8"/><line x1="169" y1="57" x2="174.2" y2="48"/>
+        <line x1="87" y1="57" x2="81.8" y2="48"/><line x1="57" y1="87" x2="48" y2="81.8"/>
+        <line x1="57" y1="169" x2="48" y2="174.2"/><line x1="87" y1="199" x2="81.8" y2="208"/>
+        <line x1="169" y1="199" x2="174.2" y2="208"/><line x1="199" y1="169" x2="208" y2="174.2"/>
+      </g>
+      <g stroke="url(#fTick)" stroke-width="10">
+        <line x1="128" y1="50" x2="128" y2="28"/><line x1="206" y1="128" x2="228" y2="128"/>
+        <line x1="128" y1="206" x2="128" y2="228"/><line x1="50" y1="128" x2="28" y2="128"/>
+      </g>
+      <circle cx="128" cy="128" r="56" stroke="#3AE0CF" stroke-width="26" opacity="0.14"/>
+      <circle cx="128" cy="128" r="56" stroke="url(#fRing)" stroke-width="12"/>
+      <circle cx="128" cy="128" r="26" stroke="#3AE0CF" stroke-width="2.4" opacity="0.42"/>
+      <line x1="128" y1="128" x2="155.5" y2="155.5" stroke="#E9FFFC" stroke-width="10"/>
+    </g>
+    <circle cx="128" cy="128" r="11" fill="#F2FFFD"/>
+  </symbol>
+
+  <symbol id="ic-mid" viewBox="0 0 256 256">
+    <defs>
+      <linearGradient id="mTile" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#152B3D"/><stop offset="0.5" stop-color="#0B1722"/><stop offset="1" stop-color="#060C12"/>
+      </linearGradient>
+      <radialGradient id="mGlow" cx="0.5" cy="0.42" r="0.58">
+        <stop offset="0" stop-color="#3AE0CF" stop-opacity="0.18"/><stop offset="0.5" stop-color="#3AE0CF" stop-opacity="0.05"/><stop offset="1" stop-color="#3AE0CF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="mRim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#A6F8EF" stop-opacity="0.42"/><stop offset="0.45" stop-color="#3AE0CF" stop-opacity="0.10"/><stop offset="1" stop-color="#3AE0CF" stop-opacity="0.26"/>
+      </linearGradient>
+      <linearGradient id="mRing" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+        <stop offset="0" stop-color="#B8FFF8"/><stop offset="0.44" stop-color="#3AE0CF"/><stop offset="1" stop-color="#169D94"/>
+      </linearGradient>
+      <linearGradient id="mTick" gradientUnits="userSpaceOnUse" x1="128" y1="24" x2="128" y2="232">
+        <stop offset="0" stop-color="#E6FFFC"/><stop offset="0.5" stop-color="#9FF6EE"/><stop offset="1" stop-color="#4FE7D8"/>
+      </linearGradient>
+      <clipPath id="mClip"><rect x="8" y="8" width="240" height="240" rx="55"/></clipPath>
+    </defs>
+    <rect x="8" y="8" width="240" height="240" rx="55" fill="url(#mTile)"/>
+    <g clip-path="url(#mClip)"><rect x="8" y="8" width="240" height="240" fill="url(#mGlow)"/></g>
+    <rect x="8.9" y="8.9" width="238.2" height="238.2" rx="54.2" fill="none" stroke="url(#mRim)" stroke-width="1.8"/>
+    <g stroke-linecap="round" fill="none">
+      <g stroke="url(#mTick)" stroke-width="13">
+        <line x1="128" y1="50" x2="128" y2="30"/><line x1="206" y1="128" x2="226" y2="128"/>
+        <line x1="128" y1="206" x2="128" y2="226"/><line x1="50" y1="128" x2="30" y2="128"/>
+      </g>
+      <circle cx="128" cy="128" r="55" stroke="url(#mRing)" stroke-width="17"/>
+      <line x1="128" y1="128" x2="151" y2="151" stroke="#EEFFFD" stroke-width="13"/>
+    </g>
+    <circle cx="128" cy="128" r="15" fill="#F4FFFE"/>
+  </symbol>
+
+  <symbol id="ic-small" viewBox="0 0 256 256">
+    <defs>
+      <linearGradient id="sTile" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#173045"/><stop offset="0.5" stop-color="#0C1924"/><stop offset="1" stop-color="#060C12"/>
+      </linearGradient>
+      <linearGradient id="sRing" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+        <stop offset="0" stop-color="#B8FFF8"/><stop offset="0.44" stop-color="#3AE0CF"/><stop offset="1" stop-color="#169D94"/>
+      </linearGradient>
+      <clipPath id="sClip"><rect x="6" y="6" width="244" height="244" rx="56"/></clipPath>
+    </defs>
+    <rect x="6" y="6" width="244" height="244" rx="56" fill="url(#sTile)"/>
+    <g clip-path="url(#sClip)"><circle cx="128" cy="118" r="112" fill="#3AE0CF" opacity="0.07"/></g>
+    <g stroke-linecap="round" fill="none">
+      <g stroke="#D6FFF9" stroke-width="22">
+        <line x1="128" y1="56" x2="128" y2="30"/><line x1="200" y1="128" x2="226" y2="128"/>
+        <line x1="128" y1="200" x2="128" y2="226"/><line x1="56" y1="128" x2="30" y2="128"/>
+      </g>
+      <circle cx="128" cy="128" r="54" stroke="url(#sRing)" stroke-width="25"/>
+    </g>
+    <circle cx="128" cy="128" r="25" fill="#F4FFFE"/>
+  </symbol>
+</svg>
+
+<div class="board">
+
+  <!-- ===== 页头 ===== -->
+  <header class="hero">
+    <div>
+      <div class="eyebrow"><span class="dot"></span>PLC_SetParameter · UI 设计规范 · 应用图标视觉源稿</div>
+      <h1>轴参数设置 · 应用图标</h1>
+      <p class="lead">沿用页头 36px 品牌标的几何——同心圆、四向准星刻度、斜向指针与中心点——放大重构成 256×256 应用图标：深色圆角底板 + 冷青刻度环，按尺寸分三档重绘，覆盖 16–256 全部系统尺寸。</p>
+    </div>
+    <div class="hero-meta">
+      <span class="pill">v1.0</span>
+      <span class="pill">2026-12-29</span>
+      <span class="pill accent">ICO 10 帧 · 16–256</span>
+    </div>
+  </header>
+
+  <!-- ===== 01 主图 ===== -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-no">01</span><span class="sec-title">主图</span><span class="sec-hint">256×256 完整版 · 蓝本：页头品牌标</span></div>
+    <div class="panel main-panel">
+      <div>
+        <div class="stage">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <svg class="ic" width="256" height="256"><use href="#ic-full"/></svg>
+        </div>
+        <div class="stage-cap"><b>256 × 256</b> · 透明四角 · 圆角底板 240×240 r55</div>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="nb">1</span><div><b>单一隐喻：刻度盘 + 设定指针。</b>刻度环与页头 36px 品牌标同源（圆环 / 四向准星刻度 / 斜向指针 / 中心点），窗口外与应用内是同一个标。</div></div>
+        <div class="note"><span class="nb">2</span><div><b>底板：</b><code>240×240</code> 圆角 <code>r55</code>（≈23%），三段深色渐变 <code>#152B3D → #0B1722 → #060C12</code>；顶部冷青柔光 18%；<code>1.5px</code> 渐变描边 <code>#A6F8EF → #3AE0CF</code>，在深色任务栏上仍有清晰轮廓。</div></div>
+        <div class="note"><span class="nb">3</span><div><b>刻度环：</b><code>r56</code>、线宽 <code>12</code>，渐变 <code>#B8FFF8 → #3AE0CF → #169D94</code>；四向准星刻度线宽 <code>10</code>（<code>r78–102</code>，圆帽）；8 个 30° 副刻度线宽 <code>5</code>；内环 <code>r26</code>（2.4px / 42%）。</div></div>
+        <div class="note"><span class="nb">4</span><div><b>设定指针与中心点：</b>45° 右下指针线宽 <code>10</code>（<code>r0–39</code>）、中心点 <code>r11 #F2FFFD</code>，延续品牌标的斜线与圆点；指针指向右下刻度（4:30 方向）。</div></div>
+        <div class="note"><span class="nb">5</span><div><b>三档绘制，不做整图缩放：</b><code>≥48px</code> 完整版；<code>24–40px</code> 中尺寸版（去副刻度 / 内环，加粗环与刻度）；<code>16–20px</code> 小尺寸版（去指针，环 25 / 中心点 r25 / 准星刻度 22）——16px 仍能读出「环 + 点 + 四向刻度」。</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 02 全尺寸对照 ===== -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-no">02</span><span class="sec-title">全尺寸对照</span><span class="sec-hint">1:1 实际像素 · 深色 / 浅色两种系统底色</span></div>
+    <div class="ladder-wrap">
+      <div class="tone tone-dark">
+        <div class="tone-head"><span>深色底 · Windows 11 暗色任务栏 #202020</span><span>128 / 64 / 48 ← 完整版　·　40 / 32 / 24 ← 中尺寸版　·　20 / 16 ← 小尺寸版</span></div>
+        <div class="ladder">
+          <div class="sz"><svg width="128" height="128"><use href="#ic-full"/></svg><span>128</span></div>
+          <div class="sz"><svg width="64" height="64"><use href="#ic-full"/></svg><span>64</span></div>
+          <div class="sz"><svg width="48" height="48"><use href="#ic-full"/></svg><span>48</span></div>
+          <div class="sz"><svg width="40" height="40"><use href="#ic-mid"/></svg><span>40</span></div>
+          <div class="sz"><svg width="32" height="32"><use href="#ic-mid"/></svg><span>32</span></div>
+          <div class="sz"><svg width="24" height="24"><use href="#ic-mid"/></svg><span>24</span></div>
+          <div class="sz"><svg width="20" height="20"><use href="#ic-small"/></svg><span>20</span></div>
+          <div class="sz"><svg width="16" height="16"><use href="#ic-small"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="tone tone-light">
+        <div class="tone-head"><span>浅色底 · Windows 资源管理器 #F3F5F7</span><span>同一套资源直接用于浅色外壳</span></div>
+        <div class="ladder">
+          <div class="sz"><svg width="128" height="128"><use href="#ic-full"/></svg><span>128</span></div>
+          <div class="sz"><svg width="64" height="64"><use href="#ic-full"/></svg><span>64</span></div>
+          <div class="sz"><svg width="48" height="48"><use href="#ic-full"/></svg><span>48</span></div>
+          <div class="sz"><svg width="40" height="40"><use href="#ic-mid"/></svg><span>40</span></div>
+          <div class="sz"><svg width="32" height="32"><use href="#ic-mid"/></svg><span>32</span></div>
+          <div class="sz"><svg width="24" height="24"><use href="#ic-mid"/></svg><span>24</span></div>
+          <div class="sz"><svg width="20" height="20"><use href="#ic-small"/></svg><span>20</span></div>
+          <div class="sz"><svg width="16" height="16"><use href="#ic-small"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 03 场景模拟 ===== -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-no">03</span><span class="sec-title">场景模拟</span><span class="sec-hint">标题栏 16px · 任务栏 24px · 桌面 48px</span></div>
+    <div class="scene-grid">
+      <div class="panel scene">
+        <div class="scene-head"><span class="scene-name">暗色窗口标题栏</span><span class="scene-note">图标 16px + 窗口标题「轴参数设置」</span></div>
+        <div class="winbar dark">
+          <svg class="ic" width="16" height="16"><use href="#ic-full"/></svg><span>轴参数设置</span>
+          <span class="wb-btns"><i>─</i><i>□</i><i>✕</i></span>
+        </div>
+      </div>
+      <div class="panel scene">
+        <div class="scene-head"><span class="scene-name">浅色窗口标题栏</span><span class="scene-note">图标 16px，浅色外壳同款</span></div>
+        <div class="winbar light">
+          <svg class="ic" width="16" height="16"><use href="#ic-full"/></svg><span>轴参数设置</span>
+          <span class="wb-btns"><i>─</i><i>□</i><i>✕</i></span>
+        </div>
+      </div>
+      <div class="panel scene">
+        <div class="scene-head"><span class="scene-name">暗色任务栏</span><span class="scene-note">图标 24px + 运行指示条</span></div>
+        <div class="taskbar">
+          <span class="ph"></span><span class="ph"></span>
+          <span class="task-item"><svg class="ic" width="24" height="24"><use href="#ic-mid"/></svg></span>
+          <span class="ph"></span><span class="ph"></span>
+        </div>
+      </div>
+      <div class="panel scene">
+        <div class="scene-head"><span class="scene-name">桌面 / 资源管理器</span><span class="scene-note">图标 48px + 文件名</span></div>
+        <div class="desk">
+          <div class="desk-item">
+            <svg class="ic" width="48" height="48"><use href="#ic-full"/></svg>
+            <span>PLC_SetParameter.exe</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 04 规格与导出 ===== -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-no">04</span><span class="sec-title">规格与导出</span><span class="sec-hint">256 坐标系 · 圆帽线端 · 全部数值可在 SVG 源稿中逐项对照</span></div>
+    <div class="spec-grid">
+      <div class="panel card">
+        <h3>几何与颜色（主图 256 坐标系）</h3>
+        <table>
+          <tr><td class="k">画布</td><td class="v"><span class="m">256 × 256</span>，圆角外透明</td></tr>
+          <tr><td class="k">底板</td><td class="v"><span class="m">240 × 240 · r55</span>；渐变 <span class="m">#152B3D → #0B1722 → #060C12</span>；顶部冷青柔光 18%</td></tr>
+          <tr><td class="k">底板描边</td><td class="v"><span class="m">1.5px</span> · <span class="m">#A6F8EF 42% → #3AE0CF 10% → 26%</span></td></tr>
+          <tr><td class="k">刻度环</td><td class="v"><span class="m">r56 · 线宽 12</span> · <span class="m">#B8FFF8 → #3AE0CF → #169D94</span>（含 26px 14% 外晕）</td></tr>
+          <tr><td class="k">准星刻度</td><td class="v">4 向 · <span class="m">线宽 10 · r78–102</span> · <span class="m">#E6FFFC → #4FE7D8</span></td></tr>
+          <tr><td class="k">副刻度</td><td class="v">8 个（30° 等分）· <span class="m">线宽 5 · r81.5–93</span> · <span class="m">#3AE0CF 68%</span></td></tr>
+          <tr><td class="k">内环</td><td class="v"><span class="m">r26 · 线宽 2.4 · #3AE0CF 42%</span></td></tr>
+          <tr><td class="k">设定指针</td><td class="v">45° 右下 · <span class="m">线宽 10 · r0–39 · #E9FFFC</span></td></tr>
+          <tr><td class="k">中心点</td><td class="v"><span class="m">r11 · #F2FFFD</span></td></tr>
+        </table>
+      </div>
+      <div class="panel card">
+        <h3>三档尺寸与导出清单</h3>
+        <table>
+          <tr><td class="k"><span class="size-tag">≥ 48px</span></td><td class="v"><b>完整版</b>：刻度环 + 四向准星 + 副刻度 + 内环 + 指针 + 中心点</td></tr>
+          <tr><td class="k"><span class="size-tag">24–40px</span></td><td class="v"><b>中尺寸版</b>：去副刻度 / 内环；环 r55×17、准星刻度 13、指针 13、中心点 r15</td></tr>
+          <tr><td class="k"><span class="size-tag">16–20px</span></td><td class="v"><b>小尺寸版</b>：去指针；环 r54×25、准星刻度 22、中心点 r25</td></tr>
+        </table>
+        <div class="export">
+          <div><span class="file">PLC_SetParameter.ico</span> — 10 帧：<b>16 / 20 / 24 / 32 / 40 / 48 / 64 / 96 / 128 / 256</b>（≤64 为 32 位 BMP DIB，≥96 为 PNG 帧；Win32 全尺寸可读）</div>
+          <div><span class="file">应用图标_16.png … 应用图标_256.png</span> — 10 张单尺寸透明 PNG</div>
+          <div><span class="file">SVG源稿/</span> — 完整版 / 中尺寸版 / 小尺寸版矢量源</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 05 调研与取舍 ===== -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-no">05</span><span class="sec-title">调研与取舍</span><span class="sec-hint">出稿前上网调研，来源原文已逐条核对</span></div>
+    <div class="panel research">
+      <div class="r-item">
+        <a href="https://learn.microsoft.com/zh-cn/windows/apps/design/style/iconography/app-icon-design" target="_blank">Microsoft Learn《Design guidelines for Windows app icons》</a> —— 图标应使用单一核心隐喻（最多 2 个）、不放文字排版、对齐 48×48 栅格、外圆角 2px@48 / 内圆角 1px、附加细节只加在最突出层。<br>
+        <span class="take">取</span>只用「刻度盘 + 指针」1 个隐喻，不写「轴」「P」等字形；<span class="drop">舍</span>多隐喻拼贴、文字标与装饰层。
+      </div>
+      <div class="r-item">
+        <a href="https://learn.microsoft.com/en-us/windows/apps/design/iconography/app-icon-construction" target="_blank">Microsoft Learn《Construct your Windows App's Icon》</a> —— Windows 先找精确尺寸图标，没有再向上取整缩放；至少提供 16 / 24 / 32 / 48 / 256；透明底更佳，并列出 100%–400% 缩放下标题栏 16–64、任务栏 24–96、开始菜单 32–256 的实际尺寸表。<br>
+        <span class="take">取</span>10 帧 ICO（16–256）+ 三档重绘，避免系统缩放发虚；<span class="drop">舍</span>只放一张 256 让系统缩。
+      </div>
+      <div class="r-item">
+        <a href="https://learn.microsoft.com/zh-cn/windows/win32/uxguide/vis-icons" target="_blank">Microsoft Learn《Icons (Design basics)》（Win32 UX Guide）</a> —— 应用图标必须用 .ico，完整集 16 / 32 / 48 / 256（经典模式含 24 / 64）。<br>
+        <span class="take">取</span>ICO 覆盖 16–256 共 10 档；<span class="drop">舍</span>单一尺寸 PNG 改扩展名。
+      </div>
+      <div class="r-item">
+        <a href="https://www.sohu.com/a/414190284_100015710" target="_blank">仪表中心智能管控平台 App 图标设计大赛作品</a> · <a href="http://www.lanlanwork.com/dome-haoyuan-jingce.html" target="_blank">蓝蓝设计《昊远精测飞秒激光测量系统 UI 案例》</a> —— 仪表 / 精测设备类应用的识别锚点是表盘、刻度、指针、量具；精测软件图标采用低饱和 + 高辨识度几何。<br>
+        <span class="take">取</span>刻度环 + 指针 + 准星的高辨识度几何，冷青单强调与主界面 StudioTheme 同源；<span class="drop">舍</span>写实插画、多彩渐变与 3D。
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>确认后接入工程：<span class="mono">PLC_SetParameter.csproj</span> 设 <span class="mono">&lt;ApplicationIcon&gt;</span>、<span class="mono">ThemedWindow</span> 与各窗体设 <span class="mono">Icon</span>（从资源加载，不在 OnPaint 重绘），编译启动实机核对任务栏 / 标题栏。</span>
+    <span class="mono">projects/PLC_SetParameter/Docs/UI设计规范/</span>
+  </footer>
+
+</div>
+</body>
+</html>

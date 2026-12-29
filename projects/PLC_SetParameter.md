@@ -1,7 +1,7 @@
 ---
 type: project
 title: 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
-description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.6（UI 视觉原稿 31 态、本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调），涉及该项目时读
+description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.6（UI 视觉原稿 31 态、本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调）；应用图标视觉稿 v1.0 已出待确认（ICO 10 帧 16–256 + PNG + SVG），涉及该项目时读
 status: active
 updated: 2026-12-29
 ---
@@ -16,9 +16,11 @@ updated: 2026-12-29
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` 含主工程 + `Tools/PlcSimulator` + `Tools/SelfTest`；2026-12-29 已本地 `git init`，已提交 8 次、最新 `1eca882`，工作区 clean；业务代码已落地并按「一页一 Form」重构为多窗体）
 - **目录结构**（2026-12-29 按 LG 分类整理）：`PLC_SetParameter/{Forms（7 个窗体：主窗体 `AxisParameterForm` + 6 个弹窗 Form，各带 `.Designer.cs` / `.resx`）, Controls/Common（公共自绘控件）, Controls/Dialogs（弹窗基类 `ModalViewBase`、公共块控件 `ModalHeaderView` / `ModalFooterView` / `AdapterDropDownView` 与 6 个弹窗的正文块控件）, Models（`ConnectionEditValues` / `WriteChangeItem` / `LocalNetworkPhase`）, Core（参数目录 / 编解码 / 校验）, Services, UI/{Theme,Shell,Drawing,Skins}}`、`Program.cs`、`app.manifest`、`Tools/{PlcSimulator,SelfTest}`；只动物理位置、不改命名空间（仍为根 `PLC_SetParameter`），`Forms/*.resx` 在 `.csproj` 里显式写 `LogicalName`（`PLC_SetParameter.XxxForm.resources`）并同步 `Compile Update` / `DependentUpon` 路径
 - **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
-- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）
+- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 31 态 + `视觉稿/轴参数设置_重设计_20261229/` 31 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v2.0；首版 10 张留作历史对照）；[应用图标视觉源稿](PLC_SetParameter/Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html) v1.0 + `视觉稿/应用图标_20261229/`（`PLC_SetParameter.ico` 10 帧 + 10 张 PNG + SVG源稿 + 预览板）
 
 ## 当前状态
+
+- 2026-12-29 应用图标视觉稿 v1.0（用户「画icon」；待确认，**未改工程代码**）：按「先调研再出稿、确认后接工程」产出 `Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html`（单文件自包含、内联 3 档 SVG：主图 / 全尺寸对照 / 场景模拟 / 规格与导出 / 调研与取舍），归档 `视觉稿/应用图标_20261229/`：`PLC_SetParameter.ico`（10 帧 16 / 20 / 24 / 32 / 40 / 48 / 64 / 96 / 128 / 256；≤64 为 32 位 BMP DIB、≥96 为 PNG，Win32 `PrivateExtractIcons` 10/10 可读、`System.Drawing.Icon` 可加载）、单尺寸 PNG 10 张、`SVG源稿/` 完整版 / 中尺寸版 / 小尺寸版、`应用图标_预览板.png`（1600×2484，Edge 无头 1×）。设计：页头 36px 品牌标放大重构为 256 主图（底板 240×240 r55 深色渐变 + 冷青刻度环 r56×12 + 四向准星刻度 + 8 个 30° 副刻度 + 内环 + 45° 指针 + 中心点），三档绘制（≥48 完整版 / 24–40 中尺寸版 / 16–20 小尺寸版）；调研来源 Microsoft Learn 图标设计与构造指南、Win32 UX Guide、仪表 / 精测 App 图标案例。待用户确认后接 `<ApplicationIcon>` 与 `ThemedWindow` / 各窗体 `Icon`（资源加载）并实机核对任务栏 / 标题栏。
 
 - 2026-12-29 按「项目分析」问题清单修复代码审查项（本地提交 `39d6fe0` 弹窗基类设计期守卫 / `1eca882` 修复审查问题，工作区 clean）：① 写入异常路径恢复轮询——`PollerValue.Resume()` 从 `ExecuteSaveAsync` 末尾移入 `ExecuteSaveAfterModalAsync` 的 `finally`，失败后 `RefreshInputsFromUi()` 复位界面；② 消除 UI 线程同步等待——新增 `StatusPoller.StopAsync()`（`Task.WhenAny` 1.5s 上限）与 `PlcParameterService.DisconnectAsync()`（`OperationSync.WaitAsync`），`StartConnectFlowAsync` / `RunNetworkApplyAsync` / `ExecuteRestoreNetworkAsync` 改 `await`；③ 清理死代码与硬编码——删 `StatusBlockAddress` / `StatusBlockCount` / `WritableCount`，新增 `ParameterCatalog.Display` 与 `ValueCount`（3 状态位 + 2 只读显示 + 5 可写 = 10），「读取 10 项」文案改为由 `ValueCount` 派生，`PlcReadSnapshot.GetDisplayText` 未知键改抛 `ArgumentOutOfRangeException`；④ `PLC_SetParameter.slnx` 纳入 `Tools/PlcSimulator` 与 `Tools/SelfTest`；⑤ 删除未跟踪的空 `Forms/MessageForm.resx` 模板（入回收站）。验证：`dotnet build PLC_SetParameter.slnx` 0 警告 0 错误、`Tools/SelfTest` 82 项全过（新增 `ValueCount == 10` 断言）、150% DPI 实机启动连 PlcSimulator（临时配置 127.0.0.1:502，验证后已还原 config.json）截图核对主界面已连接状态与 10 项读数正常、关闭无异常。
 - 2026-12-29 弹窗设计器标准化重构（用户问「为什么其他窗体的设计器跟主窗体的设计器不一样」并确认「需要」；项目仓库改动未提交）：根因旧 6 弹窗为 `XxxForm : XxxView : ButtonModalView : ModalViewBase`，控件全在 View 基类构造里运行期 new 并自绘，`.Designer.cs` 零 `Controls.Add`，VS 设计器只实例化基类所以不可选不可编辑。重构：`ModalViewBase` 只留窗口壳（`OnPaint` 只画 `DrawModal`、`OnLoad` 缓存子控件设计边界后按 `DeviceDpi/96` 缩放并调虚钩子 `OnDesignScaleApplied`）；新增统一块控件 `ModalHeaderView` / `ModalFooterView` 与各弹窗正文块（`MessageBodyView` / `RunningRejectBodyView` / `ConfirmWriteBodyView` / `RestoreNetworkBodyView` / `ConnectionFormView` / `LocalNetworkCardView` / `DiagnosticsBarView` / `DiagnosticsPanelView` / `ConnectionFooterLeftView` / `NetworkTileView` / `AdapterSelectorView` / `SubnetNoticeView` / `LocalIpFormView` / `LocalNetworkResultView` / `NetworkFooterLinksView`）；6 个 Form 改为 `: ModalViewBase`，各自 `.Designer.cs` 声明块控件并 `Controls.Add`，逻辑留在 Form.cs，公共事件/方法/属性不变；删除 `ButtonModalView` 与 6 个旧 `XxxView`；`StudioButton` 补 `OnTextChanged → Invalidate`；所有弹窗 Footer 块统一高 62（top = DesignHeight−62），修掉透明块兄弟重叠擦除按钮。验收：`dotnet build` 0 警告 0 错误、`Tools\SelfTest` 81 项全过；150% DPI 实机启动逐张核对 6 弹窗 17 态 + 宿主流程 4 张；6 张 96 DPI 设计器预览由 Designer.cs 生成设计面代理渲染完整（未打开 VS GUI）；截图 27 张归档 `PLC_SetParameter/Docs/验收截图/弹窗设计器重构_20261229/`。
@@ -61,6 +63,7 @@ updated: 2026-12-29
 
 ## 下一步
 
+- 确认应用图标视觉稿 → 接入工程：`PLC_SetParameter.csproj` 设 `<ApplicationIcon>PLC_SetParameter.ico</ApplicationIcon>`、`ThemedWindow` 与各窗体设 `Icon`（资源加载，不在 OnPaint 重绘）→ 编译启动实机核对任务栏 / 标题栏
 - 连 Easy521 真 PLC 联调（核对 Q7 `MOVP` 拷贝触发时机 / R230 / R238 写后立刷、Q8 现场 PLC 实际 IP）→ 专用测试机实测本机网络设置（方案 §3.8.8 W1–W18）→ 现场确认 Q5 允许范围与格式、Q9 权限 / 网卡形态 → 验收
 
 ## 偏好与约束
@@ -108,3 +111,4 @@ updated: 2026-12-29
 - 2026-12-29：用户补充「因为是以太网通信，网线连接，IP 地址要与 192.168.10.10 能通信，但是现在都是随机地址，上位机要可以设置当前电脑的 IP 地址在同一 192.168.10.？；完善设计方案，要把所有能出现的问题预先想到」→ 方案升 v1.5：新增 §1.4 范围、§3.8 本机 IP 同网段设置（网段 / 地址计算与 ARP 冲突探测、物理有线网卡枚举、备份 / 应用 / 恢复流程、权限与 PowerShell→netsh 回退、主界面联动、6 类 56 条异常矩阵、W1–W18 测试用例）、§4.6 模态；HTML 源稿扩 `ipmismatch` + `net-*` 四态并新出 5 张 2× 视觉稿；UI 设计规范 / README 同步；§8.2 新增联调 Q9；未写业务代码。
 - 2026-12-29：用户要求「根据设计方案重新设计视觉原稿」→ 方案升 v1.6、档案 v3.68：二轮调研后重写 HTML 源稿（1514×860，31 态，链路条 / 刻度环 / 凹槽读数 / 状态胶囊 / 底栏恢复入口），渲染 31 张 2× 视觉稿归档 `视觉稿/轴参数设置_重设计_20261229/`，UI 设计规范升 v2.0、UI 规范 README 重写；方案 §4.1–§4.6 重写（网络模态 780×600、连接设置 880×520 / 760、恢复确认 560×416、运行中拒绝 520×286）；未写业务代码。
 - 2026-12-29：用户先「项目分析」、再「按问题与建议开始修复」→ 修复 2 个中等问题与 3 个低优先级项（见当前状态首条），补 SelfTest 断言至 82 项、150% DPI 实机启动核对，项目仓库提交 `39d6fe0` / `1eca882` 且工作区 clean；同步本档案「下一步」与 04 概览的过期状态。
+- 2026-12-29：用户「画icon」→ 出应用图标视觉稿 v1.0（页头品牌标放大重构的刻度盘 + 指针主图，深色圆角底板 + 冷青刻度环；三档绘制；ICO 10 帧 16–256 + 10 张 PNG + 3 份 SVG + 预览板，归档 `Docs/UI设计规范/`）；未改工程代码，待确认后接入 `<ApplicationIcon>` 与窗体 `Icon`。
