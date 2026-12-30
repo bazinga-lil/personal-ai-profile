@@ -2,9 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.3）</title>
+<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.4）</title>
 <!--
-  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航；v5.3 左轨只保留 连接设置 / 网络设置，删除日志功能）
+  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航；v5.3 左轨只保留 连接设置 / 网络设置，删除日志功能；v5.4 删除 05 连接与校验卡的「读写与校验」4 条规则块）
+  ------------------------------------------------------------------
+  v5.4（2026-12-30）：用户截图 05 连接与校验卡新增的「读写与校验」4 条规则块并说「不要这个」→
+    ① 删除 `.lk-divider` / `.lk-sec` / `.lk-checks`（4 条 01–04 规则卡）及其样式与 HTML；
+    ② 05 连接与校验恢复为紧凑卡 518×220（top 92），内容只保留 链路胶囊 + 4 项指标 + 底行 meta（top 190）；
+    ③ 左轨仍只保留 连接设置 F3 / 网络设置 F4 两键，日志功能仍保持删除；状态数仍 37。
   ------------------------------------------------------------------
   v5.3（2026-12-30）：用户反馈「只保留这两个 删除日志功能」（附图为左轨「连接设置 F3 / 网络设置 F4」两个按键）→
     ① 左轨导航只保留「连接设置 F3」「网络设置 F4」两个按键：删除 轴参数 / 运行日志 / 操作说明 / 重新读取 / 保存修改 / 放弃修改 / 日志目录 / 关于 8 个按键
@@ -52,11 +57,11 @@
     · 提示窗：左侧 4px 色带 + 状态环 + 中文级别/名称 + 标题 + 副标 + 带刻度的标尺 + 角标面板 + 来源/时间/级别元信息 + kbd 提示 + 色调节按钮
   布局（1514×860）：
     左轨 84 | 页头 68（0–68）| 工作区 92–732 | 操作栏 54（746–800）| 页脚微标 812–828
-    三栏：A 312（01 设备状态 372 + 02 操作说明 246）| B 524（03 运动参数 426 + 04 设备信息 192）| C 518（05 连接与校验 640）
+    三栏：A 312（01 设备状态 372 + 02 操作说明 246）| B 524（03 运动参数 426 + 04 设备信息 192）| C 518（05 连接与校验 220，v5.4 恢复紧凑卡）
   核心变化：
     · 布局按 LG 左轨 + 三栏控制台重排；v5.2 删除菜单栏，v5.3 左轨只保留 连接设置 / 网络设置 两个按键
     · 连接设置（700 宽独立弹窗，仅 PLC 连接参数 + 诊断单表）与 网络设置（820 宽独立弹窗）彻底分开
-    · v5.3 删除日志功能：无运行日志卡片、无运行日志窗口、无日志目录入口；原右列位置改由 05 连接与校验整高卡承担
+    · v5.3 删除日志功能：无运行日志卡片、无运行日志窗口、无日志目录入口；原 06 连接与校验改为 05 卡
     · 弹窗全部为 LG 提示窗风格：左侧色带仪表栏 + 状态环 + 中文标题 + 刻度标尺 + 角标面板 + 元数据 + kbd 键位 + 单调按钮
   调研（去其糟粕取其精华）：
     · LG_Production_System 主窗体 / 参数设置 / 提示窗 视觉稿（本次直接对照的母版）：
@@ -105,7 +110,7 @@
               net-unreachable net-conflict
     连接设置 3：conn conn-error conn-diag
     （v5.2 删除菜单 2 态：menu-set menu-view；v5.3 删除运行日志 2 态：logview logview-filter）
-  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.3 执行。
+  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.4 执行。
 -->
 <style>
 :root{
@@ -239,7 +244,7 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .a2{left:108px;top:486px;width:312px;height:246px;}
 .b1{left:434px;top:92px;width:524px;height:426px;}
 .b2{left:434px;top:540px;width:524px;height:192px;}
-.c1{left:972px;top:92px;width:518px;height:640px;}
+.c1{left:972px;top:92px;width:518px;height:220px;}
 
 /* ============ 设备状态卡 ============ */
 .st-list{position:absolute;left:20px;top:66px;width:272px;display:flex;flex-direction:column;gap:10px;}
@@ -437,20 +442,7 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .lk-m .ml b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:4px;}
 .lk-m .mv{margin-top:4px;font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.4px;line-height:22px;color:#DCEAF2;white-space:nowrap;}
 .lk-m .mv .u{margin-left:3px;font-family:var(--num);font-size:10px;font-weight:400;color:var(--text3);}
-.lk-divider{position:absolute;left:20px;right:20px;top:200px;height:1px;background:var(--hairline-soft);}
-.lk-sec{position:absolute;left:20px;right:20px;top:214px;height:18px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;}
-.lk-sec .t{font-size:13px;font-weight:600;letter-spacing:.3px;color:#AFC3D2;}
-.lk-sec .d{font-size:12px;letter-spacing:.2px;color:#4F6270;}
-.lk-checks{position:absolute;left:20px;right:20px;top:244px;display:flex;flex-direction:column;gap:10px;}
-.lk-check{height:76px;border-radius:8px;border:1px solid var(--hairline);
-  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);display:flex;align-items:center;gap:12px;padding:0 14px;overflow:hidden;}
-.lk-check .n{flex:none;width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2px;color:#8FE3D8;
-  border:1px solid rgba(58,224,207,.28);background:rgba(58,224,207,.06);}
-.lk-check .ck-txt{min-width:0;}
-.lk-check .ck-t{font-size:13px;font-weight:600;letter-spacing:.3px;line-height:18px;color:#D6E4EE;white-space:nowrap;}
-.lk-check .ck-d{margin-top:4px;font-size:12px;line-height:17px;color:var(--text3);white-space:nowrap;}
-.lk-meta{position:absolute;left:20px;right:20px;top:610px;height:16px;display:flex;justify-content:space-between;align-items:center;
+.lk-meta{position:absolute;left:20px;right:20px;top:190px;height:16px;display:flex;justify-content:space-between;align-items:center;
   font-family:var(--mono);font-size:12px;letter-spacing:.2px;color:#5C7382;white-space:nowrap;}
 
 /* ============ 操作栏 + 页脚 ============ */
@@ -809,14 +801,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     <div class="hairline"></div>
     <div class="lk-strip ok" id="linkStrip"></div>
     <div class="lk-metrics" id="linkMetrics"></div>
-    <div class="lk-divider"></div>
-    <div class="lk-sec"><span class="t">读写与校验</span><span class="d">保存前检查 · 写入后回读</span></div>
-    <div class="lk-checks">
-      <div class="lk-check"><span class="n">01</span><div class="ck-txt"><div class="ck-t">写前检查</div><div class="ck-d">轴 1 运行中拒绝写入，未下发任何参数</div></div></div>
-      <div class="lk-check"><span class="n">02</span><div class="ck-txt"><div class="ck-t">只写改动</div><div class="ck-d">只下发待写入项，未修改的参数不会写入</div></div></div>
-      <div class="lk-check"><span class="n">03</span><div class="ck-txt"><div class="ck-t">写入方式</div><div class="ck-d">数值项直接写入；原点初始化状态读改写，不覆盖同一状态字的其它状态</div></div></div>
-      <div class="lk-check"><span class="n">04</span><div class="ck-txt"><div class="ck-t">写后回读</div><div class="ck-d">逐项回读一致才算成功；名称与版本号同时核对保存区与显示区</div></div></div>
-    </div>
     <div class="lk-meta"><span>MODBUS TCP · 10 项参数</span><span>写后逐项回读</span></div>
   </section>
 
@@ -1444,7 +1428,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     current = state;
     var cfg = CFG[state];
     document.body.dataset.state = state;
-    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.3）· ' + state;
+    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.4）· ' + state;
     renderHeader(cfg, state);
     renderStatus(cfg);
     renderRows(cfg);

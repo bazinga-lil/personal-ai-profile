@@ -1,7 +1,7 @@
 ---
 type: project
 title: 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
-description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.9（UI 视觉原稿 v5.3 全中文、左轨只保留连接设置 F3 / 网络设置 F4 两键、删除日志功能、右列 05 连接与校验扩为 518×640 整高卡、原点初始化下拉框、零点偏移相对调整 37 态，待用户确认后落地；本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调）；应用图标 v1.0 已确认并接入工程（`bc8395d`：exe `<ApplicationIcon>` + 窗体按 DPI 嵌入 ICO 大/小图标，实机任务栏核对），涉及该项目时读
+description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.10（UI 视觉原稿 v5.4 全中文、左轨只保留连接设置 F3 / 网络设置 F4 两键、删除日志功能、05 连接与校验恢复紧凑卡 518×220、原点初始化下拉框、零点偏移相对调整 37 态，待用户确认后落地；本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调）；应用图标 v1.0 已确认并接入工程（`bc8395d`：exe `<ApplicationIcon>` + 窗体按 DPI 嵌入 ICO 大/小图标，实机任务栏核对），涉及该项目时读
 status: active
 updated: 2026-12-30
 ---
@@ -15,12 +15,18 @@ updated: 2026-12-30
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` 含主工程 + `Tools/PlcSimulator` + `Tools/SelfTest`；2026-12-29 已本地 `git init`，已提交 9 次、最新 `bf0e98d`；业务代码已落地并按「一页一 Form」重构为多窗体，窗体类按「功能_Form」命名）
 - **目录结构**（2026-12-29 按 LG 分类整理）：`PLC_SetParameter/{Forms（7 个窗体：主窗体 `AxisParameter_Form` + 6 个弹窗 Form（`ConnectionSettings_Form` / `LocalNetworkSettings_Form` / `RestoreNetworkSettings_Form` / `ConfirmWrite_Form` / `RunningReject_Form` / `Message_Form`），各带 `.Designer.cs` / `.resx`）, Controls/Common（公共自绘控件）, Controls/Dialogs（弹窗基类 `ModalViewBase`、公共块控件 `ModalHeaderView` / `ModalFooterView` / `AdapterDropDownView` 与 6 个弹窗的正文块控件）, Models（`ConnectionEditValues` / `WriteChangeItem` / `LocalNetworkPhase`）, Core（参数目录 / 编解码 / 校验）, Services, UI/{Theme,Shell,Drawing,Skins}}`、`Program.cs`、`PLC_SetParameter.ico`（应用图标：兼作 `<ApplicationIcon>` 与嵌入资源）、`app.manifest`、`Tools/{PlcSimulator,SelfTest}`；只动物理位置、不改命名空间（仍为根 `PLC_SetParameter`），`Forms/*.resx` 在 `.csproj` 里显式写 `LogicalName`（`PLC_SetParameter.Xxx_Form.resources`）并同步 `Compile Update` / `DependentUpon` 路径
-- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.9；2026-12-30：v5.3 左轨 2 键 / 删除日志功能 / 05 连接与校验整高卡；原点初始化状态可写 + 界面下拉框选 0/1；零点位置偏移相对调整 ± 后写 R5000 绝对值；只读状态 2 位 + 只读信息 2 项 + 可写 6 项）
-- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 **v5.3 全中文 + 左轨只保留连接设置 F3 / 网络设置 F4 两键 + 删除日志功能（运行日志卡 / 窗口 / 日志目录 / 查看运行日志链接）+ 05 连接与校验 518×640 整高卡 + 原点初始化下拉框 + 零点偏移相对调整 37 态** + `视觉稿/轴参数设置_LG重设计_20261229/` 37 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v5.3，待用户确认；v4.0 被否决、v2.0 / 首版留作历史对照）；[应用图标视觉源稿](PLC_SetParameter/Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html) v1.0（已确认并接入工程）+ `视觉稿/应用图标_20261229/`（`PLC_SetParameter.ico` 10 帧 + 10 张 PNG + SVG源稿 + 预览板）
+- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.10；2026-12-30：v5.4 左轨 2 键 / 删除日志功能 / 05 连接与校验恢复紧凑卡 518×220（删 4 条规则块）；原点初始化状态可写 + 界面下拉框选 0/1；零点位置偏移相对调整 ± 后写 R5000 绝对值；只读状态 2 位 + 只读信息 2 项 + 可写 6 项）
+- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 **v5.4 全中文 + 左轨只保留连接设置 F3 / 网络设置 F4 两键 + 删除日志功能（运行日志卡 / 窗口 / 日志目录 / 查看运行日志链接）+ 05 连接与校验恢复紧凑卡 518×220 + 原点初始化下拉框 + 零点偏移相对调整 37 态** + `视觉稿/轴参数设置_LG重设计_20261229/` 37 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v5.4，待用户确认；v4.0 被否决、v2.0 / 首版留作历史对照）；[应用图标视觉源稿](PLC_SetParameter/Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html) v1.0（已确认并接入工程）+ `视觉稿/应用图标_20261229/`（`PLC_SetParameter.ico` 10 帧 + 10 张 PNG + SVG源稿 + 预览板）
 
 ## 当前状态
 
-- 2026-12-30 UI 视觉原稿 v5.3（按用户最新反馈「只保留这两个 删除日志功能」改稿；**仅方案/视觉稿/文档，未改 WinForms 代码**）：
+- 2026-12-30 UI 视觉原稿 v5.4（按用户对 v5.3 的反馈「不要这个」改稿；**仅方案/视觉稿/文档，未改 WinForms 代码**）：
+  - 用户反馈：截图 05 连接与校验卡新增的「读写与校验」4 条规则块，配文「不要这个」。
+  - 方案 v1.10：顶部版本 / 状态 / 修订要点新增 v1.10 段；§4.1 注（v5.4 / 37 张）；§7.2 T19 预期改为 518×220 紧凑卡（无 4 条规则块）；§8.1 新增「界面反馈 v5.4」；§9 同步；状态数 37。
+  - 视觉稿 v5.4：删除 `.lk-divider` / `.lk-sec` / `.lk-checks`（4 条 01–04 规则卡）与对应 CSS；`.c1` 由 518×640 恢复 518×220，`.lk-meta` 由 top 610 恢复 190；05 连接与校验只保留链路胶囊 + 4 项指标 + 底行 meta；左轨仍 2 键、日志仍删除、卡片仍 01–05；头注释 / title / UI 规范 / 方案 / 索引升 v5.4 / v1.10。CDP 审计 `TOTAL=37 FAIL=0`，37 张 2× 视觉稿重渲替换归档。
+  - 改动文件（档案）：`Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md`（v1.10）、`Docs/UI设计规范/HTML源稿/轴参数设置界面_视觉稿.html`（v5.4）、`Docs/UI设计规范/规范文档/轴参数设置窗体 UI 设计规范｜PLC_SetParameter.md`（v5.4）、`Docs/UI设计规范/README.md`、`Docs/README.md`、`projects/PLC_SetParameter/README.md`。
+  - 下一步：等用户确认 v5.4 视觉稿 → 随整套新 UI 落地 WinForms（左轨只做连接设置 / 网络设置 2 键、无菜单栏、无日志卡 / 日志窗口、05 连接与校验紧凑卡、下拉框、相对调整行）并实机编译启动截图验收。
+- 2026-12-30 UI 视觉原稿 v5.3（按用户反馈「只保留这两个 删除日志功能」改稿；**已被 v5.4 取代**）：
   - 用户反馈：附左轨「连接设置 F3 / 网络设置 F4」两键截图，配文「只保留这两个 删除日志功能」。
   - 方案 v1.9：版本 / 状态 / 修订要点新增 v1.9 段；§1.1 / §2.2 界面注记（v5.3）；§3.1 文件与配置（v5.3 起界面不提供日志功能）；§4.1 注（37 态 + 37 张视觉稿 + 规范 v5.3）；§4.4 删除 [打开日志目录] 入口；§7.2 新增 T19；§8.1 新增「界面反馈 v5.3」；§9 第 1–2 / 5 步同步（左轨 2 键、无日志界面、05 整高卡）；状态数 37。
   - 视觉稿 v5.3：① 左轨 `.nav-wrap` 只留 2 个按键（连接设置 F3 / 网络设置 F4），删除 轴参数 / 运行日志 / 操作说明 / 重新读取 / 保存修改 / 放弃修改 / 日志目录 / 关于 8 键，无选中态；② 删除 05 运行日志卡（`.c1` 原卡）、运行日志窗口 2 态 `logview` / `logview-filter`（`STATES` 39 → 37）、`LOG / LOG_FULL` 数据、`logs` 字段、`.log-* / .lg-* / .lf / .lv-*` CSS、`logRow / renderLogs / logViewModal`、`ICON.folder / pause`、连接设置底栏「查看运行日志」链接；③ 卡片重编号 01–05，右列 05 连接与校验由 220 高扩为 518×640 整高卡（`.c1` top 92 / 518×640），新增 `.lk-divider`、`.lk-sec` 与 `.lk-checks`（4 条 76 高规则卡：写前检查 / 只写改动 / 写入方式 / 写后回读），`.lk-meta` 下移到 top 610；④ 头注释 / title / UI 规范 / 方案 / 索引全部升 v5.3 / v1.9。CDP 审计 `TOTAL=37 FAIL=0`，37 张 2× 视觉稿重渲替换归档，删 2 张运行日志态图。
