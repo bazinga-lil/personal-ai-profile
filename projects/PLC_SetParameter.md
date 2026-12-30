@@ -1,9 +1,9 @@
 ---
 type: project
 title: 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
-description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.6（UI 视觉原稿 v5.0 对照 LG 上位机整套重做 35 态，待用户确认后落地；本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调）；应用图标 v1.0 已确认并接入工程（`bc8395d`：exe `<ApplicationIcon>` + 窗体按 DPI 嵌入 ICO 大/小图标，实机任务栏核对），涉及该项目时读
+description: 面向不懂 PLC 的现场人员、只读写截图 10 个值的 C# WinForms 上位机（Modbus TCP 连汇川 Easy521）；方案 v1.7（UI 视觉原稿 v5.1 对照 LG 上位机整套重做 39 态 + 原点初始化状态 只读→可写（R200.14 读改写 0/1），待用户确认后落地；本机 IP 同网段设置 + 6 类 56 条异常矩阵）；已落地业务代码并按「一页一 Form」多窗体重构（2026-12-29 完成弹窗设计器标准化与代码审查修复：写入异常恢复轮询、异步断开、清理死代码、Tools 纳入 slnx，构建 0 警 0 错、SelfTest 82 项通过、实机启动核对，工作区 clean，待真机联调）；应用图标 v1.0 已确认并接入工程（`bc8395d`：exe `<ApplicationIcon>` + 窗体按 DPI 嵌入 ICO 大/小图标，实机任务栏核对），涉及该项目时读
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # 汇川 PLC 轴参数设置上位机（PLC_SetParameter）
@@ -15,11 +15,16 @@ updated: 2026-12-29
 - **技术栈**：C# / .NET 10（net10.0-windows）/ WinForms；UI 沿用 LG 项目 `StudioTheme` 令牌、窗口外壳与组件组织（AntdUI 2.4.19 + Skin 分层，按 LG `CODE_STYLE.md` v2.7 第 9 章）；自研 Modbus TCP 客户端（FC03 读 / FC16 写）；本机网络配置 PowerShell NetTCPIP（回退 netsh，需管理员权限）
 - **仓库 / 目录**：`D:\Mine_File\Work\WIndowsForm\PLC_SetParameter`（`PLC_SetParameter.slnx` 含主工程 + `Tools/PlcSimulator` + `Tools/SelfTest`；2026-12-29 已本地 `git init`，已提交 9 次、最新 `bf0e98d`；业务代码已落地并按「一页一 Form」重构为多窗体，窗体类按「功能_Form」命名）
 - **目录结构**（2026-12-29 按 LG 分类整理）：`PLC_SetParameter/{Forms（7 个窗体：主窗体 `AxisParameter_Form` + 6 个弹窗 Form（`ConnectionSettings_Form` / `LocalNetworkSettings_Form` / `RestoreNetworkSettings_Form` / `ConfirmWrite_Form` / `RunningReject_Form` / `Message_Form`），各带 `.Designer.cs` / `.resx`）, Controls/Common（公共自绘控件）, Controls/Dialogs（弹窗基类 `ModalViewBase`、公共块控件 `ModalHeaderView` / `ModalFooterView` / `AdapterDropDownView` 与 6 个弹窗的正文块控件）, Models（`ConnectionEditValues` / `WriteChangeItem` / `LocalNetworkPhase`）, Core（参数目录 / 编解码 / 校验）, Services, UI/{Theme,Shell,Drawing,Skins}}`、`Program.cs`、`PLC_SetParameter.ico`（应用图标：兼作 `<ApplicationIcon>` 与嵌入资源）、`app.manifest`、`Tools/{PlcSimulator,SelfTest}`；只动物理位置、不改命名空间（仍为根 `PLC_SetParameter`），`Forms/*.resx` 在 `.csproj` 里显式写 `LogicalName`（`PLC_SetParameter.Xxx_Form.resources`）并同步 `Compile Update` / `DependentUpon` 路径
-- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.6）
-- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 **v5.0 对照 LG 上位机整套重做 35 态** + `视觉稿/轴参数设置_LG重设计_20261229/` 35 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v5.0，待用户确认；v4.0 被否决、v2.0 / 首版留作历史对照）；[应用图标视觉源稿](PLC_SetParameter/Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html) v1.0（已确认并接入工程）+ `视觉稿/应用图标_20261229/`（`PLC_SetParameter.ico` 10 帧 + 10 张 PNG + SVG源稿 + 预览板）
+- **方案文档**：[汇川PLC轴参数设置上位机设计方案_20261229.md](PLC_SetParameter/Docs/设计方案/汇川PLC轴参数设置上位机设计方案_20261229.md)（v1.7；2026-12-30：原点初始化状态 R200.14 只读→可写，只读状态 2 位 + 只读信息 2 项 + 可写 6 项）
+- **UI 视觉原稿**：[UI 设计规范 README](PLC_SetParameter/Docs/UI设计规范/README.md)（HTML 源稿 **v5.1 对照 LG 上位机整套重做 + 原点初始化状态可写 39 态** + `视觉稿/轴参数设置_LG重设计_20261229/` 39 张 2× 视觉稿 + 《轴参数设置窗体 UI 设计规范》v5.1，待用户确认；v4.0 被否决、v2.0 / 首版留作历史对照）；[应用图标视觉源稿](PLC_SetParameter/Docs/UI设计规范/HTML源稿/应用图标_视觉源稿.html) v1.0（已确认并接入工程）+ `视觉稿/应用图标_20261229/`（`PLC_SetParameter.ico` 10 帧 + 10 张 PNG + SVG源稿 + 预览板）
 
 ## 当前状态
 
+- 2026-12-30 UI 视觉原稿 v5.1（**仅方案/视觉稿，未改 WinForms 代码**）：用户指出旧工具「原点初始化状态 · 保持寄存器 12488.14 Bit · 写入值 0」本来可写、问「为什么没有这个 / 为什么只读，我要写入」→ 同意后先改方案 + v5.1 视觉稿确认：
+  - 方案 v1.7：R200 bit14 `AxisStatus[0].StatusWord.HomedInit` 从「只读状态 3 位」之一改为**可写项**（新值 0 未初始化 / 1 已初始化）；Modbus 无写单个位 → 读改写（FC03 读 R200 整字 → 只改 bit14 → FC16 整字写回 → 回读 bit14 校验），并入「保存修改 → 确认写入 → 写后回读」；范围仍 10 项 = 只读状态 2 位（连接状态 / 使能准备好）+ 只读信息 2 项 + 可写 6 项；`ParameterShape.Bit`；§3.6 加 4-0 位项读改写 + 副作用说明；§6.1 校验（只接受 0/1）；§7 加 T13 / T14；§8.1 记用户 2026-12-30 确认。
+  - 风险已在方案里写明：PLC 工程 `SBR_AXIS_1~5_HANDE.LD` 对 HomedInit 只有 `SET` 没有 `RST`，写 0 后条件仍成立会被再次置 1 → 回读 bit14=1 判失败（homed-failed 态），不冒充成功；整字写回会让 R200 其它位瞬时回到旧值（毫秒级）。
+  - 视觉稿 v5.1：01 设备状态卡第 3 块改「可写状态块」`.st-item.writable`（上行 原点初始化状态 HOME + 行级 chip，下行 当前值 已初始化/未初始化 → 新值输入 0/1），连接状态 / 使能准备好 两块只读不变，卡几何 312×372 不动；确认写入窗 `confirm-homed` 变体；连接设置诊断表该行改「读写 · 写 0 / 1（读改写）」；新增 4 态 homed-dirty / homed-confirm / homed-success / homed-failed → 共 39 态；CDP 渲染 39 张并审计 39/39 PASS；UI 规范 v5.1、UI README、Docs README、项目 README 同步。
+  - 下一步：等用户确认 v5.1 视觉稿 → 随 v5.0/v5.1 整套新 UI 落地 WinForms（`ParameterCatalog` 加第 6 个可写项 Bit 读改写、`StatusCardView` 第 3 块改可写状态块）并实机验收。
 - 2026-12-29 UI 视觉原稿 v5.0（对照 LG 上位机整套重做，待用户确认；**仅视觉稿，未改 WinForms 代码**）：
   - 起因：v3.0（扁平卡片 + 文字菜单栏）与 v4.0（扁平企业后台风 + 纯文字菜单栏）先后被用户否决——「对照着 LG 上位机来做，我要的不是这种上位机，这 TMD 哪里算高级感 科技感，重新全部，去网上看看」。
   - 基准：完整读取 LG `Docs/UI设计规范/HTML源稿/{master.css,master.html,warn.css}` 与 `视觉稿/{主窗体/主界面_运行态,参数设置/参数设置_已连接态,提示窗/提示窗_警告态}.png`，采用 LG 深色仪器控制台整套视觉体系。

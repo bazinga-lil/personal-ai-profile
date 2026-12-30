@@ -2,9 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.0）</title>
+<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.1）</title>
 <!--
-  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计）
+  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写）
+  ------------------------------------------------------------------
+  v5.1（2026-12-30）：用户反馈旧工具「原点初始化状态 R200.14 Bit 写入值 0」本来可写 → 把 01 设备状态卡第 3 块
+    从只读刻度环状态块改为「可写状态块」：当前值（已初始化 / 未初始化）→ 新值输入（0 / 1）+ 行级 chip（已同步 / 待写入 / 已生效 / 写入失败 / 未读取）；
+    连接状态、使能准备好 两块只读状态不变；卡高/位置不动（312×372）。写入走现有「保存修改 → 确认写入 → 写后回读」，协议为 R200.14 读改写（FC03 读 R200 → 改 bit14 → FC16 写回 → 回读 bit14）。
+    新增 4 态：homed-dirty（原点初始化 待写入）/ homed-confirm（确认写入 · 该行）/ homed-success（写 0 回读一致 · 已生效）/ homed-failed（写 0 回读仍为 1 · 失败，提示 PLC 程序可能再次置位）。
+    连接设置「诊断」表：原点初始化状态 读写 → 「写 0 / 1（读改写）」。
   ------------------------------------------------------------------
   改版依据：用户 2026-12-29 反馈 ——
     ① 上位机布局优化、重新设计 UI 布局；连接设置与本机网络设置分开；
@@ -66,9 +72,10 @@
     · https://docs.tia.siemens.cloud/r/en-us/v20/creating-screens-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/display-and-operating-elements-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/objects-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/alarm-view-rt-professional
     · https://product-help.schneider-electric.com/Machine%20Expert/V2.2/en/SoMProg/SoMProg/D-SE-0083391.html
     · https://vp0.com/blogs/terminal-log-auto-scroll-ui-swiftui
-  状态参数（?state=，键盘 ← / → 循环，共 35 态）：
-    主界面与弹窗 18：ready notready dirty confirm success unsynced failed running offline nonic unplugged nic-disabled
+  状态参数（?state=，键盘 ← / → 循环，共 39 态）：
+    主界面与弹窗 22：ready notready dirty confirm success unsynced failed running offline nonic unplugged nic-disabled
               apipa conflict readfail ipmismatch resumed restore
+              homed-dirty homed-confirm homed-success homed-failed（v5.1 原点初始化状态写入 4 态）
     本机网络设置 10：net-setup net-multi net-error net-warning net-nonadmin net-applying net-success net-failed
               net-unreachable net-conflict
     连接设置 3：conn conn-error conn-diag
@@ -267,6 +274,36 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .st-item.off .s-ring i{background:#5E7383;box-shadow:none;}
 .st-item.off .sval{color:#74899A;}
 .st-item.off .slabel{color:#586E7B;}
+/* 可写状态块（原点初始化状态）：当前值 → 新值 0 / 1（2026-12-30 改为可写项） */
+.st-item.writable{display:block;padding:13px 12px 0;}
+.sw-top{display:flex;align-items:center;justify-content:space-between;height:20px;}
+.sw-top .row-chip{height:20px;padding:0 7px;}
+.sw-mid{display:flex;align-items:center;margin-top:9px;}
+.sw-cur{font-size:17px;font-weight:700;letter-spacing:.6px;line-height:22px;color:var(--accent-pale);white-space:nowrap;}
+.sw-arrow{margin:0 8px;font-family:var(--num);font-size:13px;color:#3C5664;}
+.sw-mid .newbox{flex:1;height:32px;border-radius:6px;padding:0 8px;}
+.sw-mid .newbox input{font-size:16px;letter-spacing:.6px;}
+.st-item.writable.dirty,.st-item.writable.unsynced{background:rgba(245,181,76,.045);}
+.st-item.writable.dirty::before,.st-item.writable.unsynced::before{background:linear-gradient(180deg,rgba(245,181,76,.85),rgba(245,181,76,.18));}
+.st-item.writable.dirty .sw-cur,.st-item.writable.unsynced .sw-cur{color:#FBE2AE;}
+.st-item.writable.dirty .newbox,.st-item.writable.unsynced .newbox{border-color:rgba(245,181,76,.55);box-shadow:0 0 0 2px rgba(245,181,76,.10);}
+.st-item.writable.dirty .newbox input,.st-item.writable.unsynced .newbox input{color:#FBE2AE;}
+.st-item.writable.dirty .row-chip,.st-item.writable.unsynced .row-chip{border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.075);color:#FBE2AE;}
+.st-item.writable.success{background:rgba(74,222,128,.035);}
+.st-item.writable.success::before{background:linear-gradient(180deg,rgba(74,222,128,.85),rgba(74,222,128,.18));}
+.st-item.writable.success .newbox{border-color:rgba(74,222,128,.42);}
+.st-item.writable.success .row-chip{border-color:rgba(74,222,128,.34);background:rgba(74,222,128,.06);color:#C8F7D8;}
+.st-item.writable.failed{background:rgba(248,113,113,.045);}
+.st-item.writable.failed::before{background:linear-gradient(180deg,rgba(248,113,113,.85),rgba(248,113,113,.18));}
+.st-item.writable.failed .sw-cur{color:#FFD1D1;}
+.st-item.writable.failed .newbox{border-color:rgba(248,113,113,.55);box-shadow:0 0 0 2px rgba(248,113,113,.10);}
+.st-item.writable.failed .newbox input{color:#FFD1D1;}
+.st-item.writable.failed .row-chip{border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);color:#FFD1D1;}
+.st-item.writable.off::before{display:none;}
+.st-item.writable.off .sw-cur{color:#74899A;}
+.st-item.writable.off .newbox{border-color:#1B2A34;background:#0A1016;}
+.st-item.writable.off .newbox input{color:#425662;}
+.st-item.writable.off .row-chip{border-color:rgba(110,133,146,.20);background:rgba(110,133,146,.04);color:#63798A;}
 .card-meta{position:absolute;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;
   font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:#4F6270;white-space:nowrap;}
 
@@ -897,7 +934,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
 <script>
 (function () {
   'use strict';
-  var STATES = ['ready','notready','dirty','confirm','success','unsynced','failed','running','offline','nonic','unplugged','nic-disabled','apipa','conflict','readfail','ipmismatch','resumed','restore',
+  var STATES = ['ready','notready','dirty','confirm','success','unsynced','failed','homed-dirty','homed-confirm','homed-success','homed-failed','running','offline','nonic','unplugged','nic-disabled','apipa','conflict','readfail','ipmismatch','resumed','restore',
     'net-setup','net-multi','net-error','net-warning','net-nonadmin','net-applying','net-success','net-failed','net-unreachable','net-conflict',
     'conn','conn-error','conn-diag','logview','logview-filter','menu-set','menu-view'];
 
@@ -936,17 +973,17 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   var ST_ON = [
     { label: '连接状态', en: 'LINK', val: '已连接', tag: '正常', on: true },
     { label: '使能准备好', en: 'READY', val: '已就绪', tag: '就绪', on: true },
-    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true }
+    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true, w: true, nv: '1' }
   ];
   var ST_OFF = [
     { label: '连接状态', en: 'LINK', val: '未连接', tag: '', on: false },
     { label: '使能准备好', en: 'READY', val: '未读取', tag: '', on: false },
-    { label: '原点初始化状态', en: 'HOME', val: '未读取', tag: '', on: false }
+    { label: '原点初始化状态', en: 'HOME', val: '未读取', tag: '', on: false, w: true, nv: '' }
   ];
   var ST_NOTREADY = [
     { label: '连接状态', en: 'LINK', val: '已连接', tag: '正常', on: true },
     { label: '使能准备好', en: 'READY', val: '未就绪', tag: '', on: false },
-    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true }
+    { label: '原点初始化状态', en: 'HOME', val: '已初始化', tag: '完成', on: true, w: true, nv: '1' }
   ];
 
   /* ================= 运行日志数据（主界面取最新 10 条，日志窗口取最新 15 条） ================= */
@@ -1000,6 +1037,29 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
     ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 500.000 · 不一致'],
     ['10:24:45.271', '错误', 'err',  '写入失败：加速度回读不一致（写入 800.000 / 回读 500.000）'],
+    ['10:24:45.272', '界面', 'ui',   '新值已保留在输入框，可重新保存']
+  ]);
+  LOG['homed-dirty'] = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
+    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
+    ['10:24:40.513', '界面', 'ui',   '未下发给 PLC，点「保存修改」后写入']
+  ]);
+  LOG['homed-success'] = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
+    ['10:24:45.107', '界面', 'ui',   '确认写入：原点初始化状态 → 未初始化（写 0）'],
+    ['10:24:45.233', '写入', 'wr',   '原点初始化状态 ← 0（R200.14 读改写，写后回读 bit14）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 原点初始化状态 = 未初始化（0）· 一致'],
+    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致']
+  ]);
+  LOG['homed-failed'] = P_CONN.concat([
+    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
+    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
+    ['10:24:45.107', '界面', 'ui',   '确认写入：原点初始化状态 → 未初始化（写 0）'],
+    ['10:24:45.233', '写入', 'wr',   '原点初始化状态 ← 0（R200.14 读改写，写后回读 bit14）'],
+    ['10:24:45.268', '读取', 'rd',   '回读 原点初始化状态 = 已初始化（1）· 不一致'],
+    ['10:24:45.271', '错误', 'err',  '写入失败：原点初始化状态回读不一致（写入 0 / 回读 1）'],
     ['10:24:45.272', '界面', 'ui',   '新值已保留在输入框，可重新保存']
   ]);
   LOG.notready = P_CONN.concat([
@@ -1139,6 +1199,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     rows: { acc: { status: 'failed', cur: '500.000', nv: '800.000', sub: '回读 500.000' } },
     foot: { tone: 'danger', title: '写入失败：加速度回读不一致', sub: '写入 800.000 · PLC 回读 500.000 · 新值已保留，可重试' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
+  CFG['homed-dirty'] = { ...CFG.ready, logs: 'homed-dirty', homed: { status: 'dirty', nv: '0' },
+    foot: { tone: 'warn', title: '1 项已修改，尚未写入', sub: '原点初始化状态 已初始化 → 未初始化' },
+    actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
+  CFG['homed-confirm'] = { ...CFG['homed-dirty'], modal: 'confirm-homed' };
+  CFG['homed-success'] = { ...CFG.ready, logs: 'homed-success', homed: { status: 'success', val: '未初始化', nv: '0' },
+    foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '原点初始化状态 未初始化 已生效 · 上次回读 10:24:45' },
+    actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
+  CFG['homed-failed'] = { ...CFG.ready, logs: 'homed-failed', homed: { status: 'failed', nv: '0' },
+    foot: { tone: 'danger', title: '写入失败：原点初始化状态回读不一致', sub: '写入 未初始化（0）· PLC 回读 已初始化（1）· 新值已保留，可重试' },
+    actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
   CFG.running = { ...CFG.dirty, logs: 'running', modal: 'running' };
   CFG.offline = {
     conn: false,
@@ -1247,7 +1317,24 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   }
 
   function renderStatus(cfg) {
+    var hm = cfg.homed || {};
     $('statusList').innerHTML = cfg.status.map(function (t) {
+      if (t.w) {
+        var wst = hm.status || (cfg.conn ? 'normal' : 'off');
+        var chip = CHIP[wst];
+        var val = (hm.val !== undefined) ? hm.val : t.val;
+        var nv = (hm.nv !== undefined) ? hm.nv : (t.nv || '');
+        var isOff = wst === 'off';
+        var inHtml = isOff
+          ? '<input type="text" value="" placeholder="—" disabled aria-label="' + t.label + '">'
+          : '<input type="text" value="' + esc(nv) + '" aria-label="' + t.label + '">';
+        return '<div class="st-item writable ' + (isOff ? 'off' : wst) + '">' +
+          '<div class="sw-top"><div class="slabel">' + t.label + '<b>' + t.en + '</b></div>' +
+            '<div class="row-chip">' + ICON[chip.icon] + '<span>' + chip.text + '</span></div></div>' +
+          '<div class="sw-mid"><span class="sw-cur">' + val + '</span><span class="sw-arrow">→</span>' +
+            '<div class="newbox">' + inHtml + '</div></div>' +
+        '</div>';
+      }
       return '<div class="st-item ' + (t.on ? '' : 'off') + '">' +
         '<div class="s-ring"><i></i></div>' +
         '<div class="s-txt"><div class="slabel">' + t.label + '<b>' + t.en + '</b></div><div class="sval">' + t.val + '</div></div>' +
@@ -1398,12 +1485,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   var T_X = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>';
 
   /* ---------- 确认写入（680×420） ---------- */
-  function confirmModal() {
+  function confirmModal(kind) {
+    var homed = kind === 'homed';
     var body =
       '<div class="m-panel" style="top:104px;height:132px">' +
         '<div class="cf-h"><span>参数</span><span>当前值</span><span>写入值</span></div>' +
-        '<div class="cf-r"><span class="nm">加速度</span><span class="old">500.000</span><span class="new">800.000</span></div>' +
-        '<div class="cf-n">写入前已确认轴 1 停止；写入后逐项回读，显示值刷新后才算成功。</div>' +
+        (homed
+          ? '<div class="cf-r"><span class="nm">原点初始化状态</span><span class="old">已初始化</span><span class="new">未初始化</span></div>' +
+            '<div class="cf-n">写入值 0（R200.14 读改写）；写后回读 bit14，一致才算成功。</div>'
+          : '<div class="cf-r"><span class="nm">加速度</span><span class="old">500.000</span><span class="new">800.000</span></div>' +
+            '<div class="cf-n">写入前已确认轴 1 停止；写入后逐项回读，显示值刷新后才算成功。</div>') +
       '</div>' +
       metaRow(252, 28, [['来源<b>SOURCE</b>', '轴 1', ''], ['改动<b>CHANGES</b>', '1 项', ''], ['级别<b>LEVEL</b>', 'WARNING', 'tone']]);
     return shell({
@@ -1559,7 +1650,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     var rows = [
       ['连接状态', 'R200.15', '只读', '—'],
       ['使能准备好', 'R200.0', '只读', '—'],
-      ['原点初始化状态', 'R200.14', '只读', '—'],
+      ['原点初始化状态', 'R200.14', '读写', '写 0 / 1（读改写）'],
       ['零点位置偏移', 'R5000', '读写', '—'],
       ['加速度', 'R5300', '读写', '—'],
       ['减速度', 'R5400', '读写', '—'],
@@ -1639,7 +1730,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     var modal = CFG[state].modal;
     if (!modal) { ov.classList.remove('show'); host.innerHTML = ''; return; }
     var html = '';
-    if (modal === 'confirm') html = confirmModal();
+    if (modal === 'confirm') html = confirmModal('');
+    else if (modal === 'confirm-homed') html = confirmModal('homed');
     else if (modal === 'running') html = runningModal();
     else if (modal === 'restore') html = restoreModal();
     else if (modal.indexOf('net-') === 0) html = netModal(modal);
@@ -1657,7 +1749,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     current = state;
     var cfg = CFG[state];
     document.body.dataset.state = state;
-    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.0）· ' + state;
+    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.1）· ' + state;
     renderMenu(cfg);
     renderHeader(cfg, state);
     renderStatus(cfg);
