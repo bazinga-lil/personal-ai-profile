@@ -2,9 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.2）</title>
+<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.3）</title>
 <!--
-  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航）
+  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航；v5.3 左轨只保留 连接设置 / 网络设置，删除日志功能）
+  ------------------------------------------------------------------
+  v5.3（2026-12-30）：用户反馈「只保留这两个 删除日志功能」（附图为左轨「连接设置 F3 / 网络设置 F4」两个按键）→
+    ① 左轨导航只保留「连接设置 F3」「网络设置 F4」两个按键：删除 轴参数 / 运行日志 / 操作说明 / 重新读取 / 保存修改 / 放弃修改 / 日志目录 / 关于 8 个按键
+       （保存修改、放弃修改仍在底部操作栏；操作说明仍在 02 卡片；主页面即轴参数页）。
+    ② 删除日志功能：整块删除「05 运行日志」卡片（日志列表 / 类别筛选 / 查看全部 / 打开日志目录）、运行日志窗口 2 态（logview / logview-filter）、
+       连接设置底栏「查看运行日志」链接；日志数据与相关样式脚本一并删除；左轨不再有「运行日志」「日志目录」入口。
+    ③ 卡片重编号 01–05：01 设备状态 / 02 操作说明 / 03 运动参数 / 04 设备信息 / 05 连接与校验；
+       右列 05 连接与校验扩展为 518×640（top 92），在链路条 + 4 项指标下新增「读写与校验」4 条规则（写前检查 / 只写改动 / 写入方式 / 写后回读），填满原右列。
+    状态数：39 → 37（删 logview / logview-filter 2 态）。
   ------------------------------------------------------------------
   v5.2（2026-12-30）：用户反馈「初始化改为下拉框选，偏移值改成加减某个数」「删除英文显示，没有意义」「删除菜单栏，并入导航栏，合理分配按键」「重复显示」→
     ① 01 设备状态卡第 3 块（原点初始化状态）的「新值」由文本输入框改为下拉框：只列两个选项「未初始化 / 已初始化」（底层写 0 / 1），
@@ -29,26 +38,25 @@
     新增 4 态：homed-dirty（原点初始化 待写入）/ homed-confirm（确认写入 · 该行）/ homed-success（写 0 回读一致 · 已生效）/ homed-failed（写 0 回读仍为 1 · 失败，提示 PLC 程序可能再次置位）。
     连接设置「诊断」表：原点初始化状态 读写 → 「写 0 / 1（读改写）」。
   ------------------------------------------------------------------
-  改版依据：用户 2026-12-29 反馈 ——
+  改版依据：用户 2026-12-29 ~ 12-30 反馈 ——
     ① 上位机布局优化、重新设计 UI 布局；连接设置与本机网络设置分开；
-    ② 为什么没有日志显示，只有打开日志目录；
-    ③ 设置按键不要放到标题栏，放到菜单栏里；
+    ② 为什么没有日志显示，只有打开日志目录（v5.0 曾加日志；v5.3 用户改为「删除日志功能」，已整体删除）；
+    ③ 设置按键不要放到标题栏，放到菜单栏里 → v5.2 删除菜单栏并入左轨导航 → v5.3 左轨只保留 连接设置 / 网络设置；
     ④ 对照着 LG 上位机来做，要高级感、科技感，全部重新设计。
   设计基准：以 LG_Production_System 的 StudioTheme 视觉体系为准（不另起风格、不混搭）：
-    · 左轨 84px 导航（品牌标 + 10 个导航按键带快捷键小字 + 底部 系统 · 正常 / 版本）
+    · 左轨 84px 导航（品牌标 + 2 个导航按键 连接设置 F3 / 网络设置 F4 + 底部 系统正常 / 版本）
     · 页头 68px：24px 大标题 + 青色短规线；右侧状态胶囊 + 时钟 + 窗口按钮（v5.2 起全中文，无英文眉标 / 遥测 chips）
-    · 无菜单栏（v5.2 删除，全部功能并入左轨导航）
+    · 无菜单栏（v5.2 删除，功能并入左轨；v5.3 左轨只留连接设置 / 网络设置）
     · 网格底 + 深空青令牌 + 单强调色 #3AE0CF + 琥珀 / 绿 / 红语义色
     · 卡片：青色竖条 + 中文标题 + 右上编号与范围（01 / 03 等）；凹槽读数、编号方片、等宽数字
     · 提示窗：左侧 4px 色带 + 状态环 + 中文级别/名称 + 标题 + 副标 + 带刻度的标尺 + 角标面板 + 来源/时间/级别元信息 + kbd 提示 + 色调节按钮
   布局（1514×860）：
     左轨 84 | 页头 68（0–68）| 工作区 92–732 | 操作栏 54（746–800）| 页脚微标 812–828
-    三栏：A 312（设备状态 372 + 操作说明 246）| B 524（运动参数 426 + 设备信息 192）| C 518（运行日志 398 + 连接与校验 220）
+    三栏：A 312（01 设备状态 372 + 02 操作说明 246）| B 524（03 运动参数 426 + 04 设备信息 192）| C 518（05 连接与校验 640）
   核心变化：
-    · 布局按 LG 左轨 + 三栏控制台重排；v5.2 起删除菜单栏：设置入口、文件操作、视图开关都在左轨导航按键里
+    · 布局按 LG 左轨 + 三栏控制台重排；v5.2 删除菜单栏，v5.3 左轨只保留 连接设置 / 网络设置 两个按键
     · 连接设置（700 宽独立弹窗，仅 PLC 连接参数 + 诊断单表）与 网络设置（820 宽独立弹窗）彻底分开
-    · 主界面右侧常驻「运行日志」卡片（10 行：时间 / 类别 / 内容 + 类别 chips + 查看全部 › + 打开日志目录）；
-      「查看全部」打开 960×660 运行日志窗口（带数量筛选、暂停滚动、清空显示、自动滚动、打开日志目录）
+    · v5.3 删除日志功能：无运行日志卡片、无运行日志窗口、无日志目录入口；原右列位置改由 05 连接与校验整高卡承担
     · 弹窗全部为 LG 提示窗风格：左侧色带仪表栏 + 状态环 + 中文标题 + 刻度标尺 + 角标面板 + 元数据 + kbd 键位 + 单调按钮
   调研（去其糟粕取其精华）：
     · LG_Production_System 主窗体 / 参数设置 / 提示窗 视觉稿（本次直接对照的母版）：
@@ -88,7 +96,7 @@
     · https://docs.tia.siemens.cloud/r/en-us/v20/creating-screens-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/display-and-operating-elements-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/objects-basic-panels-panels-comfort-panels-rt-advanced-rt-professional/alarm-view-rt-professional
     · https://product-help.schneider-electric.com/Machine%20Expert/V2.2/en/SoMProg/SoMProg/D-SE-0083391.html
     · https://vp0.com/blogs/terminal-log-auto-scroll-ui-swiftui
-  状态参数（?state=，键盘 ← / → 循环，共 39 态）：
+  状态参数（?state=，键盘 ← / → 循环，共 37 态）：
     主界面与弹窗 24：ready notready dirty confirm success unsynced failed running offline nonic unplugged nic-disabled
               apipa conflict readfail ipmismatch resumed restore
               homed-dirty homed-confirm homed-success homed-failed（v5.1 原点初始化状态写入 4 态）
@@ -96,9 +104,8 @@
     本机网络设置 10：net-setup net-multi net-error net-warning net-nonadmin net-applying net-success net-failed
               net-unreachable net-conflict
     连接设置 3：conn conn-error conn-diag
-    运行日志 2：logview logview-filter
-    （v5.2 删除菜单 2 态：menu-set menu-view）
-  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.2 执行。
+    （v5.2 删除菜单 2 态：menu-set menu-view；v5.3 删除运行日志 2 态：logview logview-filter）
+  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.3 执行。
 -->
 <style>
 :root{
@@ -232,8 +239,7 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .a2{left:108px;top:486px;width:312px;height:246px;}
 .b1{left:434px;top:92px;width:524px;height:426px;}
 .b2{left:434px;top:540px;width:524px;height:192px;}
-.c1{left:972px;top:92px;width:518px;height:398px;}
-.c2{left:972px;top:512px;width:518px;height:220px;}
+.c1{left:972px;top:92px;width:518px;height:640px;}
 
 /* ============ 设备状态卡 ============ */
 .st-list{position:absolute;left:20px;top:66px;width:272px;display:flex;flex-direction:column;gap:10px;}
@@ -407,33 +413,6 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .b2 .cur .cv{font-size:18px;letter-spacing:.5px;}
 .b2 .newbox input{font-size:18px;letter-spacing:.5px;}
 
-/* ============ 运行日志卡 ============ */
-.log-tools{position:absolute;left:20px;right:20px;top:62px;height:24px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
-.lf{height:22px;padding:0 8px;border-radius:11px;border:1px solid #1B2B35;background:#0A1117;
-  font-size:12px;color:var(--text3);display:inline-flex;align-items:center;}
-.lf.on{border-color:rgba(58,224,207,.34);background:rgba(58,224,207,.09);color:#C9FCF4;font-weight:600;}
-.log-sp{flex:1;}
-.lg-act{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#8FE3D8;white-space:nowrap;}
-.lg-act svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
-.log-list{position:absolute;left:20px;right:20px;top:92px;display:flex;flex-direction:column;}
-.log-row{display:grid;grid-template-columns:84px 34px 1fr;align-items:center;column-gap:8px;height:26px;padding:0 2px;white-space:nowrap;}
-.log-row + .log-row{border-top:1px solid rgba(20,31,40,.55);}
-.lg-time{font-family:var(--mono);font-size:10.5px;letter-spacing:.1px;color:#5A7180;}
-.lg-tag{width:34px;height:18px;border-radius:4px;border:1px solid #22323D;background:#0C151C;
-  font-size:12px;line-height:16px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.1px;color:#93A6B4;}
-.lg-tag.comm{color:#8FB8C8;}
-.lg-tag.rd{color:#9BC8B4;}
-.lg-tag.wr{color:#8FE3D8;border-color:rgba(58,224,207,.24);background:rgba(58,224,207,.05);}
-.lg-tag.warn{color:#FBE2AE;border-color:rgba(245,181,76,.40);background:rgba(245,181,76,.08);}
-.lg-tag.err{color:#FFD1D1;border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);}
-.lg-msg{font-size:12px;line-height:18px;letter-spacing:.1px;color:#B7C7D3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.log-row.warn .lg-msg{color:#FBE2AE;}
-.log-row.err .lg-msg{color:#F5B8B8;}
-.log-meta{position:absolute;left:20px;right:20px;top:360px;height:16px;display:flex;justify-content:space-between;align-items:center;
-  font-size:12px;color:#4F6270;white-space:nowrap;}
-.log-meta .live{display:inline-flex;align-items:center;gap:5px;color:#B7F7CC;font-weight:600;}
-.log-meta .live i{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 6px rgba(74,222,128,.6);}
-
 /* ============ 连接与校验卡 ============ */
 .lk-strip{position:absolute;left:20px;right:20px;top:66px;height:54px;display:flex;align-items:center;gap:8px;}
 .lk-node{flex:1;min-width:0;height:54px;border-radius:8px;border:1px solid var(--hairline);
@@ -458,7 +437,20 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .lk-m .ml b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:4px;}
 .lk-m .mv{margin-top:4px;font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.4px;line-height:22px;color:#DCEAF2;white-space:nowrap;}
 .lk-m .mv .u{margin-left:3px;font-family:var(--num);font-size:10px;font-weight:400;color:var(--text3);}
-.lk-meta{position:absolute;left:20px;right:20px;top:190px;height:16px;display:flex;justify-content:space-between;align-items:center;
+.lk-divider{position:absolute;left:20px;right:20px;top:200px;height:1px;background:var(--hairline-soft);}
+.lk-sec{position:absolute;left:20px;right:20px;top:214px;height:18px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;}
+.lk-sec .t{font-size:13px;font-weight:600;letter-spacing:.3px;color:#AFC3D2;}
+.lk-sec .d{font-size:12px;letter-spacing:.2px;color:#4F6270;}
+.lk-checks{position:absolute;left:20px;right:20px;top:244px;display:flex;flex-direction:column;gap:10px;}
+.lk-check{height:76px;border-radius:8px;border:1px solid var(--hairline);
+  background:linear-gradient(180deg,#0A1219 0%,#081016 100%);display:flex;align-items:center;gap:12px;padding:0 14px;overflow:hidden;}
+.lk-check .n{flex:none;width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.2px;color:#8FE3D8;
+  border:1px solid rgba(58,224,207,.28);background:rgba(58,224,207,.06);}
+.lk-check .ck-txt{min-width:0;}
+.lk-check .ck-t{font-size:13px;font-weight:600;letter-spacing:.3px;line-height:18px;color:#D6E4EE;white-space:nowrap;}
+.lk-check .ck-d{margin-top:4px;font-size:12px;line-height:17px;color:var(--text3);white-space:nowrap;}
+.lk-meta{position:absolute;left:20px;right:20px;top:610px;height:16px;display:flex;justify-content:space-between;align-items:center;
   font-family:var(--mono);font-size:12px;letter-spacing:.2px;color:#5C7382;white-space:nowrap;}
 
 /* ============ 操作栏 + 页脚 ============ */
@@ -696,27 +688,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
 .dt-row .rw.hot{color:#8FE3D8;}
 .dt-row .rel{color:var(--text3);}
 
-/* 运行日志窗口（960×660） */
-.lv-tools{position:absolute;left:28px;right:26px;top:102px;height:30px;display:flex;align-items:center;}
-.lv-filters{display:flex;gap:6px;}
-.lv-f{height:26px;padding:0 10px;border:1px solid #1B2B35;border-radius:13px;background:#0A1117;
-  font-size:12px;color:var(--text3);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
-.lv-f b{font-family:var(--num);font-size:12px;font-weight:600;color:#7C93A2;letter-spacing:.2px;}
-.lv-f.on{border-color:rgba(58,224,207,.38);background:rgba(58,224,207,.09);color:#C9FCF4;font-weight:600;}
-.lv-f.on b{color:#8FE3D8;}
-.lv-acts{margin-left:auto;display:flex;align-items:center;gap:16px;}
-.lv-list{position:absolute;left:28px;right:26px;top:142px;height:404px;border:1px solid var(--hairline);border-radius:10px;
-  background:rgba(6,11,16,.72);padding:6px 12px;overflow:hidden;}
-.lv-head,.lv-row{display:grid;grid-template-columns:94px 36px 1fr;align-items:center;column-gap:10px;padding:0 6px;white-space:nowrap;}
-.lv-head{height:26px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--hairline-soft);}
-.lv-row{height:24px;font-size:12px;color:#B7C7D3;}
-.lv-row.warn .lg-msg{color:#FBE2AE;}
-.lv-row.err .lg-msg{color:#F5B8B8;}
-.lv-status{position:absolute;left:32px;right:30px;top:556px;height:18px;display:flex;align-items:center;justify-content:space-between;
-  font-size:12px;color:var(--text3);white-space:nowrap;}
-.lv-live{display:inline-flex;align-items:center;gap:6px;color:#B7F7CC;font-weight:600;}
-.lv-live i{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 7px rgba(74,222,128,.6);}
-
 /* 审计隐藏 */
 #__audit{display:none;}
 </style>
@@ -742,44 +713,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
       <line x1="31" y1="18" x2="34" y2="18" stroke="#3AE0CF" stroke-width="1.2" opacity=".55"/>
     </svg>
     <div class="nav-wrap">
-      <div class="nav-item selected">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <line x1="2" y1="5" x2="18" y2="5"/><circle cx="7.5" cy="5" r="2"/>
-          <line x1="2" y1="10" x2="18" y2="10"/><circle cx="13" cy="10" r="2"/>
-          <line x1="2" y1="15" x2="18" y2="15"/><circle cx="6" cy="15" r="2"/>
-        </svg>
-        <div class="lbl">轴参数</div><div class="key">Ctrl+1</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <path d="M5 2.5h8l3 3v12H5z"/><line x1="7.5" y1="9" x2="13.5" y2="9"/><line x1="7.5" y1="12" x2="13.5" y2="12"/>
-        </svg>
-        <div class="lbl">运行日志</div><div class="key">Ctrl+2</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <circle cx="10" cy="10" r="7.5"/><path d="M7.9 8.1a2.2 2.2 0 1 1 3.3 1.9c-.6.4-.9.9-.9 1.6"/><circle cx="10" cy="14" r=".6" fill="currentColor"/>
-        </svg>
-        <div class="lbl">操作说明</div><div class="key">F1</div>
-      </div>
-      <div class="nav-item" id="navReread">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <path d="M16 6a7 7 0 1 0 1.4 6.2"/><polyline points="16,2.8 16,6 12.8,6"/>
-        </svg>
-        <div class="lbl">重新读取</div><div class="key">F5</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <path d="M4 3.5h9l3 3v10H4z"/><path d="m7 10 2 2 4-4"/>
-        </svg>
-        <div class="lbl">保存修改</div><div class="key">Ctrl+S</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <path d="M5 4v5h5"/><path d="M5 9a6.5 6.5 0 1 1 2 4.6"/>
-        </svg>
-        <div class="lbl">放弃修改</div><div class="key">Ctrl+Z</div>
-      </div>
       <div class="nav-item">
         <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
           <path d="M7 3v4M13 3v4"/><path d="M5 7h10v2a5 5 0 0 1-10 0z"/><path d="M10 14v3"/>
@@ -791,18 +724,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
           <circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15"/><path d="M10 2.5a12 12 0 0 1 0 15"/><path d="M10 2.5a12 12 0 0 0 0 15"/>
         </svg>
         <div class="lbl">网络设置</div><div class="key">F4</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h4l1.5 1.5h6.5A1.5 1.5 0 0 1 17.5 7.5V14a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 14z"/>
-        </svg>
-        <div class="lbl">日志目录</div><div class="key">Ctrl+O</div>
-      </div>
-      <div class="nav-item">
-        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
-          <circle cx="10" cy="10" r="7.5"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r=".6" fill="currentColor"/>
-        </svg>
-        <div class="lbl">关于</div>
       </div>
     </div>
     <div class="rail-foot"></div>
@@ -878,34 +799,24 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     <div class="rows" id="deviceRows"></div>
   </section>
 
-  <!-- ================= 运行日志（05） ================= -->
+  <!-- ================= 连接与校验（05） ================= -->
   <section class="card c1">
     <div class="card-edge"></div>
     <div class="card-head"><span class="bar"></span>
-      <div class="ch-txt"><div class="ctitle">运行日志</div></div>
-      <div class="ch-right"><b>05</b><span>实时</span></div>
-    </div>
-    <div class="hairline"></div>
-    <div class="log-tools">
-      <span class="lf on">全部</span><span class="lf">通讯</span><span class="lf">读写</span><span class="lf">警告</span><span class="lf">错误</span>
-      <span class="log-sp"></span>
-      <span class="lg-act">查看全部 ›</span>
-      <span class="lg-act"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>打开日志目录</span>
-    </div>
-    <div class="log-list" id="logList"></div>
-    <div class="log-meta"><span id="logMetaText">本次运行 128 条 · 最新 10 条</span><span class="live"><i></i>自动刷新</span></div>
-  </section>
-
-  <!-- ================= 连接与校验（06） ================= -->
-  <section class="card c2">
-    <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span>
       <div class="ch-txt"><div class="ctitle">连接与校验</div></div>
-      <div class="ch-right"><b>06</b><span>链路</span></div>
+      <div class="ch-right"><b>05</b><span>链路</span></div>
     </div>
     <div class="hairline"></div>
     <div class="lk-strip ok" id="linkStrip"></div>
     <div class="lk-metrics" id="linkMetrics"></div>
+    <div class="lk-divider"></div>
+    <div class="lk-sec"><span class="t">读写与校验</span><span class="d">保存前检查 · 写入后回读</span></div>
+    <div class="lk-checks">
+      <div class="lk-check"><span class="n">01</span><div class="ck-txt"><div class="ck-t">写前检查</div><div class="ck-d">轴 1 运行中拒绝写入，未下发任何参数</div></div></div>
+      <div class="lk-check"><span class="n">02</span><div class="ck-txt"><div class="ck-t">只写改动</div><div class="ck-d">只下发待写入项，未修改的参数不会写入</div></div></div>
+      <div class="lk-check"><span class="n">03</span><div class="ck-txt"><div class="ck-t">写入方式</div><div class="ck-d">数值项直接写入；原点初始化状态读改写，不覆盖同一状态字的其它状态</div></div></div>
+      <div class="lk-check"><span class="n">04</span><div class="ck-txt"><div class="ck-t">写后回读</div><div class="ck-d">逐项回读一致才算成功；名称与版本号同时核对保存区与显示区</div></div></div>
+    </div>
     <div class="lk-meta"><span>MODBUS TCP · 10 项参数</span><span>写后逐项回读</span></div>
   </section>
 
@@ -930,7 +841,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   'use strict';
   var STATES = ['ready','notready','dirty','confirm','success','unsynced','failed','homed-dirty','homed-confirm','homed-success','homed-failed','offset-dirty','offset-success','running','offline','nonic','unplugged','nic-disabled','apipa','conflict','readfail','ipmismatch','resumed','restore',
     'net-setup','net-multi','net-error','net-warning','net-nonadmin','net-applying','net-success','net-failed','net-unreachable','net-conflict',
-    'conn','conn-error','conn-diag','logview','logview-filter'];
+    'conn','conn-error','conn-diag'];
 
   var ICON = {
     sync: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
@@ -941,8 +852,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     minus: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
     warn: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9.5v4.5"/><path d="M12 17.2v.3"/></svg>',
     arrow: '<svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>',
-    folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
     restore: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg>',
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>'
   };
@@ -980,255 +889,51 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     { label: '原点初始化状态', val: '已初始化', tag: '完成', on: true, w: true, nv: '1' }
   ];
 
-  /* ================= 运行日志数据（主界面取最新 10 条，日志窗口取最新 15 条） ================= */
-  var P_CONN = [
-    ['10:24:18.905', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
-    ['10:24:19.012', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
-    ['10:24:19.218', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
-    ['10:24:19.420', '通讯', 'comm', 'TCP 连接建立 · 握手 12 ms'],
-    ['10:24:19.602', '读取', 'rd',   '读取状态字（只读）· 1 个请求 / 16 ms'],
-    ['10:24:19.618', '界面', 'ui',   '状态轮询启动 · 500 ms'],
-    ['10:24:31.844', '通讯', 'comm', '重新读取：连接 192.168.10.10:502 成功 · 42 ms'],
-    ['10:24:31.902', '界面', 'ui',   '开始读取 10 项参数']
-  ];
-  var LOG = {};
-  LOG.ready = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
-    ['10:24:37.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
-  ]);
-  LOG.dirty = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
-    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
-    ['10:24:40.513', '界面', 'ui',   '未下发给 PLC，点「保存修改」后写入']
-  ]);
-  LOG.running = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
-    ['10:24:45.107', '界面', 'ui',   '确认写入：加速度 800.000'],
-    ['10:24:45.142', '警告', 'warn', '轴 1 正在运行，拒绝写入 · 本次未下发任何参数']
-  ]);
-  LOG.success = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
-    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 800.000 · 一致'],
-    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致'],
-    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
-  ]);
-  LOG.unsynced = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 设备名称 DH1200 → DH1200-2（待保存 1 项）'],
-    ['10:24:45.233', '写入', 'wr',   '设备名称 ← DH1200-2（R5100，保存区）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 保存区设备名称 = DH1200-2 · 显示仍为 DH1200'],
-    ['10:24:45.271', '界面', 'ui',   '已写入保存区，重启 PLC 后生效'],
-    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms']
-  ]);
-  LOG.failed = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
-    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 500.000 · 不一致'],
-    ['10:24:45.271', '错误', 'err',  '写入失败：加速度回读不一致（写入 800.000 / 回读 500.000）'],
-    ['10:24:45.272', '界面', 'ui',   '新值已保留在输入框，可重新保存']
-  ]);
-  LOG['homed-dirty'] = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
-    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
-    ['10:24:40.513', '界面', 'ui',   '未下发给 PLC，点「保存修改」后写入']
-  ]);
-  LOG['homed-success'] = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
-    ['10:24:45.107', '界面', 'ui',   '确认写入：原点初始化状态 → 未初始化（写 0）'],
-    ['10:24:45.233', '写入', 'wr',   '原点初始化状态 ← 0（R200.14 读改写，写后回读 bit14）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 原点初始化状态 = 未初始化（0）· 一致'],
-    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致']
-  ]);
-  LOG['homed-failed'] = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:40.512', '界面', 'ui',   '修改 原点初始化状态 已初始化 → 未初始化（待保存 1 项）'],
-    ['10:24:45.107', '界面', 'ui',   '确认写入：原点初始化状态 → 未初始化（写 0）'],
-    ['10:24:45.233', '写入', 'wr',   '原点初始化状态 ← 0（R200.14 读改写，写后回读 bit14）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 原点初始化状态 = 已初始化（1）· 不一致'],
-    ['10:24:45.271', '错误', 'err',  '写入失败：原点初始化状态回读不一致（写入 0 / 回读 1）'],
-    ['10:24:45.272', '界面', 'ui',   '新值已保留在输入框，可重新保存']
-  ]);
-  LOG['offset-dirty'] = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:32.190', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
-    ['10:24:41.602', '界面', 'ui',   '调整 零点位置偏移：＋0.500 → 新值 0.500（待保存 1 项）'],
-    ['10:24:41.603', '界面', 'ui',   '未下发给 PLC，点「保存修改」后写入']
-  ]);
-  LOG['offset-success'] = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:41.602', '界面', 'ui',   '调整 零点位置偏移：＋0.500 → 新值 0.500（待保存 1 项）'],
-    ['10:24:45.107', '界面', 'ui',   '确认写入：零点位置偏移 → 0.500'],
-    ['10:24:45.233', '写入', 'wr',   '零点位置偏移 ← 0.500（R5000）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 零点位置偏移 = 0.500 · 一致'],
-    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致']
-  ]);
-  LOG.notready = P_CONN.concat([
-    ['10:24:32.186', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:32.190', '警告', 'warn', '轴 1 使能未准备好，当前仅可查看参数'],
-    ['10:24:32.191', '界面', 'ui',   '已加载轴 1 的 10 项参数']
-  ]);
-  LOG.resumed = P_CONN.concat([
-    ['10:24:26.755', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:26.760', '界面', 'ui',   '上次为连接 PLC 修改过本机 IP（192.168.10.100）'],
-    ['10:24:26.761', '界面', 'ui',   '仍可恢复原网络设置']
-  ]);
-
-  var P_OFF = [
-    ['14:05:06.120', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
-    ['14:05:06.240', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
-    ['14:05:06.410', '界面', 'ui',   '检查本机有线网卡与网段']
-  ];
-  LOG.offline = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
-    ['14:05:10.126', '通讯', 'comm', '连接 192.168.10.10:502 失败：连接超时（1000 ms）'],
-    ['14:05:10.127', '警告', 'warn', '无法连接 PLC，状态轮询暂停'],
-    ['14:05:10.128', '界面', 'ui',   '请检查 PLC 是否上电、网线与 PLC 的 IP 是否正确'],
-    ['14:05:15.100', '通讯', 'comm', '重试连接 192.168.10.10:502：超时（1000 ms）'],
-    ['14:05:20.110', '通讯', 'comm', '重试连接 192.168.10.10:502：超时（1000 ms）'],
-    ['14:05:20.111', '界面', 'ui',   '自动重试已暂停，等待用户处理']
-  ]);
-  LOG.ipmismatch = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.1.36/24'],
-    ['14:05:09.124', '警告', 'warn', '本机 192.168.1.36 不在 PLC 网段 192.168.10.x'],
-    ['14:05:09.125', '界面', 'ui',   '未发起连接 · 请设置本机 IP 或修改 PLC 地址'],
-    ['14:05:09.126', '通讯', 'comm', '等待网络设置生效'],
-    ['14:05:12.204', '界面', 'ui',   '入口：左侧导航「网络设置」'],
-    ['14:05:12.205', '界面', 'ui',   '建议本机设为 192.168.10.100 / 24'],
-    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
-  ]);
-  LOG.apipa = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 未获取到有效 IP'],
-    ['14:05:09.121', '警告', 'warn', '本机未获取到有效 IP，不在 PLC 网段 192.168.10.x'],
-    ['14:05:09.122', '界面', 'ui',   '请设置本机 IP（建议 192.168.10.100–199）'],
-    ['14:05:09.123', '通讯', 'comm', '等待网络设置生效'],
-    ['14:05:12.204', '界面', 'ui',   '入口：左侧导航「网络设置」'],
-    ['14:05:12.205', '界面', 'ui',   '当前未检测到 DHCP 分配的地址'],
-    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
-  ]);
-  LOG.conflict = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
-    ['14:05:09.124', '警告', 'warn', '本机地址 192.168.10.100 与网络内设备冲突'],
-    ['14:05:09.125', '界面', 'ui',   '请重新设置本机 IP（建议 192.168.10.101–199）'],
-    ['14:05:09.126', '通讯', 'comm', '等待网络设置生效'],
-    ['14:05:12.204', '界面', 'ui',   '入口：左侧导航「网络设置」'],
-    ['14:05:12.205', '警告', 'warn', '冲突地址：192.168.10.100 · 已暂停连接'],
-    ['14:05:12.206', '通讯', 'comm', '本机网络未变化']
-  ]);
-  LOG.nonic = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '未检测到已连接的有线网卡'],
-    ['14:05:09.121', '警告', 'warn', '无可用网卡，无法连接 PLC 192.168.10.10'],
-    ['14:05:09.122', '界面', 'ui',   '请用网线连接电脑与 PLC，或插入 USB 转网口'],
-    ['14:05:09.123', '界面', 'ui',   '点「重新检测」后再试'],
-    ['14:05:12.204', '通讯', 'comm', '枚举网络适配器 · 0 个可用'],
-    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
-    ['14:05:12.206', '通讯', 'comm', '未发起连接']
-  ]);
-  LOG.unplugged = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 网线未连接'],
-    ['14:05:09.121', '警告', 'warn', '以太网未连接或 PLC 未上电'],
-    ['14:05:09.122', '界面', 'ui',   '请检查网线与 PLC 电源'],
-    ['14:05:09.123', '界面', 'ui',   '插好后点「重新检测」'],
-    ['14:05:12.204', '通讯', 'comm', '链路状态：断开'],
-    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
-    ['14:05:12.206', '通讯', 'comm', '未发起连接']
-  ]);
-  LOG['nic-disabled'] = P_OFF.concat([
-    ['14:05:09.120', '通讯', 'comm', '检测本机有线网卡：以太网 · 已禁用'],
-    ['14:05:09.121', '警告', 'warn', '有线网卡已禁用，无法连接 PLC 192.168.10.10'],
-    ['14:05:09.122', '界面', 'ui',   '请在网络连接中启用有线网卡'],
-    ['14:05:09.123', '界面', 'ui',   '或点「打开网络连接」手动启用'],
-    ['14:05:12.204', '通讯', 'comm', '枚举网络适配器 · 1 个已禁用'],
-    ['14:05:12.205', '界面', 'ui',   '等待用户处理'],
-    ['14:05:12.206', '通讯', 'comm', '未发起连接']
-  ]);
-  LOG.readfail = P_CONN.concat([
-    ['10:24:32.041', '通讯', 'comm', '连接 192.168.10.10:502 成功 · 42 ms'],
-    ['10:24:32.186', '读取', 'rd',   '开始读取 10 项参数'],
-    ['10:24:32.402', '读取', 'rd',   '读取 加速度 失败：响应超时'],
-    ['10:24:32.403', '读取', 'rd',   '重试读取 加速度：响应超时'],
-    ['10:24:32.404', '错误', 'err',  '读取失败：加速度 · PLC 无响应'],
-    ['10:24:32.405', '界面', 'ui',   '请点「重新连接」再试']
-  ]);
-
-  var LOG_FULL = [
-    ['10:24:18.905', '界面', 'ui',   '启动 PLC参数设置 v1.0.0'],
-    ['10:24:19.012', '通讯', 'comm', '加载连接配置 192.168.10.10:502 · 从站 1'],
-    ['10:24:19.218', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.1.36/24'],
-    ['10:24:19.219', '警告', 'warn', '本机 192.168.1.36 不在 PLC 网段 192.168.10.x'],
-    ['10:24:19.220', '界面', 'ui',   '未发起连接 · 请设置本机 IP 或修改 PLC 地址'],
-    ['10:24:23.204', '界面', 'ui',   '打开本机网络设置'],
-    ['10:24:24.118', '界面', 'ui',   '设置本机 IP：192.168.10.100 / 255.255.255.0（以太网）'],
-    ['10:24:26.402', '通讯', 'comm', '本机 IP 已生效，重新检测网络'],
-    ['10:24:26.540', '通讯', 'comm', '检测本机有线网卡：以太网 · 192.168.10.100/24'],
-    ['10:24:26.610', '通讯', 'comm', '连接 192.168.10.10:502（从站 1）成功 · 42 ms'],
-    ['10:24:26.755', '读取', 'rd',   '读取 10 项成功 · 4 个请求 / 38 ms'],
-    ['10:24:26.760', '界面', 'ui',   '已加载轴 1 的 10 项参数，全部与 PLC 一致'],
-    ['10:24:40.512', '界面', 'ui',   '修改 加速度 500.000 → 800.000（待保存 1 项）'],
-    ['10:24:45.107', '界面', 'ui',   '确认写入：加速度 800.000'],
-    ['10:24:45.233', '写入', 'wr',   '加速度 ← 800.000（R5300）'],
-    ['10:24:45.268', '读取', 'rd',   '回读 加速度 = 800.000 · 一致'],
-    ['10:24:45.271', '界面', 'ui',   '写入成功，已回读核对一致'],
-    ['10:24:52.004', '通讯', 'comm', '状态轮询正常 · 500 ms'],
-    ['10:24:56.402', '写入', 'wr',   '设备名称 ← DH1200-2（R5100，保存区）'],
-    ['10:24:56.455', '读取', 'rd',   '回读 保存区设备名称 = DH1200-2 · 显示仍为 DH1200'],
-    ['10:24:56.460', '警告', 'warn', '设备名称已写入保存区，重启 PLC 后生效']
-  ];
-
   var CFG = {};
   CFG.ready = {
     conn: true,
-    logs: 'ready',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'ok' },
     status: ST_ON,
     rows: {},
     foot: { tone: 'ok', title: '全部参数与 PLC 一致', sub: '10 项已读取 · 上次读取 10:24:31' },
     actions: { discard: { dis: true }, primary: { text: '保存修改', cls: 'disabled' } }
   };
-  CFG.dirty = { ...CFG.ready, logs: 'dirty', rows: { acc: { status: 'dirty', nv: '800.000' } },
+  CFG.dirty = { ...CFG.ready, rows: { acc: { status: 'dirty', nv: '800.000' } },
     foot: { tone: 'warn', title: '1 项已修改，尚未写入', sub: '加速度 500.000 → 800.000' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
   CFG.confirm = { ...CFG.dirty, modal: 'confirm' };
-  CFG.success = { ...CFG.ready, logs: 'success', rows: { acc: { status: 'success', cur: '800.000', nv: '800.000' } },
+  CFG.success = { ...CFG.ready, rows: { acc: { status: 'success', cur: '800.000', nv: '800.000' } },
     foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '加速度 800.000 已生效 · 上次回读 10:24:45' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG.unsynced = { ...CFG.ready, logs: 'unsynced',
+  CFG.unsynced = { ...CFG.ready,
     rows: { name: { status: 'unsynced', cur: 'DH1200', nv: 'DH1200-2', sub: '保存区已写入' } },
     foot: { tone: 'warn', title: '已写入保存区，重启 PLC 后生效', sub: '设备名称 已写入 DH1200-2 · 当前显示仍为 DH1200' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG.failed = { ...CFG.ready, logs: 'failed',
+  CFG.failed = { ...CFG.ready,
     rows: { acc: { status: 'failed', cur: '500.000', nv: '800.000', sub: '回读 500.000' } },
     foot: { tone: 'danger', title: '写入失败：加速度回读不一致', sub: '写入 800.000 · PLC 回读 500.000 · 新值已保留，可重试' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
-  CFG['homed-dirty'] = { ...CFG.ready, logs: 'homed-dirty', homed: { status: 'dirty', nv: '0' },
+  CFG['homed-dirty'] = { ...CFG.ready, homed: { status: 'dirty', nv: '0' },
     foot: { tone: 'warn', title: '1 项已修改，尚未写入', sub: '原点初始化状态 已初始化 → 未初始化' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
   CFG['homed-confirm'] = { ...CFG['homed-dirty'], modal: 'confirm-homed' };
-  CFG['homed-success'] = { ...CFG.ready, logs: 'homed-success', homed: { status: 'success', val: '未初始化', nv: '0' },
+  CFG['homed-success'] = { ...CFG.ready, homed: { status: 'success', val: '未初始化', nv: '0' },
     foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '原点初始化状态 未初始化 已生效 · 上次回读 10:24:45' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG['homed-failed'] = { ...CFG.ready, logs: 'homed-failed', homed: { status: 'failed', nv: '0' },
+  CFG['homed-failed'] = { ...CFG.ready, homed: { status: 'failed', nv: '0' },
     foot: { tone: 'danger', title: '写入失败：原点初始化状态回读不一致', sub: '写入 未初始化（0）· PLC 回读 已初始化（1）· 新值已保留，可重试' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
-  CFG['offset-dirty'] = { ...CFG.ready, logs: 'offset-dirty',
+  CFG['offset-dirty'] = { ...CFG.ready,
     rows: { home: { status: 'dirty', adj: '0.500', nv: '0.500' } },
     foot: { tone: 'warn', title: '1 项已修改，尚未写入', sub: '零点位置偏移 0.000 ＋0.500 → 0.500' },
     actions: { discard: { dis: false }, primary: { text: '保存修改（1 项）', cls: '' } } };
-  CFG['offset-success'] = { ...CFG.ready, logs: 'offset-success',
+  CFG['offset-success'] = { ...CFG.ready,
     rows: { home: { status: 'success', cur: '0.500', nv: '0.500' } },
     foot: { tone: 'success', title: '写入成功，已回读核对一致', sub: '零点位置偏移 0.500 已生效 · 上次回读 10:24:45' },
     actions: { discard: { dis: true }, primary: { text: '已保存', cls: 'success' } } };
-  CFG.running = { ...CFG.dirty, logs: 'running', modal: 'running' };
+  CFG.running = { ...CFG.dirty, modal: 'running' };
   CFG.offline = {
     conn: false,
-    logs: 'offline',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'off', title: '无法连接 192.168.10.10:502', sub: '请检查 PLC 是否上电、网线、PLC 的 IP 是否正确' },
@@ -1236,7 +941,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.ipmismatch = {
     conn: false,
-    logs: 'ipmismatch',
     link: { local: '192.168.1.36', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机 IP 不在 PLC 网段', sub: '本机 192.168.1.36 · PLC 192.168.10.10（需 192.168.10.x）' },
@@ -1244,7 +948,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.nonic = {
     conn: false,
-    logs: 'nonic',
     link: { local: '无有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '未检测到有线网卡', sub: '请用网线连接电脑与 PLC，或插入 USB 转网口后点「重新检测」' },
@@ -1252,7 +955,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.unplugged = {
     conn: false,
-    logs: 'unplugged',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '网线未插好或 PLC 未上电', sub: '以太网 未连接 · 插好网线后再点「重新检测」' },
@@ -1260,7 +962,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG['nic-disabled'] = {
     conn: false,
-    logs: 'nic-disabled',
     link: { local: '无有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '有线网卡已禁用', sub: '请在网络连接中启用有线网卡，或点「打开网络连接」手动启用' },
@@ -1268,7 +969,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.apipa = {
     conn: false,
-    logs: 'apipa',
     link: { local: '未获取到有效 IP', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机 IP 不在 PLC 网段', sub: '本机未获取到有效 IP · PLC 192.168.10.10（需 192.168.10.x）' },
@@ -1276,7 +976,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.conflict = {
     conn: false,
-    logs: 'conflict',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'warn' },
     status: ST_OFF, rows: {},
     foot: { tone: 'warn', title: '本机地址 192.168.10.100 与网络内设备冲突', sub: '请重新设置本机 IP（建议 192.168.10.101–199）' },
@@ -1284,15 +983,14 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   };
   CFG.readfail = {
     conn: false,
-    logs: 'readfail',
     link: { local: '192.168.10.100', plc: '192.168.10.10', mode: 'off' },
     status: ST_OFF, rows: {},
     foot: { tone: 'danger', title: '读取失败：加速度', sub: 'PLC 无响应 · 请点「重新连接」再试' },
     actions: { discard: { dis: true }, primary: { text: '重新连接', cls: '' } }
   };
-  CFG.notready = { ...CFG.ready, logs: 'notready', status: ST_NOTREADY,
+  CFG.notready = { ...CFG.ready, status: ST_NOTREADY,
     foot: { tone: 'warn', title: '已连接，轴 1 尚未就绪', sub: '使能未准备好 · 10 项已读取 10:24:31' } };
-  CFG.resumed = { ...CFG.ready, logs: 'resumed',
+  CFG.resumed = { ...CFG.ready,
     foot: { tone: 'ok', title: '全部参数与 PLC 一致', sub: '上次为连接 PLC 修改过本机 IP（192.168.10.100）· 可恢复原网络设置' },
     actions: { extra: '恢复原网络设置', discard: { dis: true }, primary: { text: '保存修改', cls: 'disabled' } } };
   CFG.restore = { ...CFG.resumed, modal: 'restore' };
@@ -1309,8 +1007,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   CFG.conn = { ...CFG.ipmismatch, modal: 'conn' };
   CFG['conn-error'] = { ...CFG.ipmismatch, modal: 'conn-error' };
   CFG['conn-diag'] = { ...CFG.ipmismatch, modal: 'conn-diag' };
-  CFG.logview = { ...CFG.ready, modal: 'logview' };
-  CFG['logview-filter'] = { ...CFG.ready, modal: 'logview-filter' };
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -1319,7 +1015,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
   function renderHeader(cfg, state) {
     $('connPill').className = 'pill ' + (cfg.conn ? 'live' : 'idle');
     $('connText').textContent = cfg.conn ? '已连接 · 10 / 10' : '未连接 · 0 / 10';
-    $('navReread').className = 'nav-item' + (cfg.conn ? '' : ' off');
   }
 
   function renderStatus(cfg) {
@@ -1427,20 +1122,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
       }).join('');
       $(group === 'motion' ? 'motionRows' : 'deviceRows').innerHTML = html;
     });
-  }
-
-  function logRow(r) {
-    var cls = r[2];
-    return '<div class="log-row' + (cls === 'warn' ? ' warn' : cls === 'err' ? ' err' : '') + '">' +
-      '<span class="lg-time">' + r[0] + '</span>' +
-      '<span class="lg-tag' + (cls && cls !== 'ui' ? ' ' + cls : '') + '">' + r[1] + '</span>' +
-      '<span class="lg-msg">' + esc(r[3]) + '</span></div>';
-  }
-
-  function renderLogs(cfg) {
-    var rows = (LOG[cfg.logs || 'ready'] || LOG.ready).slice(-10);
-    $('logList').innerHTML = rows.map(logRow).join('');
-    $('logMetaText').textContent = '本次运行 128 条 · 最新 ' + rows.length + ' 条';
   }
 
   function renderLink(cfg, state) {
@@ -1732,42 +1413,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
       '<div class="cm-diagbar"><span class="t">诊断</span><span class="d">参数地址对照 · 寄存器映射</span>' +
         '<span class="cm-toggle">' + (isDiag ? '收起' : '展开') + '<svg class="' + (isDiag ? 'up' : '') + '" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>' +
       diag;
-    var keysHtml = '<div class="wbtn sm">测试连接</div>' + res + '<span class="ksep"></span><span class="wlink">查看运行日志</span>';
+    var keysHtml = '<div class="wbtn sm">测试连接</div>' + res;
     return shell({
       w: 700, h: h, top: top, tone: 'info', kicker: '设置', code: '连接', name: 'PLC 链路',
       title: '连接设置', sub: 'PLC 连接 · 时序 · 诊断', body: body,
       keys: keysHtml, btns: '<div class="wbtn">取消</div><div class="wconfirm">保存设置</div>', ack: '连接参数'
-    });
-  }
-
-  /* ---------- 运行日志窗口（960×660） ---------- */
-  function logViewModal(filtered) {
-    var rows = filtered ? LOG_FULL.filter(function (r) { return r[2] === 'warn'; }) : LOG_FULL.slice(-15);
-    var chips = [['全部', '128'], ['界面', '24'], ['通讯', '32'], ['读取', '48'], ['写入', '22'], ['警告', '2'], ['错误', '0']];
-    var chipsHtml = chips.map(function (c) {
-      var on = filtered ? (c[0] === '警告') : (c[0] === '全部');
-      return '<span class="lv-f' + (on ? ' on' : '') + '">' + c[0] + '<b>' + c[1] + '</b></span>';
-    }).join('');
-    var rowsHtml = rows.map(function (r) {
-      var cls = r[2];
-      return '<div class="lv-row' + (cls === 'warn' ? ' warn' : cls === 'err' ? ' err' : '') + '">' +
-        '<span class="lg-time">' + r[0] + '</span>' +
-        '<span class="lg-tag' + (cls && cls !== 'ui' ? ' ' + cls : '') + '">' + r[1] + '</span>' +
-        '<span class="lg-msg">' + esc(r[3]) + '</span></div>';
-    }).join('');
-    var leftTxt = filtered
-      ? '筛选：警告 · 共 2 条（日志文件按天写入本机，保留 30 天）'
-      : '显示最近 128 条 · 日志文件按天写入本机，保留 30 天';
-    var body =
-      '<div class="lv-tools"><div class="lv-filters">' + chipsHtml + '</div>' +
-        '<div class="lv-acts"><span class="lg-act">' + ICON.pause + '暂停滚动</span><span class="lg-act">清空显示</span></div></div>' +
-      '<div class="lv-list"><div class="lv-head"><span>时间</span><span>类别</span><span>内容</span></div>' + rowsHtml + '</div>' +
-      '<div class="lv-status"><span>' + leftTxt + '</span><span class="lv-live"><i></i>自动滚动：开</span></div>';
-    return shell({
-      w: 960, h: 660, tone: 'info', kicker: '日志', code: '运行日志', name: '查看',
-      title: '运行日志', sub: '运行日志 · 本次 128 条 · 自动滚动：开', body: body,
-      keys: '<span class="wlink">打开日志目录</span>',
-      btns: '<div class="wconfirm">关闭</div>', ack: '实时刷新'
     });
   }
 
@@ -1783,8 +1433,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     else if (modal === 'restore') html = restoreModal();
     else if (modal.indexOf('net-') === 0) html = netModal(modal);
     else if (modal === 'conn' || modal === 'conn-error' || modal === 'conn-diag') html = connModal(modal);
-    else if (modal === 'logview') html = logViewModal(false);
-    else if (modal === 'logview-filter') html = logViewModal(true);
     host.innerHTML = html;
     ov.classList.add('show');
   }
@@ -1796,11 +1444,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     current = state;
     var cfg = CFG[state];
     document.body.dataset.state = state;
-    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.2）· ' + state;
+    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.3）· ' + state;
     renderHeader(cfg, state);
     renderStatus(cfg);
     renderRows(cfg);
-    renderLogs(cfg);
     renderLink(cfg, state);
     renderFoot(cfg);
     renderOverlay(state);
