@@ -2,9 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.4）</title>
+<title>PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.5）</title>
 <!--
-  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航；v5.3 左轨只保留 连接设置 / 网络设置，删除日志功能；v5.4 删除 05 连接与校验卡的「读写与校验」4 条规则块）
+  视觉稿说明｜PLC_SetParameter · PLC参数设置上位机（2026-12-29 v5.0 对照 LG 整套重设计；2026-12-30 v5.1 原点初始化状态 只读→可写；v5.2 下拉框 + 相对调整 + 全中文 + 去菜单栏并入导航；v5.3 左轨只保留 连接设置 / 网络设置，删除日志功能；v5.4 删除 05 连接与校验卡的「读写与校验」4 条规则块；v5.5 删除操作说明卡 + 重排布局）
+  ------------------------------------------------------------------
+  v5.5（2026-12-30）：用户反馈「删除操作说明 重新优化布局」→
+    ① 整块删除 02 操作说明卡（三步说明 + 安全提示条）及其样式；卡片重编号 01–04：01 设备状态 / 02 运动参数 / 03 设备信息 / 04 连接与校验。
+    ② 重排工作区填满 1382×640、无空白块：
+       · 上排（top 92，高 438）：01 设备状态 312×438（3 个状态块等分拉高）| 02 运动参数 524×438 | 03 设备信息 518×438（2 行拉高放大）；
+       · 下排（top 552，高 180）：04 连接与校验 1382×180 全宽横条——左侧「本机 → PLC」链路胶囊（宽 580）+ 竖分隔线 + 右侧 4 项指标横排 + 底行 meta。
+    ③ 左轨仍只保留 连接设置 F3 / 网络设置 F4 两键，日志功能仍保持删除；状态数仍 37。
   ------------------------------------------------------------------
   v5.4（2026-12-30）：用户截图 05 连接与校验卡新增的「读写与校验」4 条规则块并说「不要这个」→
     ① 删除 `.lk-divider` / `.lk-sec` / `.lk-checks`（4 条 01–04 规则卡）及其样式与 HTML；
@@ -57,11 +64,13 @@
     · 提示窗：左侧 4px 色带 + 状态环 + 中文级别/名称 + 标题 + 副标 + 带刻度的标尺 + 角标面板 + 来源/时间/级别元信息 + kbd 提示 + 色调节按钮
   布局（1514×860）：
     左轨 84 | 页头 68（0–68）| 工作区 92–732 | 操作栏 54（746–800）| 页脚微标 812–828
-    三栏：A 312（01 设备状态 372 + 02 操作说明 246）| B 524（03 运动参数 426 + 04 设备信息 192）| C 518（05 连接与校验 220，v5.4 恢复紧凑卡）
+    上排（top 92，高 438）：01 设备状态 312×438 | 02 运动参数 524×438 | 03 设备信息 518×438
+    下排（top 552，高 180）：04 连接与校验 1382×180 全宽横条（左链路胶囊 580 + 竖分隔线 + 右 4 项指标 + 底行 meta）
   核心变化：
     · 布局按 LG 左轨 + 三栏控制台重排；v5.2 删除菜单栏，v5.3 左轨只保留 连接设置 / 网络设置 两个按键
     · 连接设置（700 宽独立弹窗，仅 PLC 连接参数 + 诊断单表）与 网络设置（820 宽独立弹窗）彻底分开
     · v5.3 删除日志功能：无运行日志卡片、无运行日志窗口、无日志目录入口；原 06 连接与校验改为 05 卡
+    · v5.5 删除 02 操作说明卡，布局重排为「上排三卡 + 下排全宽连接与校验条」，无空白块；卡片重编号 01–04
     · 弹窗全部为 LG 提示窗风格：左侧色带仪表栏 + 状态环 + 中文标题 + 刻度标尺 + 角标面板 + 元数据 + kbd 键位 + 单调按钮
   调研（去其糟粕取其精华）：
     · LG_Production_System 主窗体 / 参数设置 / 提示窗 视觉稿（本次直接对照的母版）：
@@ -110,7 +119,7 @@
               net-unreachable net-conflict
     连接设置 3：conn conn-error conn-diag
     （v5.2 删除菜单 2 态：menu-set menu-view；v5.3 删除运行日志 2 态：logview logview-filter）
-  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.4 执行。
+  说明：仅视觉源稿，不含业务逻辑；WinForms 落地按 LG CODE_STYLE v2.7 与 UI 设计规范 v5.5 执行。
 -->
 <style>
 :root{
@@ -240,11 +249,10 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .ch-right span{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;letter-spacing:.4px;color:#4F6270;line-height:14px;}
 .hairline{position:absolute;left:20px;right:20px;top:56px;height:1px;background:var(--hairline);}
 
-.a1{left:108px;top:92px;width:312px;height:372px;}
-.a2{left:108px;top:486px;width:312px;height:246px;}
-.b1{left:434px;top:92px;width:524px;height:426px;}
-.b2{left:434px;top:540px;width:524px;height:192px;}
-.c1{left:972px;top:92px;width:518px;height:220px;}
+.a1{left:108px;top:92px;width:312px;height:438px;}
+.b1{left:434px;top:92px;width:524px;height:438px;}
+.b2{left:972px;top:92px;width:518px;height:438px;}
+.c1{left:108px;top:552px;width:1382px;height:180px;}
 
 /* ============ 设备状态卡 ============ */
 .st-list{position:absolute;left:20px;top:66px;width:272px;display:flex;flex-direction:column;gap:10px;}
@@ -304,17 +312,10 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .card-meta{position:absolute;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;
   font-family:var(--mono);font-size:12px;letter-spacing:.2px;color:#5C7382;white-space:nowrap;}
 
-/* ============ 操作说明卡 ============ */
-.guide-steps{position:absolute;left:20px;top:64px;width:272px;display:flex;flex-direction:column;gap:6px;}
-.gstep{display:flex;align-items:flex-start;gap:10px;height:36px;}
-.gnum{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid rgba(58,224,207,.28);background:rgba(58,224,207,.06);
-  font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent-pale);display:flex;align-items:center;justify-content:center;}
-.gt{font-size:13px;font-weight:600;letter-spacing:.2px;line-height:17px;color:#D6E3EC;white-space:nowrap;}
-.gd{margin-top:1px;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap;}
-.safety{position:absolute;left:20px;top:190px;width:272px;height:38px;border-radius:8px;
-  border:1px solid rgba(245,181,76,.28);background:rgba(245,181,76,.055);
-  display:flex;align-items:center;gap:8px;padding:0 10px;color:#FBE2AE;font-size:12px;letter-spacing:.1px;white-space:nowrap;}
-.safety svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+/* 设备状态卡（v5.5：上排拉高 438，3 个状态块等分填满） */
+.a1 .st-list{top:66px;bottom:42px;}
+.a1 .st-item{height:auto;flex:1;}
+.a1 .st-item.writable{display:flex;flex-direction:column;justify-content:center;padding:0 12px;}
 
 /* ============ 参数行（对照 LG 参数设置） ============ */
 .col-head,.prow{display:grid;grid-template-columns:24px 1fr 100px 12px 112px 92px;column-gap:7px;align-items:center;padding:0 10px;}
@@ -404,22 +405,23 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .prow.off .newbox.ro .cv{color:#425662;}
 .card-foot-note{position:absolute;left:30px;bottom:12px;font-size:12px;line-height:16px;letter-spacing:.1px;color:#4F6270;white-space:nowrap;}
 
-/* 设备信息卡（更紧凑） */
-.b2 .col-head{top:56px;height:18px;}
-.b2 .rows{top:80px;gap:6px;}
-.b2 .prow{height:48px;}
-.b2 .prow + .prow::before{top:-3px;}
-.b2 .prow::after{top:6px;height:36px;}
-.b2 .pnum{width:22px;height:22px;font-size:9.5px;}
-.b2 .plabel .ptitle{font-size:13px;line-height:18px;}
-.b2 .plabel .psub{margin-top:1px;font-size:12px;line-height:15px;}
-.b2 .cur{height:40px;}
-.b2 .newbox{height:40px;}
+/* 设备信息卡（v5.5：移到上排右列 518×438，2 行拉高放大填满） */
+.b2 .col-head{top:64px;height:20px;}
+.b2 .rows{top:98px;bottom:24px;gap:16px;}
+.b2 .prow{height:150px;}
+.b2 .prow + .prow::before{top:-8px;}
+.b2 .prow::after{top:24px;height:102px;}
+.b2 .pnum{font-size:10px;}
+.b2 .plabel .ptitle{font-size:15px;line-height:20px;}
+.b2 .plabel .psub{margin-top:4px;font-size:12px;line-height:16px;}
+.b2 .cur{height:56px;}
+.b2 .newbox{height:56px;}
 .b2 .cur .cv{font-size:18px;letter-spacing:.5px;}
 .b2 .newbox input{font-size:18px;letter-spacing:.5px;}
 
 /* ============ 连接与校验卡 ============ */
-.lk-strip{position:absolute;left:20px;right:20px;top:66px;height:54px;display:flex;align-items:center;gap:8px;}
+.lk-strip{position:absolute;left:20px;top:68px;width:580px;height:54px;display:flex;align-items:center;gap:8px;}
+.lk-div{position:absolute;left:616px;top:68px;width:1px;height:92px;background:var(--hairline);}
 .lk-node{flex:1;min-width:0;height:54px;border-radius:8px;border:1px solid var(--hairline);
   background:linear-gradient(180deg,#0A1219 0%,#081016 100%);padding:6px 12px;overflow:hidden;}
 .lk-node .k{font-size:12px;line-height:14px;color:var(--text3);white-space:nowrap;}
@@ -436,13 +438,16 @@ body{font-family:var(--ui);color:var(--text);-webkit-font-smoothing:antialiased;
 .lk-strip.off .lk-node{border-color:#17252E;background:#070D12;}
 .lk-strip.off .lk-node .v{color:#9FB2BE;}
 .lk-strip.off .lk-arrow{color:#3E4F5B;}
-.lk-metrics{position:absolute;left:20px;right:20px;top:132px;height:50px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;column-gap:8px;}
-.lk-m{min-width:0;}
+.lk-metrics{position:absolute;left:638px;right:20px;top:72px;height:54px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:0;}
+.lk-m{min-width:0;padding-left:22px;border-left:1px solid var(--hairline-soft);}
+.lk-m:first-child{padding-left:0;border-left:0;}
+.c1 .lk-node .v{font-size:18px;line-height:24px;}
+.c1 .lk-m .mv{font-size:20px;line-height:24px;}
 .lk-m .ml{font-size:12px;line-height:15px;color:var(--text3);white-space:nowrap;}
 .lk-m .ml b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:1px;color:#4F6270;margin-left:4px;}
 .lk-m .mv{margin-top:4px;font-family:var(--num);font-size:18px;font-weight:600;letter-spacing:.4px;line-height:22px;color:#DCEAF2;white-space:nowrap;}
 .lk-m .mv .u{margin-left:3px;font-family:var(--num);font-size:10px;font-weight:400;color:var(--text3);}
-.lk-meta{position:absolute;left:20px;right:20px;top:190px;height:16px;display:flex;justify-content:space-between;align-items:center;
+.lk-meta{position:absolute;left:20px;right:20px;top:148px;height:16px;display:flex;justify-content:space-between;align-items:center;
   font-family:var(--mono);font-size:12px;letter-spacing:.2px;color:#5C7382;white-space:nowrap;}
 
 /* ============ 操作栏 + 页脚 ============ */
@@ -747,31 +752,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     <div class="card-meta" id="statusMeta"><span>READ 10 / 10 · 4 REQ</span><span>38 ms</span></div>
   </section>
 
-  <!-- ================= 操作说明（02） ================= -->
-  <section class="card a2">
-    <div class="card-edge"></div>
-    <div class="card-head"><span class="bar"></span>
-      <div class="ch-txt"><div class="ctitle">操作说明</div></div>
-      <div class="ch-right"><b>02</b><span>3 步</span></div>
-    </div>
-    <div class="hairline"></div>
-    <div class="guide-steps">
-      <div class="gstep"><span class="gnum">1</span><div><div class="gt">修改新值</div><div class="gd">只改要改的项，未改的项不下发</div></div></div>
-      <div class="gstep"><span class="gnum">2</span><div><div class="gt">确认写入</div><div class="gd">核对「当前值 → 写入值」再确认</div></div></div>
-      <div class="gstep"><span class="gnum">3</span><div><div class="gt">自动回读</div><div class="gd">逐项写后回读，确认生效</div></div></div>
-    </div>
-    <div class="safety">
-      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 10-4.1-2.4-7-5.6-7-10V6l7-3z"/><path d="M9.2 12.1l2 2 3.8-4"/></svg>
-      <span>轴 1 运行中禁止写入，保存前自动检查</span>
-    </div>
-  </section>
-
-  <!-- ================= 运动参数（03） ================= -->
+  <!-- ================= 运动参数（02） ================= -->
   <section class="card b1">
     <div class="card-edge"></div>
     <div class="card-head"><span class="bar"></span>
       <div class="ch-txt"><div class="ctitle">运动参数</div></div>
-      <div class="ch-right"><b>03</b><span>参数 01–03</span></div>
+      <div class="ch-right"><b>02</b><span>参数 01–03</span></div>
     </div>
     <div class="hairline"></div>
     <div class="col-head"><span></span><span>参数</span><span class="r">当前值</span><span></span><span>新值</span><span></span></div>
@@ -779,27 +765,28 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     <div class="card-foot-note">只下发改动项 · 写入后逐项回读核对</div>
   </section>
 
-  <!-- ================= 设备信息（04） ================= -->
+  <!-- ================= 设备信息（03） ================= -->
   <section class="card b2">
     <div class="card-edge"></div>
     <div class="card-head"><span class="bar"></span>
       <div class="ch-txt"><div class="ctitle">设备信息</div></div>
-      <div class="ch-right"><b>04</b><span>参数 04–05</span></div>
+      <div class="ch-right"><b>03</b><span>参数 04–05</span></div>
     </div>
     <div class="hairline"></div>
     <div class="col-head"><span></span><span>参数</span><span class="r">当前显示</span><span></span><span>新值</span><span></span></div>
     <div class="rows" id="deviceRows"></div>
   </section>
 
-  <!-- ================= 连接与校验（05） ================= -->
+  <!-- ================= 连接与校验（04） ================= -->
   <section class="card c1">
     <div class="card-edge"></div>
     <div class="card-head"><span class="bar"></span>
       <div class="ch-txt"><div class="ctitle">连接与校验</div></div>
-      <div class="ch-right"><b>05</b><span>链路</span></div>
+      <div class="ch-right"><b>04</b><span>链路</span></div>
     </div>
     <div class="hairline"></div>
     <div class="lk-strip ok" id="linkStrip"></div>
+    <div class="lk-div"></div>
     <div class="lk-metrics" id="linkMetrics"></div>
     <div class="lk-meta"><span>MODBUS TCP · 10 项参数</span><span>写后逐项回读</span></div>
   </section>
@@ -1428,7 +1415,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px
     current = state;
     var cfg = CFG[state];
     document.body.dataset.state = state;
-    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.4）· ' + state;
+    document.title = 'PLC参数设置 · 1514×860 视觉稿（对照 LG · v5.5）· ' + state;
     renderHeader(cfg, state);
     renderStatus(cfg);
     renderRows(cfg);
