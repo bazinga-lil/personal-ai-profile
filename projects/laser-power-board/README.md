@@ -7,6 +7,7 @@
 | 资料 | 入口 | 说明 |
 | --- | --- | --- |
 | 设计方案 | [Docs/设计方案/STM32G473RCT6_G431C8U6_通用三脚激光器驱动电路设计方案.md](Docs/设计方案/STM32G473RCT6_G431C8U6_通用三脚激光器驱动电路设计方案.md) | 通用三脚低功率激光器驱动板完整电路设计方案（适配 GH06610A2KC / QL65F73A / HL6358MG-A） |
+| V1.3.0 P1 含 PD 反馈独立复核报告 | [Docs/分析报告/LASER_POWER_V1.3.0_原理图可行性分析_含PD反馈_20261231.md](Docs/分析报告/LASER_POWER_V1.3.0_原理图可行性分析_含PD反馈_20261231.md) | 基于当前 EDA 官方 Protel2 网表+SVG 与节点 KCL 仿真；证实 ADC1 的 X102 VOL 死区并给出验证过的偏置抬升+差分减法改法与低失调门槛 |
 | 驱动源码 | [Docs/源码/](Docs/源码/) | `laser_drv.h` / `laser_drv.c`：STM32G473RCT6 与 G431C8U6 双兼容 C 驱动 |
 | 原理图（7 页 A3） | [Docs/原理图/](Docs/原理图/) | `STM32G473_G431_Laser_Driver_完整电路原理图_7页A3.pdf` + `Sch_P1`～`Sch_P7` PNG + 2 张高清框图 |
 | 嘉立创EDA 7 页原理图导出（2026-12-29） | [Docs/原理图/嘉立创EDA_7页原理图_20261229/](Docs/原理图/嘉立创EDA_7页原理图_20261229/) | `LaserDriver_BOM.xlsx` + `SCH_LaserDriver_1-P1`～`7-P7` PNG |
