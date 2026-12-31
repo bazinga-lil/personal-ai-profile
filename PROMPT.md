@@ -33,17 +33,20 @@ updated: 2026-12-31
 ## 当前在做的项目
 
 - 激光测距拟合平台 / 激光纠偏拟合平台：多台在产线交付；配套 LDS 上位机、LMS 上位机（Qt/C++）
-- LG 上位机（LG_Production_System）：激光纠偏产品用户上位机，C# WinForms，v1.3.2 已发布
-- 汇川 PLC 轴参数设置上位机（PLC_SetParameter）：C# WinForms，方案 / UI 视觉稿阶段，未写代码
-- 激光器供电板：自研，输出电流 20–60 mA 可调
+- LMS 上位机（Qt/C++）：全页 UI 重设计已落地提交，当前重点修 6 项 P0 代码缺陷、补单曲线查重（D-08 灭失待重建）与曲线校准状态机问题
+- LG 上位机（LG_Production_System）：激光纠偏产品用户上位机，C# WinForms，v1.3.2 已发布；150% DPI 与设计器修复已入本地提交（领先 origin 2 个未 push，待发布）
+- 汇川 PLC 轴参数设置上位机（PLC_SetParameter）：C# WinForms，方案 v1.12 / UI 视觉稿 v5.6；业务代码已落地为多 Form（功能_Form）架构，v5.6 骨架在工作区源码推进（未提交），待实机核对与 Easy521 真机联调
+- 激光器供电板：自研，输出电流 20–60 mA 可调；同步推进激光恒流驱动板（LASER_POWER V1.2.0 / v1.3.0）可行性分析整改与 ADC/PD 回读验证
 
 ## 其他规矩
 
-- 生成的文档不放进项目仓库，归到个人 AI 档案对应项目 `Docs/` 分类（UI设计规范 / 设计方案 / 分析报告 / 验证记录 / 协议文档 / 源码 / 原理图）
+- 生成的文档不放进项目仓库，归到个人 AI 档案对应项目 `Docs/` 分类（UI设计规范 / 设计方案 / 分析报告 / 验证记录 / 协议文档 / 教学手册 / 源码 / 原理图，固定 8 类）
 - 上位机设计先出 UI 视觉原稿（HTML 源稿 + 视觉稿）并确认后再写代码；C# WinForms 沿用 LG 项目规范；不同页面各自一个 Form
 - 原有代码文件头保持原样（不动 `@version`、不新建 `@par` 区块）；LMS 的 `.h` 函数声明只写一句 `//` 注释
 - 画原理图（嘉立创EDA）：先读档案 05-knowledge/01-原理图设计.md 的提示词与「除了提示词还要什么」清单，再用 lceda-pro CLI 出可编辑 `.eprj3` 工程（easyeda-cli Skill 已装）
 - 做任务前先查档案 SKILLS.md 的「场景 → Skill 路由表」：命中就先按对应 Skill 的 SKILL.md 流程做，不跳过
+- 回写 AI 档案：更新 `updated`、根 README 版本 +1、CHANGELOG 顶部加一行；跑 `check_links.py` 与 `check_consistency.py` 全过后逐文件 `git add -- <路径>`（严禁 `git add -A`，不动并行现场或未确认二进制）
+- 回写 AI 档案：更新 `updated`、根 README 版本 +1、CHANGELOG 顶部加一行；跑 `check_links.py` 与 `check_consistency.py` 全过后逐文件 `git add -- <路径>`（严禁 `git add -A`，不动并行现场或未确认二进制）
 
 ## 完整档案
 

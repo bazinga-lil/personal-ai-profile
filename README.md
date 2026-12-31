@@ -2,7 +2,7 @@
 
 > 一份写给任何 AI 模型看的「个人说明书」。开新对话时把这份档案交给 AI，让它在了解我、而不是靠猜的前提下工作。
 
-**版本**：v3.102 · 最后更新：2026-12-31 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
+**版本**：v3.103 · 最后更新：2026-12-31 · 历次更新见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 使用方法
 
@@ -37,6 +37,7 @@ personal-ai-profile/
 ├─ WRITING.md                         AI 档案写入规范（分类归属 / 文档头 / 命名 / 检查清单 / 月度体检）
 ├─ PROMPT.md                          一页启动卡（粘贴给不能读文件的聊天 AI）
 ├─ scripts/check_links.py             相对链接检查脚本（写入后自检用）
+├─ scripts/check_consistency.py       一致性门禁脚本（控制字符 / frontmatter / status 映射 / CHANGELOG / Docs 8 类目录）
 └─ CHANGELOG.md                       历次变更
 ```
 

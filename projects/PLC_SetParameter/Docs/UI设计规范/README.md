@@ -139,9 +139,9 @@
 
 - **设计**：页头 36px 品牌标（同心圆 + 四向准星刻度 + 斜向指针 + 中心点）放大重构为 256×256 主图——深色圆角底板 240×240 r55（#152B3D → #0B1722 → #060C12）+ 冷青刻度环 r56×12（#B8FFF8 → #3AE0CF → #169D94）+ 四向准星刻度 + 8 个 30° 副刻度 + 内环 + 45° 指针 + 中心点；三档绘制（≥48 完整版 / 24–40 中尺寸版 / 16–20 小尺寸版），不做整图缩放。
 - **调研来源**：Microsoft Learn《Design guidelines for Windows app icons》《Construct your Windows App's Icon》、Win32 UX Guide《Icons (Design basics)》、仪表 / 精测类 App 图标案例（详见源稿说明区与「调研与取舍」节）。
-- **状态**：已确认并接入工程（项目提交 `bc8395d`）：`PLC_SetParameter.ico` 已入工程根目录并设 `<ApplicationIcon>`，同一 ICO 以 `EmbeddedResource`（`PLC_SetParameter.AppIcon.ico`）嵌入，`AppIcon` 按 `DeviceDpi` 选帧经 `WM_SETICON` 设 `ThemedWindow` 与 `ModalViewBase` 的大/小图标（不在 OnPaint 重绘）；构建 0 警 0 错、SelfTest 82 项通过，150% DPI 实机核对 `WM_GETICON`（24×24 / 48×48）与任务栏图标（截图归档 `Docs/验收截图/应用图标接入_20261229/`）。
+- **状态**：已确认并接入工程（项目提交 `bc8395d`）：`PLC_SetParameter.ico` 已入工程根目录并设 `<ApplicationIcon>`，同一 ICO 以 `EmbeddedResource`（`PLC_SetParameter.AppIcon.ico`）嵌入，`AppIcon` 按 `DeviceDpi` 选帧经 `WM_SETICON` 设 `ThemedWindow` 与 `ModalViewBase` 的大/小图标（不在 OnPaint 重绘）；构建 0 警 0 错、SelfTest 82 项通过，150% DPI 实机核对 `WM_GETICON`（24×24 / 48×48）与任务栏图标（截图归档 `Docs/验证记录/应用图标接入_20261229/`）。
 
 ## 状态
 
 - 视觉原稿：**v5.6 改稿已完成、待用户确认**（2026-12-30，37 态 + 规范 v5.6 + 37 张 2× 视觉稿，自动审计 `TOTAL=37 FAIL=0`，已抽看关键态目视核对；v3.0 / v4.0 已作废并清理截图目录；v2.0 与首版归档保留；应用图标 v1.0 已确认并接入工程（2026-12-29，提交 `bc8395d`）。
-- 业务代码仍为 v2.0 对应实现（工程仓库 `PLC_SetParameter/`，主窗体 `AxisParameter_Form` + `ConnectionSettings_Form` + `LocalNetworkSettings_Form` 等）；v5.6 视觉稿（左轨 2 键 + 页头 + 对齐 2×2 网格：左列 01 设备状态 450×414 / 02 连接与校验 450×204，右列 03 运动参数 918×414 / 04 设备信息 918×204 + 仪表式提示窗 + 下拉框可写状态块 + 零点偏移相对调整行 + 全中文 + 无日志 / 无操作说明卡）待用户确认后再落地。
+- 业务代码现状（截至 2026-12-31 核对源码与工作区）：多窗体「功能_Form」业务代码早已落地（主窗体 `AxisParameter_Form` + `ConnectionSettings_Form` / `LocalNetworkSettings_Form` 等独立弹窗，弹窗设计器标准化、代码审查修复、图标 `bc8395d` 与标题版本 `bf0e98d` 均已入库）；v5.6 骨架（左轨 `NavRailView` 只保留连接设置 F3 / 网络设置 F4 两键，及 `Header` / `StatusCard` / `LinkCard` / `MotionCard` / `DeviceCard` / `ActionBar` / `FooterHint` 挂载）已在项目仓库工作区未提交源码改动中推进。待办：整理提交边界（勿带 `Publish/` 大产物）→ 实机编译启动核对 v5.6 界面 → 用户确认后完成剩余细节与 Easy521 真机联调。

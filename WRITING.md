@@ -26,7 +26,7 @@ updated: 2026-12-31
    - 文件 frontmatter 的 `updated` 改为当天
    - 根 [README.md](README.md) 版本号 +1（如 v3.71 → v3.72）
    - [CHANGELOG.md](CHANGELOG.md) 表格顶部加一行：`| YYYY-MM-DD | vX.Y | 一句话说明 |`
-5. **自检**：按 §8 清单逐项过；链接检查 `python scripts/check_links.py .` 必须 0 断链。
+5. **自检与提交**：按 §8 清单逐项过；`python scripts/check_links.py .`（0 断链）与 `python scripts/check_consistency.py .`（0 问题）都必须通过；逐文件 `git add -- <明确路径>`（严禁 `git add -A` / `git add .`），`git diff --cached --name-only` 核对暂存区不含并行会话未提交现场或未确认二进制后再 commit。
 
 ## 2. 分类归属表（唯一落点）
 
@@ -65,7 +65,7 @@ updated: 2026-12-31
 
 | 目录 | 放什么 | 典型文件 |
 | --- | --- | --- |
-| UI设计规范/ | HTML 视觉源稿、UI 设计规范 / 方案、可行性分析、视觉稿（内分 `HTML源稿/`、`规范文档/`、`视觉稿/`） | `HTML源稿/xxx界面重设计.html`、`视觉稿/<专题>_YYYYMMDD/xxx.png` |
+| UI设计规范/ | HTML 视觉源稿、UI 设计规范 / 方案、UI 可行性分析、视觉稿（内分 `HTML源稿/`、`规范文档/`、`视觉稿/`） | `HTML源稿/xxx界面重设计.html`、`视觉稿/<专题>_YYYYMMDD/xxx.png` |
 | 设计方案/ | 设计方案、优化方案、总体方案 | `xxx设计方案_YYYYMMDD.md` |
 | 分析报告/ | 可行性分析、统计、评估报告 | `xxx可行性分析_YYYYMMDD.md` |
 | 验证记录/ | 专项验证报告与配套截图 | `YYYY-MM-DD_<主题>验证.md` + 截图目录 |
@@ -74,7 +74,7 @@ updated: 2026-12-31
 | 源码/ | 随方案归档的示例 / 驱动源码 | `laser_drv.c`、`laser_drv.h` |
 | 原理图/ | 原理图 PDF / PNG、框图、EDA 工程导出、BOM | `Sch_P1_xxx.png`、`<EDA导出目录>/` |
 
-- **边界**：新资料先放进对应类型目录；没有合适的类型目录时，先在 [projects/README.md](projects/README.md)「资料库分类约定」和项目 `Docs/README.md` 里定义新类型再建目录，不散放在 `Docs/` 根下。
+- **白名单边界（门禁强制）**：`projects/<项目>/Docs/` 一级子目录固定为上表 **8 类**（与 [projects/README.md](projects/README.md)「资料库分类约定」完全一致），不得另建 `验收截图/` 等第 9 类目录，也不散放在 `Docs/` 根下。验收截图 / 联调截图统一归 `验证记录/`（或随 UI 专题放 `UI设计规范/视觉稿/`）。确有全新资料类型必须新增一级目录时，须先获用户确认，并同步修改本表、`projects/README.md`、`scripts/check_consistency.py` 白名单。
 - **索引**：项目 `README.md` 列出资料入口；`Docs/README.md` 维护本目录树与文档索引。
 
 ### 2.4 决策树（拿不准按这个走）
@@ -125,8 +125,9 @@ updated: YYYY-MM-DD
 ---
 ```
 
-- `description` 是 AI 判断「要不要打开这个文件」的依据：具体、含场景触发词（≤ 80 字）。
-- 日期一律 ISO 8601 `YYYY-MM-DD`，不写 `12/29/26`。
+- `description` 是 AI 判断「要不要打开这个文件」的依据：具体、含场景触发词，**≤ 80 字且写稳定事实**（门禁检查；不写 `工作区 clean` / `未提交` / `HEAD` 等易漂移快照词，也不写「未写代码」这类随进度失效的状态）。
+- 日期一律 ISO 8601 `YYYY-MM-DD`（门禁校验合法日期），不写 `12/29/26`。
+- **`status` 与索引中文状态映射**（门禁强制一致）：frontmatter `status` 只用四值：`active`（进行中）/ `maintaining`（维护中）/ `paused`（暂停）/ `archived`（已归档）；`projects/README.md` 与 `04-context.md` 项目表「状态」列只写对应中文值（`active`→进行中、`maintaining`→维护中、`paused`→暂停、`archived`→已归档），项目具体阶段写进说明列。
 - 项目档案模板见 [projects/README.md](projects/README.md)「项目模板」。
 - 知识库分类文件：`type: knowledge`，正文按 `##` 一节一条经验，节标题即检索关键词。
 - `Docs/` 下没有 frontmatter 的方案 / 报告：标题下补元信息表（文档性质 / 编制日期 / 对象仓库 / 代码基线），格式参照现有方案文档。
@@ -135,7 +136,7 @@ updated: YYYY-MM-DD
 
 - **一条一事**：一条经验 ≤ 2 行；先给结论（怎么做 / 不要怎么做），再给证据（文件:行号、命令输出、实测数据、日期）。
 - **可验证**：写成具体动作和数值（「字号最小 12px」而不是「字号合适」）。
-- **当前状态不写流水账**：只写「现在做到哪」；历史里程碑一行带过，变更记 CHANGELOG。
+- **当前状态不写流水账、不带无日期漂移状态**：只写「现在做到哪」；历史里程碑一行带过，变更记 CHANGELOG，逐版改稿过程移文末附录或「反馈记录」并标注时点。若写 `工作区 clean / 未提交`，同行必须带「截至 YYYY-MM-DD」快照日期（门禁检查）。已被后续版本推翻的旧约束必须明确标「已废止」，不与当前有效约束并列。
 - **已否决方案**：写「做法 + 否决原因」，避免 AI 下次再提。
 - **用词统一**：项目名、产品名按用户口径（如「激光测距拟合平台」「激光纠偏拟合平台」不合并）；正文中文，技术术语保留英文。
 - **链接**：一律仓库内相对路径；链接文字写描述性标题（如 `[AI 画原理图规范](05-knowledge/01-原理图设计.md)`），不写「点击这里」；外链给完整 URL。
@@ -166,13 +167,14 @@ updated: YYYY-MM-DD
 ## 8. 写入检查清单（提交前逐项过）
 
 - [ ] 已全文查重，没有第二份重复事实
-- [ ] 按 §2 归位到唯一分类（知识库 8 类 / 项目 Docs 7 类）
+- [ ] 按 §2 归位到唯一分类（知识库 8 类 / 项目 Docs 固定 8 类白名单，截图归 `验证记录/`）
 - [ ] frontmatter 完整，`updated` 为当天
 - [ ] 分类索引已同步（新增 / 移动 / 改入口时）
 - [ ] 根 README 版本号 +1，CHANGELOG 顶部加一行
 - [ ] 链接检查 0 断链：`python scripts/check_links.py .`
+- [ ] 一致性门禁 0 问题：`python scripts/check_consistency.py .`（控制字符 / frontmatter / status 映射 / CHANGELOG / Docs 白名单 / 过时结论）
 - [ ] 无敏感信息、无 no-op 空话、无未证实结论
-- [ ] 提交信息 `vX.Y: 一句话说明`，提交只包含本次改动（不把工作区无关改动 `git add` 进去）
+- [ ] 提交信息 `vX.Y: 一句话说明`（版本号提交前先 `git log -1` 核对未被并行会话占用）；逐文件 `git add -- <明确路径>`（**严禁 `git add -A` / `git add .`**），提交前 `git diff --cached --name-only` 核对只含本次改动（不把并行会话未提交现场、用户未确认的原理图二进制或 `Publish/` 大产物提交进去）
 
 ## 9. 调研结论与来源（2026-12-29）
 
@@ -188,7 +190,7 @@ updated: YYYY-MM-DD
 | PARA / Johnny.Decimal <https://fortelabs.com/blog/para/> | 按行动 / 资料 / 归档分层；数字编号稳定定位 | 四块结构（个人基础 / 知识库 01–08 / 项目库 / 约定与历史） |
 | 文档 metadata 实践（Microsoft Learn）<https://learn.microsoft.com/en-us/contribute/content/metadata> | `title` + `description`（决定检索与是否被打开）+ 日期字段 | frontmatter 的 `description` 写「是什么 + 什么时候读」 |
 | Google 开发者文档风格指南 <https://developers.google.com/style/highlights> | 主动语态、编号步骤、描述性链接文字、明确日期格式、图片 alt | §5 写法、§6 命名、图片 alt |
-| docs-as-code（Write the Docs）<https://www.writethedocs.org/> | 文档与代码同仓同评审；用链接检查 / linter 守门 | 同仓库提交；`scripts/check_links.py` 断链门禁 |
+| docs-as-code（Write the Docs）<https://www.writethedocs.org/> | 文档与代码同仓同评审；用链接检查 / linter 守门 | 同仓库提交；`scripts/check_links.py` 断链门禁 + `scripts/check_consistency.py` 一致性门禁 |
 
 **裁剪掉的部分**（个人档案不适用）：完整 ADR 长模板（用一行「已否决方案」代替）、SemVer 的 MAJOR/MINOR/PATCH 规则（个人档案用 `vX.Y` 递增）、Vale / markdownlint 重工具链（规模小，先用链接检查 + 清单）。
 
@@ -196,7 +198,7 @@ updated: YYYY-MM-DD
 
 由每月的「AI 档案体检」提醒触发，逐项做：
 
-1. 跑 `python scripts/check_links.py .`，确认 0 断链
+1. 跑 `python scripts/check_links.py .` 和 `python scripts/check_consistency.py .`，确认 0 断链、0 一致性问题
 2. 版本一致：根 README 顶部版本号 = CHANGELOG 最顶行版本；本轮改过的文件都已更新 `updated`
 3. 清理过期：删掉 04 里已完成的待办 / 过时状态；项目档案「当前状态 / 下一步」与最新代码、提交对一遍；失效的「已否决方案」标掉
 4. 查重与精简：02 / 03 / 05-knowledge 里同一事实只留一处；每条问「删掉它行为会不同吗」，不会就删

@@ -1,9 +1,9 @@
 ---
 type: project
 title: LG 上位机（LG_Production_System）
-description: 激光纠偏产品用户上位机（LG_Production_System，SENPUM CMOS 激光测微仪）的项目档案（结构、规范、门禁、状态与踩坑）；涉及 LG_Production_System 时读
+description: 激光纠偏产品用户上位机（LG_Production_System，C#/WinForms）项目档案，涉及 LG 的需求、代码规范、UI、DPI 与发布时读
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # LG 上位机（LG_Production_System）
@@ -19,8 +19,7 @@ updated: 2026-12-29
 
 ## 当前状态
 
-- **工作区未提交（2026-12-28）**：150% DPI 下 VS 设计器与运行期布局修复——`.csproj` 新增 `ForceDesignerDpiUnaware=true`（仅作用于设计器）；`SkinLayoutEngine.cs` 设计期守卫、`SnapshotDpiScale` 归一化与 `Shown` 首次 `SetHostOuterBounds` 校准；`ThemedWindow.cs` 与 8 个 Skin 设计期守卫；`ThemePreviewCard.PreviewFont` 与 `WarnSlaveFormSkin` 尺寸修正；叠加 12-26 未提交自绘 DPI 修复。严格编译 0 错 0 警；`ui-audit.ps1` 19/20（第 2 项 887 处无令牌注释 `Color.FromArgb` 与 HEAD 逐文件计数完全相等，为 HEAD 既有基线）；全部 `*.Designer.cs` / `*.resx` 相对 HEAD 0 diff。实机验证：VS 在 150%（`WindowDpi=144`）下打开全部 8 窗体 `[设计]` 视图文字/比例全部正常、8 窗体 `Save()` 后 Designer/resx 0 diff（副屏 100% 抽查亦正常）；运行期 `SystemAware` 150% 8 窗体 `0 issues` 截图目视通过（验证报告与 17 张截图归档 `projects/lg-production-system/Docs/验证记录/`）。未 commit、未 push
-- **工作区未提交（2026-12-26）**：150% DPI（144 DPI）自绘文字特别大、压字、削顶修复，21 个源文件（`UiTypography.cs`、Oscilloscope 5 控件、DataWave 4 控件、Warn 4 控件、Up 7 控件；未动用户自己的 `Up_SlaveForm.Designer.cs`）；编译 0 错 0 警、`ui-audit.ps1` 19/20（第 2 项 1037 处 Designer 令牌注释为改前既有 FAIL，无新增）、真实 150% 内屏 5 窗体 + 真实 `LG_Production_System.exe` 0 异常并目视通过；未 commit、待发布
+- **150% DPI 运行期布局与 VS 设计器修复（2026-12-26 / 12-28 完成，截至 2026-12-31 实测已提交本地待 push）**：12-26 自绘 DPI 防双重放大修复与 12-28 设计器同步修复已分别随本地提交 `a92cedf`（更新 icon 与设计器调整）、`112733d`（界面：调整不同分辨率下的显示适应）入库；截至 2026-12-31 实测项目工作区 clean，本地 master 领先 origin/master **2 个提交未 push**；最新已发布版本仍为 tag `v1.3.2`。技术要点：`.csproj` `ForceDesignerDpiUnaware=true`（仅设计器）、`SkinLayoutEngine` 设计期守卫与 `SnapshotDpiScale` 缩放模型、`ThemedWindow` 与 8 个 Skin 设计期守卫、设计期窗口按钮预览（无 Site 不序列化）、`UiTypography` 防 Point 字体双重放大（详见「经验与踩坑」对应两节）。严格编译 0 错 0 警；`ui-audit.ps1` 19/20（第 2 项 Designer 无令牌注释 `Color.FromArgb` 计数与基线一致、非本轮新增）；150% 设计器 8 窗体与运行期多窗体实机核对通过。验证报告见 `projects/lg-production-system/Docs/验证记录/2026-12-28_150DPI设计器与运行期适配验证.md`。
 - **v1.3.2（2026-12-25 发布）**：提交 `66aa9de`，已 push master + tag `v1.3.2`；按 `FolderProfile` 重发单文件 `Publish\LG_Production_System.exe`（133,662,949 字节，win-x86 自包含）；启动发布 exe 实机截图复核主窗侧栏页脚「版本 1.3.2」
   - 偏移值波形 Y 轴居中量程：`Oscilloscope` 按可见通道窗口极值中点为量程中心（上下各留 15% 余量、最小跨度 0.20 mm、半跨度 1-2-4 序列、中心按刻度步长 1/10 取整），零位线仅在量程内绘制；同步《偏移值波形窗体 UI 设计规范》V1.1
   - Esc 关闭当前窗体：`ThemedWindow.ProcessCmdKey` 统一拦截 Esc 走 `Close()`，`Master_Form` 覆写 `CloseOnEscape=false` 防误退；6 子窗体 + Warn 模态窗均验证

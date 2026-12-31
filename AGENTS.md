@@ -30,6 +30,6 @@
 1. 提炼这次新增的内容（1–3 条），先查重：同一事实只改源头，不复制到多处
 2. 按层归位：长期原则 / 验收 / 红线 → 02；协作偏好 → 03；近况与待办 → 04；跨项目经验 → `05-knowledge/<分类>.md`（分类见 [05-knowledge/README.md](05-knowledge/README.md)）；单项目状态与经验 → `projects/<项目>.md`；项目资料 → `projects/<项目>/Docs/<类型>/`
 3. 更新对应文件的 `updated` 日期；版本号 +1，并在 [CHANGELOG.md](CHANGELOG.md) 顶部加一行
-4. 同步分类索引，跑 `python scripts/check_links.py .` 确认 0 断链
-5. 输出修改后的完整文件，或直接 commit（提交信息：`vX.Y: 一句话说明`）
+4. 同步分类索引，跑 `python scripts/check_links.py .`（确认 0 断链）与 `python scripts/check_consistency.py .`（确认 0 问题）两道门禁
+5. 输出修改后的完整文件，或直接 commit（提交信息：`vX.Y: 一句话说明`）。**提交前必须检查现场安全**：逐文件 `git add -- <明确路径>`，**严禁 `git add -A` / `git add .`**；先用 `git log -1` 确认最新版本号（有并行会话推进时顺延 +1），用 `git diff --cached --name-only` 核对暂存区只含本次改动，不把并行会话未提交现场或用户未确认的二进制（如原理图导出件）一并提交；不强推、不改写历史
 6. 密码、证件、财务、住址、他人信息不入档
