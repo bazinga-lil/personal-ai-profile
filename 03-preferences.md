@@ -30,6 +30,12 @@ updated: 2026-12-31
 - `.cpp` 的文件级 `static` 辅助函数放在 `/* 本地函数 --- */` 区段，不放 `/* 头文件 --- */` 区段（`#include` 与 `/* 宏定义 --- */` 之间）
 - 让 AI 画原理图 / 生成原理图：动手前先读 [05-knowledge/01-原理图设计.md](05-knowledge/01-原理图设计.md) 的提示词（「官方 CLI 路线」两条提示词原文 + 自用 7 项要求与模板）与「除了提示词还要什么」清单，按提示词执行；同时加载已安装的官方 `easyeda-cli` Skill（不在就按该文件「本机现状」装回）。首选嘉立创EDA专业版 CLI 生成可编辑 `.eprj3` 工程，器件优先立创商城基础库。
 
+## Skill 使用
+
+- 做任务前先查 [SKILLS.md](SKILLS.md)「场景 → Skill 路由表」：**命中就先用**——Read 对应已装目录 `C:\Users\Administrator\Doubao\skills\<name>\SKILL.md` 全文再动手，不得跳过；决定不用要一句话说明原因
+- Skill 与本档案冲突时以本档案为准（02 / 03 / 项目 `CODE_STYLE.md` 优先）；新装 / 更新 / 淘汰 Skill 按 SKILLS.md 流程登记
+- 收尾自检：给最终答复前确认没有「命中路由表却没加载」的 Skill
+
 ## 上位机 UI
 
 - **C# WinForms 通用规范**：所有 C# Windows 上位机的 UI 设计与代码规范一律沿用 LG 项目——代码按 [CODE_STYLE.md](projects/lg-production-system/CODE_STYLE.md)（现行 v2.7：文件头、命名、注释、日志、界面令牌与信息暴露边界）执行，UI 令牌 / 窗口外壳 / 组织方式以 [LG UI 设计规范](projects/lg-production-system/Docs/UI设计规范/README.md) 为基线；不另起一套风格或规范。

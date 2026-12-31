@@ -8,6 +8,7 @@
 2. 读 [02-principles.md](02-principles.md) 和 [03-preferences.md](03-preferences.md)（每次必读）
 3. **开始回答前，先复述 README 里的 2 条硬性要求（已读回执），再进入正题**
 4. 按任务只读需要的文件，不要通读全仓库：
+   - **任何任务动手前 → 先查 [SKILLS.md](SKILLS.md)「场景 → Skill 路由表」**：命中就先读对应已装 Skill 的 `SKILL.md` 再开始（命中不用要说明原因）
    - 了解背景 → [01-identity.md](01-identity.md)
    - 结合近况 → [04-context.md](04-context.md)
    - 技术方案 / 排错 / 规范 → [05-knowledge/README.md](05-knowledge/README.md) 按分类索引只读对应文件

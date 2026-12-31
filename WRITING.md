@@ -2,7 +2,7 @@
 type: writing-guide
 title: AI 档案写入规范
 description: 往个人 AI 档案写入或修改内容的统一规范：分类归属、写入流程、文档头模板、命名、写法、版本提交与检查清单；任何 AI / 人新增或修改内容前必读
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # AI 档案写入规范
@@ -39,6 +39,7 @@ updated: 2026-12-29
 | 协作偏好、回答风格、技术口径、UI 审美、文档归档习惯 | [03-preferences.md](03-preferences.md) | 我希望 AI 怎么和我协作？ |
 | 近况、当前重点、待办 | [04-context.md](04-context.md) | 最近在做什么？（只留一行摘要） |
 | 跨项目通用的经验 / 规范 / 检查清单 | `05-knowledge/<分类>.md`（§2.2） | 换个项目还用得上吗？是 |
+| Skill 清单、场景路由、安装 / 更新 / 淘汰规则 | [SKILLS.md](SKILLS.md) | 是 Skill 装什么、什么时候用的约定吗？ |
 | 单个项目的状态 / 下一步 / 经验 / 已否决方案 / 反馈 | [projects/README.md](projects/README.md) 索引的 `projects/<项目>.md` | 只对这个项目成立吗？是 |
 | 单个项目的代码规范 | `projects/<项目>/CODE_STYLE.md` | 有独立版本号与门禁的规范 |
 | 单个项目的方案 / 报告 / 规范 / 验证 / 协议 / 源码 / 原理图 | `projects/<项目>/Docs/<类型>/`（§2.3） | 是一份文档或资料文件吗？是 |

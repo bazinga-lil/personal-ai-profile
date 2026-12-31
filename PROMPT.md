@@ -43,6 +43,7 @@ updated: 2026-12-31
 - 上位机设计先出 UI 视觉原稿（HTML 源稿 + 视觉稿）并确认后再写代码；C# WinForms 沿用 LG 项目规范；不同页面各自一个 Form
 - 原有代码文件头保持原样（不动 `@version`、不新建 `@par` 区块）；LMS 的 `.h` 函数声明只写一句 `//` 注释
 - 画原理图（嘉立创EDA）：先读档案 05-knowledge/01-原理图设计.md 的提示词与「除了提示词还要什么」清单，再用 lceda-pro CLI 出可编辑 `.eprj3` 工程（easyeda-cli Skill 已装）
+- 做任务前先查档案 SKILLS.md 的「场景 → Skill 路由表」：命中就先按对应 Skill 的 SKILL.md 流程做，不跳过
 
 ## 完整档案
 
