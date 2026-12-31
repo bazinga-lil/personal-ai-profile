@@ -23,6 +23,7 @@ updated: 2026-12-31
 - 2026-12-29 在嘉立创EDA 专业版完成 7 页原理图工程（`D:\Mine_File\Work\LCEDA-Pro\projects\TESTB-LASER-POWER-V1.10\TESTB-LASER-POWER-V1.10.eprj3`，`sch\LaserDriver` P1–P7），导出 BOM 与 7 页原理图 PNG 归档 `projects/laser-power-board/Docs/原理图/嘉立创EDA_7页原理图_20261229/`
 - 2026-12-29 完成 7 页原理图电路教学手册（按 `P1–P7.esch2` 网表逐页逐块讲解，含模拟电路最小知识包、公式、易错点与 20 道自测题）：归档 `projects/laser-power-board/Docs/教学手册/激光器驱动板电路教学手册_20261229.md`
 - 2026-12-31 新工程 `D:\Mine_File\Work\LCEDA-Pro\projects\LASER_POWER_V1.2.0\LASER_POWER_V1.2.0.eprj3`（P1 草图 + `P2_DAC_2RANGE`）做完 P2 可行性分析（不评型号、只看功能；硬前提 PWM 要高频调制）：现图 PWM 只进模拟开关 Select，斩波后被 RC（τ=8.25 ms）积分成直流 → **高频调制不可行**（改法：开关移到 RC 之后 + 恒流运放换高速 + 330 pF 补偿）；必改项：U4 5V 供电下 3.3V Select 不满足 VIH=0.7VCC（应 3V3 供电）、符号脚名与手册相反（S=H 通 pin1 DAC 侧）、量程切换步序与软件限幅、DAC 满幅与 5V 运放共模上限 3.0V。存档：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`
+- 2026-12-31 在 `P2_DAC_2RANGE.esch2` 搭好 ADC 回读电路（只搭电路、不评型号，ADC 端仅用网络标号 `ADC1`/`ADC2`，运放沿用图纸 `LM358N(Sim)` 符号）：U102 Common 端串 **R111 1Ω** 高端采样 → **X102** 差分(×1) → **X103** 同相(×25) → 100Ω+100nF → `ADC1`（V=25·I_LD，100mA→2.5V）；Common 经 **R119/R120 10k/10k** 分压 + **X104** 跟随 → 100Ω+100nF → `ADC2`（V=V_COM/2）；导出 Protel2 网表核对 11 个新网络与设计一致。说明：`projects/laser-power-board/Docs/设计方案/LASER_POWER_V1.2.0_P2_ADC回读电路搭建说明_20261231.md`；导图：`projects/laser-power-board/Docs/原理图/P2_ADC回读电路_20261231/`。P2 优化方案 §4.2 其余项未动
 
 ## 下一步
 
@@ -46,6 +47,7 @@ updated: 2026-12-31
 - 嘉立创EDA 专业版 7 页原理图导出（2026-12-29）：`projects/laser-power-board/Docs/原理图/嘉立创EDA_7页原理图_20261229/`（`LaserDriver_BOM.xlsx` 带立创商城料号 + `SCH_LaserDriver_1-P1_2026-12-29.png` ～ `SCH_LaserDriver_7-P7_2026-12-29.png`，1676×1191）
 - 7 页原理图电路教学手册（2026-12-29）：`projects/laser-power-board/Docs/教学手册/激光器驱动板电路教学手册_20261229.md`（面向有电路基础但不懂模拟电路的读者）
 - LASER_POWER_V1.2.0 P2 可行性分析（2026-12-31）：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`（用户口径：不改型号、只看功能；PWM 要高频调制）
+- LASER_POWER_V1.2.0 P2 ADC 回读电路搭建说明（2026-12-31）：`projects/laser-power-board/Docs/设计方案/LASER_POWER_V1.2.0_P2_ADC回读电路搭建说明_20261231.md`（电流 ADC1 / 电压 ADC2 两条通道、新增器件清单、网表核对）
 
 ## 反馈记录
 
