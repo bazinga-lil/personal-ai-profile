@@ -25,10 +25,11 @@ updated: 2026-12-31
 - 2026-12-31 新工程 `D:\Mine_File\Work\LCEDA-Pro\projects\LASER_POWER_V1.2.0\LASER_POWER_V1.2.0.eprj3`（P1 草图 + `P2_DAC_2RANGE`）做完 P2 可行性分析（不评型号、只看功能；硬前提 PWM 要高频调制）：现图 PWM 只进模拟开关 Select，斩波后被 RC（τ=8.25 ms）积分成直流 → **高频调制不可行**（改法：开关移到 RC 之后 + 恒流运放换高速 + 330 pF 补偿）；必改项：U4 5V 供电下 3.3V Select 不满足 VIH=0.7VCC（应 3V3 供电）、符号脚名与手册相反（S=H 通 pin1 DAC 侧）、量程切换步序与软件限幅、DAC 满幅与 5V 运放共模上限 3.0V。存档：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`
 - 2026-12-31 在 `P2_DAC_2RANGE.esch2` 搭好 ADC 回读电路（只搭电路、不评型号，ADC 端仅用网络标号 `ADC1`/`ADC2`，运放沿用图纸 `LM358N(Sim)` 符号）：U102 Common 端串 **R111 1Ω** 高端采样 → **X102** 差分(×1) → **X103** 同相(×25) → 100Ω+100nF → `ADC1`（V=25·I_LD，100mA→2.5V）；Common 经 **R119/R120 10k/10k** 分压 + **X104** 跟随 → 100Ω+100nF → `ADC2`（V=V_COM/2）；导出 Protel2 网表核对 11 个新网络与设计一致。说明：`projects/laser-power-board/Docs/设计方案/LASER_POWER_V1.2.0_P2_ADC回读电路搭建说明_20261231.md`；导图：`projects/laser-power-board/Docs/原理图/P2_ADC回读电路_20261231/`。P2 优化方案 §4.2 其余项未动
 - 2026-12-31 新工程 `D:\Mine_File\Work\LCEDA-Pro\projects\LASER_POWER_v1.3.0\LASER_POWER_v1.3.0.eprj3`（仅 P1 一页 = V1.2.0 P2 原电路 + ADC 回读区）做完可行性分析（不评型号、只看功能；需求：5–100 mA 恒流、PWM 调频、ADC 回读电流/电压）：① 恒流环骨架成立，但 100 mA 在 DAC 满幅 2.5V 只到 75.8 mA、3.3V 刚好 100.0 mA 零余量且超 5V 运放全温共模 3.0V → 需重定分压比/`R_s`；② PWM 仍是「开关在 RC 前（τ=8.25 ms）+ U4 5V 供电下 3.3V Select 不达 VIH=3.5V」→ 高频调制不可行（要开关挪到 RC 后 + 3.3V 供电 + 高速恒流运放 + 330 pF 补偿）；③ ADC 电流链传递 25 mV/mA（100 mA→2.5 V）、X102 共模 2.5V 合法，但 R119/R120 分压 0.25 mA 串进 R111（5 mA 点约 +5%）、未标定失调合计约 14 mA 等效（1% 电阻失配可到几十 mA 级）、100 kHz 调制下 15.9 kHz 滤波留约 0.25 V 纹波 → 要先去负载 + 零校/满度标定 + 按调制频率改滤波；④ ADC 电压链只测阳极/2（0→100 mA 仅变 50 mV）不是激光管压降 Vf（缺阴极一路），若 ADC 参考 2.5V 则 ADC1 满流与 ADC2 空载都顶满。存档：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.3.0_P1_电路可行性分析与优化方案_20261231.md`
+- 2026-12-31 同工程 P1 追加改动（按用户最新口径 ADC 参考 3.3V、回读激光器供电电压和电流、再加一路 PD 反馈回读）：已直接写入 `P1.esch2` 源文件（网络端口 `ADC3`，只搭电路、不评型号）——`U102.3(PD_A) → R123 100Ω → 节点 PD_IN：R122 1kΩ ∥ C108 100nF 对地 → X105 同相 ×1.51（R124 5.1kΩ / R125 10kΩ，引脚同 LM358N Sim 符号）→ R126 100Ω → ADC3`，C109 100nF 对地，X105 pin3=+5V/pin4=GND；新增 8 个有 Designator 器件（R122–R126/C108/C109/X105）+ ADC3 端口 + 11 个 WIRE 组；源文件网表核对通过、`lceda-pro format validate` 与基线一致（SCH_PAGE 无 error）。报告已更新：§0 口径（3.3V 参考下 ADC1/ADC2 均 0.8V 余量；电压对象=供电电压，不要求 Vf）、新增 §2.5 PD 回读（`V_ADC3=1.51 V/mA×I_PD`，0.05/0.2/0.5/1/2 mA→75.5/302/755/1510/3020 mV，满度≈2.19 mA，12bit/3.3V≈0.53 µA/LSB，PD 反偏≈2.9V@2mA，0–2 mA 单档覆盖三款管；注意 PD 电流也经 R111 需固件按 ADC3 扣除、2 mA 高摆幅余量与精度待选型确认）。未取得 EDA 官方导出图（CLI 导出超时），未新增文档
 
 ## 下一步
 
-- 2027：激光器驱动板改版验证与资料归档（`LASER_POWER_v1.3.0` P1 按可行性分析整改：PWM 拓扑重排、100 mA 满度重算、ADC 去负载/标定/补阴极；先确认 ADC 参考与 DAC 满幅）
+- 2027：激光器驱动板改版验证与资料归档（`LASER_POWER_v1.3.0` P1 按可行性分析整改：PWM 拓扑重排、100 mA 满度重算、ADC 去负载/标定；ADC 参考已确认 3.3V、电压回读=供电电压、新增 PD 回读 ADC3 已落图；余下先确认 DAC 满幅、PD 光电流范围/2mA 高摆幅余量，并在固件中按 ADC3 扣除 I_PD）
 
 ## 偏好与约束
 
@@ -49,7 +50,7 @@ updated: 2026-12-31
 - 7 页原理图电路教学手册（2026-12-29）：`projects/laser-power-board/Docs/教学手册/激光器驱动板电路教学手册_20261229.md`（面向有电路基础但不懂模拟电路的读者）
 - LASER_POWER_V1.2.0 P2 可行性分析（2026-12-31）：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`（用户口径：不改型号、只看功能；PWM 要高频调制）
 - LASER_POWER_V1.2.0 P2 ADC 回读电路搭建说明（2026-12-31）：`projects/laser-power-board/Docs/设计方案/LASER_POWER_V1.2.0_P2_ADC回读电路搭建说明_20261231.md`（电流 ADC1 / 电压 ADC2 两条通道、新增器件清单、网表核对）
-- LASER_POWER_v1.3.0 P1 可行性分析与优化方案（2026-12-31）：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.3.0_P1_电路可行性分析与优化方案_20261231.md`（需求 5–100 mA / PWM 调频 / ADC 回读电流与电压；不评型号，含满度重算、PWM 重排、ADC 负载误差/标定/滤波/补阴极、验收与待核实清单）
+- LASER_POWER_v1.3.0 P1 可行性分析与优化方案（2026-12-31，含同日追加 PD 回读）：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.3.0_P1_电路可行性分析与优化方案_20261231.md`（需求 5–100 mA / PWM 调频 / ADC 回读电流与供电电压 / ADC 参考 3.3V / PD 反馈回读；不评型号，含满度重算、PWM 重排、ADC 负载误差/标定/滤波、PD 回读 §2.5、验收与待核实清单）
 
 ## 反馈记录
 
