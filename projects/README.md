@@ -17,6 +17,7 @@ updated: 2026-12-31
 | 激光器供电板 | 进行中 | [laser-power-board.md](laser-power-board.md) | [laser-power-board/](laser-power-board/README.md)：设计方案与可行性分析、源码、原理图（7 页 A3 + 嘉立创EDA 导出）、教学手册 |
 | LG 上位机（LG_Production_System） | 进行中 | [lg-production-system.md](lg-production-system.md) | [lg-production-system/](lg-production-system/README.md)：代码规范 v2.7、UI 设计规范、协议文档、验证记录 |
 | 汇川 PLC 轴参数设置上位机（PLC_SetParameter） | 进行中 | [PLC_SetParameter.md](PLC_SetParameter.md) | [PLC_SetParameter/](PLC_SetParameter/README.md)：设计方案、UI 设计规范、验证记录 |
+| 深圳电动自行车购置（个人事项） | 进行中 | [ebike-purchase-shenzhen.md](ebike-purchase-shenzhen.md) | [ebike-purchase-shenzhen/](ebike-purchase-shenzhen/README.md)：选购方案与门店尽调分析报告、到店购车沟通手册（Markdown + 4 页 A4 PDF） |
 
 ## 资料库分类约定
 
