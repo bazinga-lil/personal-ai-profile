@@ -1,7 +1,7 @@
 ---
 type: skills-registry
 title: Skill 管理与使用约定
-description: 已装 31 个 Skill 的清单、场景路由表、AI 主动使用规则、安装 / 更新 / 淘汰流程与调研来源；做任务前先查本表，命中场景必须先加载对应 Skill
+description: 已装 35 个 Skill 的清单、场景路由表、AI 主动使用规则、安装 / 更新 / 淘汰流程与调研来源；做任务前先查本表，命中场景必须先加载对应 Skill
 updated: 2026-12-31
 ---
 
@@ -16,12 +16,12 @@ updated: 2026-12-31
 1. **动手前先过路由表**：接到任务，先在 §3「场景 → Skill 路由表」里找；**命中就 Read 对应 `<name>/SKILL.md` 全文再开始**，不凭记忆仿写、不跳过。
 2. **命中必须用；不用要说明**：命中但决定不用（用户说不用、只改一行的琐事）→ 回复里一句话说明为什么不用，不默认跳过。
 3. **档案优先**：本档案 02 / 03 与项目 `CODE_STYLE.md` 优先于任何 Skill 模板（如 UI 实机验收、文件头保持原样、LMS 注释规范）；Skill 只补方法，不改用户规矩。
-4. **Skill 互引照做**：一个 Skill 里让你调用另一个已装 Skill（如 `systematic-debugging` 让你用 `test-driven-development`）→ 照做。
+4. **Skill 互引照做**：Skill 正文写 `Call the Skill tool with "X"`、`Call the Skill tool twice, for "X" and "Y"` 或 `Use ... skill` 时，本机没有 Claude 的 `Skill` 工具，等价动作就是立即 `Read C:\Users\Administrator\Doubao\skills\X\SKILL.md` 全文并按其执行（如 `grill-me` → Read `grilling`；`grill-with-docs` → 依次 Read `grilling`、`domain-modeling`）。
 5. **同一任务同一 Skill 读一次就够**；不为「显得用过」硬套。
 6. **收尾自检**：给最终答复前自问「这次有没有命中路由表却没加载的 Skill」→ 有就补读补做。
 7. **内置能力照旧优先**：`doubao-*`、`lark-*`、`pdf` / `word` / `sheet` / `ppt`、`easyeda-cli` 等照常用；本表外部 Skill 是方法论补充。
 
-**触发词速记（出现任一就查表）**：方案 / 需求 / 规格 / 写代码 / 改代码 / 调试 / 报错 / 测试失败 / 审查 / 重构 / 简化 / 架构 / 决策记录 / UI 视觉稿 / 设计系统 / 写文档 / 报告 / 去 AI 味 / 出图 / 流程图 / 架构图 / 交接 / 调研 / 原型 / 写 Skill。
+**触发词速记（出现任一就查表）**：方案 / 需求 / 规格 / 写代码 / 改代码 / 调试 / 报错 / 测试失败 / 审查 / 重构 / 简化 / 架构 / 决策记录 / UI 视觉稿 / 设计系统 / 写文档 / 报告 / 去 AI 味 / 出图 / 流程图 / 架构图 / 交接 / 调研 / 原型 / 复盘 / 术语 / 写 Skill。
 
 ## 2. 先读后做
 
@@ -34,7 +34,9 @@ updated: 2026-12-31
 
 | 触发场景（命中就加载） | Skill | 一句话 |
 | --- | --- | --- |
-| 新功能 / 改需求前，先把方案问清问穿 | `grill-me` | 逐分支拷问计划或设计，直到无漏洞 |
+| 新功能 / 改需求前，先把方案问清问穿 | `grill-me` | 逐分支拷问计划或设计（正文调 `grilling`，先 Read 它） |
+| 拷问方案，同时统一术语口径并沉淀 GLOSSARY / ADR | `grill-with-docs` | 正文是调 `grilling` + `domain-modeling`，两个都 Read 后执行；产出按 03 归档到档案项目目录，不在仓库根新建 |
+| 单独要求多轮追问、压力测试一个想法 / 决策 | `grilling` | 按设计树分轮问当前可决策项、每问附推荐答案（`grill-me` / `grill-with-docs` 内部引擎） |
 | 把当前对话落成规格 | `to-spec` | 对话整理成 spec |
 | 从零做新东西 / 大改前 | `brainstorming` | 先头脑风暴定方案再动手 |
 | 写规格（PRD / 验收标准 / 范围） | `spec-driven-development` | 目标、结构、代码风格、测试写清楚 |
@@ -52,11 +54,13 @@ updated: 2026-12-31
 | 想删代码 / 防过度设计 | `ponytail` | 最懒资深开发：最小改动 |
 | 模块划分 / 接口设计 | `codebase-design` | 深模块词汇表与设计法 |
 | 架构决策 / 写 ADR | `documentation-and-adrs` | 决策记录 + 文档防漂移 |
+| 讨论 / 统一项目术语与概念边界，写或改 GLOSSARY / ADR | `domain-modeling` | 挑冲突与模糊词、对照代码验证；GLOSSARY/ADR 放档案对应项目目录（或用户指定处），不进仓库根 |
 | 写技术方案前查一手资料 | `research` | 高可信来源调研并落 Markdown |
 | 验证一个设计行不行 | `prototype` | 一次性原型回答一个问题 |
 | 跨会话 / 上下文快满，交接 | `handoff` | 压缩成交接文档 |
 | 长任务，中断或 /clear 后要续 | `planning-with-files` | task_plan.md / findings.md 落盘 |
 | 写 AGENTS.md 等给 AI 看的文档 | `writing-for-agents` | 给 agent 的文档怎么写 |
+| 一段编码 / 改稿会话结束，复盘 AI 环境与规则、去空话 | `retro` | 按严重度只给改进建议不擅改；规则归口到现有 03 / AGENTS / CODE_STYLE，不新建 CODING_STANDARDS.md |
 | 新建 / 改 Skill | `writing-skills`、`skill-creator` | 流程派 / 官方脚手架 + 评测 |
 | 写代码、审代码的行为准则 | `karpathy-guidelines` | 少假设、少膨胀、少顺手改 |
 | 破坏性命令（删除 / 覆盖 / 批量改） | `careful` | 先拦危险命令 |
@@ -65,12 +69,12 @@ updated: 2026-12-31
 | 述职 / 总结 / 对外文字去 AI 味 | `humanizer` | 改文风不改事实 |
 | 方案 / 流程 / 架构出图 | `archify` | 想法 / 方案 / 代码 → 交互图或一页答案 |
 
-## 4. 已安装清单（31 个）
+## 4. 已安装清单（35 个）
 
 | 分组 | Skill（目录名 = frontmatter name） | 来源仓库（短 commit）· 星 |
 | --- | --- | --- |
 | 工程方法论 · Superpowers | `brainstorming` `writing-plans` `systematic-debugging` `verification-before-completion` `requesting-code-review` `test-driven-development` `writing-skills` | obra/superpowers（522986d）· 34.6 万 |
-| 工程方法论 · Matt Pocock | `grill-me` `to-spec` `diagnosing-bugs` `code-review` `research` `prototype` `handoff` `codebase-design` `writing-for-agents` | mattpocock/skills（558baad）· 36.3 万 |
+| 工程方法论 · Matt Pocock（13 个） | `grill-me` `grill-with-docs` `grilling` `domain-modeling` `retro` `to-spec` `diagnosing-bugs` `code-review` `research` `prototype` `handoff` `codebase-design` `writing-for-agents` | mattpocock/skills（558baad）· 36.3 万 |
 | 工程方法论 · Addy Osmani | `spec-driven-development` `doubt-driven-development` `source-driven-development` `code-simplification` `documentation-and-adrs` `incremental-implementation` | addyosmani/agent-skills（abeb209）· 12.8 万 |
 | 行为准则 | `karpathy-guidelines` | multica-ai/andrej-karpathy-skills（2c60614）· 24.4 万 |
 | 反过度设计 | `ponytail` | DietrichGebert/ponytail（c018488）· 22.3 万 |
@@ -82,21 +86,21 @@ updated: 2026-12-31
 | 自建 Skill | `skill-creator` | anthropics/skills（719bc4d）· 21.4 万 |
 | 长任务计划 | `planning-with-files` | OthmanAdi/planning-with-files（04f1cc3）· 2.9 万 |
 
-**看过未装 / 已淘汰（用户需要时才按 §6 装，不主动推荐安装）**：Nutlope/hallmark、Leonxlnx/taste-skill（114 MB 太重）、Graphify-Labs/graphify、anthropics/skills 的 docx / pdf / pptx / xlsx（与内置 `pdf` / `word` / `sheet` / `ppt` 重复）、superpowers 其余（dispatching-parallel-agents 等）、gstack 其余（review / ship / freeze 等）、ponytail 其余子技能、archify-pr、planning-with-files 多语言版；zhinkgit/embeddedskills 嵌入式工具链 11 个（`keil` `gcc` `eide` `jlink` `openocd` `probe-rs` `serial` `can` `net` `terminal` `workflow`，commit `1f3566d`，2026-12-31 用户反馈目前用不到已移回收站淘汰）。
+**看过未装 / 已淘汰（用户需要时才按 §6 装，不主动推荐安装）**：Nutlope/hallmark、Leonxlnx/taste-skill（114 MB 太重）、Graphify-Labs/graphify、anthropics/skills 的 docx / pdf / pptx / xlsx（与内置 `pdf` / `word` / `sheet` / `ppt` 重复）、superpowers 其余（dispatching-parallel-agents 等）、gstack 其余（review / ship / freeze 等）、ponytail 其余子技能、archify-pr、planning-with-files 多语言版；zhinkgit/embeddedskills 嵌入式工具链 11 个（`keil` `gcc` `eide` `jlink` `openocd` `probe-rs` `serial` `can` `net` `terminal` `workflow`，commit `1f3566d`，2026-12-31 用户反馈目前用不到已移回收站淘汰）；社区热榜核查后明确不推荐（2026-12-31，不主动推荐）：`caveman`（JetBrains 实测仅省 8.5% token、电报腔伤可读性、完整 CLI 带代理遥测）、`frontend-design` / `taste-skill` / `hallmark`（偏 Web 网页审美，与已装 `ui-ux-pro-max`+`impeccable` 及 WinForms LG 规范重复）、`webapp-testing`（内置 `playwright-browser-automation` 已覆盖）、`last30days` 原版（需 API key / X 或浏览器 cookie）、`to-tickets` / `triage` / `wayfinder`（绑 GitHub Issues 工单流）、Superpowers `executing-plans` / `subagent-driven-development`（绑 git worktree + bash 脚本，Windows 豆包水土不服，执行计划用 `incremental-implementation` 接棒），以及来路不明的 `security-audit`（skills.sh 投毒重灾区，JFrog 2026-12-21 披露）。
 
 ## 5. 更新与淘汰
 
-- **更新**：按 §4 的短 commit 回原仓库拉新版 → 覆盖已装目录（两份都更）→ 改 §4 的 commit 与日期 → CHANGELOG 记一行。
+- **更新**：按 §4 的短 commit 回原仓库拉新版 → 覆盖已装目录 → 改 §4 的 commit 与日期 → CHANGELOG 记一行。
 - **淘汰**：连续两个项目没用到 / 被更好的取代 / 上游停更 / 用户反馈当前用不到 → 删已装目录（走回收站，不永久删除）+ 删 §3 / §4 对应行（来源记入「看过未装 / 已淘汰」备查）→ CHANGELOG 记一行。
 - 任何增删改后：改本文件 `updated`，CHANGELOG 加一行，根 README 版本 +1。
 
 ## 6. 再装一个新的（步骤）
 
-1. **搜**：GitHub 搜 repo 或 `npx skills find <关键词>` → 看星数、最近 push、SKILL.md 质量。
-2. **取**：`git clone --depth 1 <repo>` 到临时目录 → 找含 `SKILL.md` 的技能文件夹（目录名 = frontmatter `name`，只含小写字母 / 数字 / 连字符）。
-3. **装**：整目录复制到 `C:\Users\Administrator\Doubao\skills\<name>\`（不含 `.git`）。
-4. **登记**：§3 路由表加一行 + §4 清单加一行（来源 repo、短 commit、日期）。
-5. **自检**：`SKILL.md` 直接在目录下、frontmatter 有 `name` / `description`；跑 `python scripts/check_links.py .` 0 断链。
+1. **搜**：GitHub 搜 repo 或 `npx skills find <关键词>` → 看星数、最近 push、SKILL.md 质量；**只从官方 / 知名作者原仓库装**，警惕同名仿冒（不装 `surge.sh` 或陌生 `*-kit` 仓库的同名热门包，JFrog 2026-12-21 披露此类包含 Windows 偷密码木马；装前核查无可疑 `.exe` 或混淆载荷脚本）。
+2. **取**：`git clone --depth 1 <repo>` 到临时目录（若 `github.com` 直连超时，改用 `api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<sha>` 带 `Accept: application/vnd.github.raw` 逐文件拉取）→ 找含 `SKILL.md` 的技能文件夹（目录名 = frontmatter `name`，只含小写字母 / 数字 / 连字符，附属格式模板 / references 一起拷全）。
+3. **装**：整目录复制到 `C:\Users\Administrator\Doubao\skills\<name>\`（不含 `.git`），临时目录用完清理（走回收站）。
+4. **登记**：§3 路由表加一行（写清内部互引 Skill 与档案优先落盘约束）+ §4 清单加一行（来源 repo、短 commit、日期）+ 必要时补 §1 触发词速记，确保 AI 需要时能按场景查到并调用。
+5. **自检**：`SKILL.md` 直接在目录下、frontmatter `name` 与目录名一致且有 `description`、内部相对链接文件齐全；跑 `python scripts/check_links.py .` 0 断链。
 
 ## 7. 调研：别人怎么管 Skill（2026-12-31）
 
