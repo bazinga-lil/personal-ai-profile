@@ -3,7 +3,7 @@ type: project
 title: 激光器供电板
 description: 激光器供电板自研项目的项目档案（板卡迭代、输出电流范围、供电盒 V14→V15 结构改模）；涉及该项目时读
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # 激光器供电板
@@ -22,6 +22,7 @@ updated: 2026-12-29
 - 2026-12-28 完成「通用三脚低功率激光器驱动板」电路与固件完整方案（适配 GH06610A2KC / QL65F73A / HL6358MG-A，均为 AC 接壳 10mW/12mW Max 带监控 PD）：24V 输入，首选 STM32G473RCT6（兼容 G431C8U6 外围不变），CC 恒流（15.2µA 分辨率）+ DAC 可调限压母线 V_COM（3.2~4.5V）+ ADC 回读（含 PD 自动量程 G1/G5.02 与 NTC 45°C 保护），CW / PWM（1Hz~100kHz）切换，型号 Profile 联动软件限流（30/36/48mA）与硬件过流锁存（32.4/40/53.2mA，<0.5µs 拉栅）及机械使能 Fail-Safe；三芯航空插座 COM/LD_K/PD_A 与管壳-镜座绝缘结构方案已给出（全套文档、源码、图纸见 `projects/laser-power-board/Docs/`）
 - 2026-12-29 在嘉立创EDA 专业版完成 7 页原理图工程（`D:\Mine_File\Work\LCEDA-Pro\projects\TESTB-LASER-POWER-V1.10\TESTB-LASER-POWER-V1.10.eprj3`，`sch\LaserDriver` P1–P7），导出 BOM 与 7 页原理图 PNG 归档 `projects/laser-power-board/Docs/原理图/嘉立创EDA_7页原理图_20261229/`
 - 2026-12-29 完成 7 页原理图电路教学手册（按 `P1–P7.esch2` 网表逐页逐块讲解，含模拟电路最小知识包、公式、易错点与 20 道自测题）：归档 `projects/laser-power-board/Docs/教学手册/激光器驱动板电路教学手册_20261229.md`
+- 2026-12-31 新工程 `D:\Mine_File\Work\LCEDA-Pro\projects\LASER_POWER_V1.2.0\LASER_POWER_V1.2.0.eprj3`（P1 草图 + `P2_DAC_2RANGE`）做完 P2 可行性分析（不评型号、只看功能；硬前提 PWM 要高频调制）：现图 PWM 只进模拟开关 Select，斩波后被 RC（τ=8.25 ms）积分成直流 → **高频调制不可行**（改法：开关移到 RC 之后 + 恒流运放换高速 + 330 pF 补偿）；必改项：U4 5V 供电下 3.3V Select 不满足 VIH=0.7VCC（应 3V3 供电）、符号脚名与手册相反（S=H 通 pin1 DAC 侧）、量程切换步序与软件限幅、DAC 满幅与 5V 运放共模上限 3.0V。存档：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`
 
 ## 下一步
 
@@ -44,6 +45,7 @@ updated: 2026-12-29
 - 7 页 A3 横版完整电路原理图（矢量 PDF + 每页 4200×2970 PNG）：`projects/laser-power-board/Docs/原理图/STM32G473_G431_Laser_Driver_完整电路原理图_7页A3.pdf`（P1 电源树 / P2 V_COM 与 V_ISET / P3 恒流核心与航空插座 / P4 过流比较与锁存 / P5 ADC・PD 量程・NTC / P6 MCU 最小系统 / P7 CH340C 与拨码・OLED・EC11），同目录 `Sch_P1_Power_Tree.png` ～ `Sch_P7_CH340C_IO.png`
 - 嘉立创EDA 专业版 7 页原理图导出（2026-12-29）：`projects/laser-power-board/Docs/原理图/嘉立创EDA_7页原理图_20261229/`（`LaserDriver_BOM.xlsx` 带立创商城料号 + `SCH_LaserDriver_1-P1_2026-12-29.png` ～ `SCH_LaserDriver_7-P7_2026-12-29.png`，1676×1191）
 - 7 页原理图电路教学手册（2026-12-29）：`projects/laser-power-board/Docs/教学手册/激光器驱动板电路教学手册_20261229.md`（面向有电路基础但不懂模拟电路的读者）
+- LASER_POWER_V1.2.0 P2 可行性分析（2026-12-31）：`projects/laser-power-board/Docs/分析报告/LASER_POWER_V1.2.0_P2_DAC_2RANGE电路可行性分析与优化方案_20261231.md`（用户口径：不改型号、只看功能；PWM 要高频调制）
 
 ## 反馈记录
 
