@@ -1,14 +1,14 @@
 ---
 type: skills-registry
 title: Skill 管理与使用约定
-description: 已装 42 个 Skill 的清单、场景路由表、AI 主动使用规则、安装 / 更新 / 淘汰流程与调研来源；做任务前先查本表，命中场景必须先加载对应 Skill
+description: 已装 31 个 Skill 的清单、场景路由表、AI 主动使用规则、安装 / 更新 / 淘汰流程与调研来源；做任务前先查本表，命中场景必须先加载对应 Skill
 updated: 2026-12-31
 ---
 
 # Skill 管理与使用约定
 
 > 全文唯一事实源：Skill 清单、安装位置、路由表、安装 / 更新 / 淘汰规则都写在这里，其他文件只放一行摘要 + 链接。
-> 已装位置（两份同步）：`C:\Users\Administrator\Doubao\skills\<name>\SKILL.md`（用户级） + `…\Doubao\User Data\Default\.doubao\agent_mode\workspace\.skills\<name>\`（与 easyeda-cli 同例）。
+> 已装位置（2026-12-31 实测仅此一份）：`C:\Users\Administrator\Doubao\skills\<name>\SKILL.md`（用户级；workspace `.skills` 为内置 / 插件 Skill 目录，未同步本表外部 Skill）。
 > Skill 是一个文件夹：`SKILL.md`（frontmatter + 步骤）+ 可选 `scripts/`、`references/`、`assets/`。
 
 ## 1. AI 主动使用规则（每条任务必走）
@@ -21,13 +21,13 @@ updated: 2026-12-31
 6. **收尾自检**：给最终答复前自问「这次有没有命中路由表却没加载的 Skill」→ 有就补读补做。
 7. **内置能力照旧优先**：`doubao-*`、`lark-*`、`pdf` / `word` / `sheet` / `ppt`、`easyeda-cli` 等照常用；本表外部 Skill 是方法论补充。
 
-**触发词速记（出现任一就查表）**：方案 / 需求 / 规格 / 写代码 / 改代码 / 调试 / 报错 / 测试失败 / 审查 / 重构 / 简化 / 架构 / 决策记录 / UI 视觉稿 / 设计系统 / 写文档 / 报告 / 去 AI 味 / 出图 / 流程图 / 架构图 / 交接 / 调研 / 原型 / 嵌入式 / 烧录 / 串口 / CAN / 写 Skill。
+**触发词速记（出现任一就查表）**：方案 / 需求 / 规格 / 写代码 / 改代码 / 调试 / 报错 / 测试失败 / 审查 / 重构 / 简化 / 架构 / 决策记录 / UI 视觉稿 / 设计系统 / 写文档 / 报告 / 去 AI 味 / 出图 / 流程图 / 架构图 / 交接 / 调研 / 原型 / 写 Skill。
 
 ## 2. 先读后做
 
 - 读取路径：`C:\Users\Administrator\Doubao\skills\<name>\SKILL.md`。
 - Skill 里写 `references/…`、`scripts/…` 等相对路径时，相对 Skill 自己的文件夹解析。
-- 脚本类（`ui-ux-pro-max` 的 `scripts/search.py`、`embeddedskills` 的 `scripts/*.py`）用 `python` 跑（本机 Python 3.13 可用）。
+- 脚本类（如 `ui-ux-pro-max` 的 `scripts/search.py`）用 `python` 跑（本机 Python 3.13 可用）。
 - 部分 Skill 带 Claude Code 专有 frontmatter（`disable-model-invocation`、`allowed-tools` 等）：本机没有那套钩子，按 SKILL.md 正文步骤照做即可。
 
 ## 3. 场景 → Skill 路由表
@@ -64,12 +64,8 @@ updated: 2026-12-31
 | UI critique / audit / polish | `impeccable` | 设计词汇：打磨、批评、审计、防 AI 味 |
 | 述职 / 总结 / 对外文字去 AI 味 | `humanizer` | 改文风不改事实 |
 | 方案 / 流程 / 架构出图 | `archify` | 想法 / 方案 / 代码 → 交互图或一页答案 |
-| 嵌入式：Keil / GCC / EIDE 构建 | `keil`、`gcc`、`eide` | 扫工程、编译、大小分析 |
-| 嵌入式：J-Link / OpenOCD / probe-rs 烧录调试 | `jlink`、`openocd`、`probe-rs` | 烧录、寄存器 / 内存、RTT |
-| 嵌入式：串口 / CAN / 网口 | `serial`、`can`、`net` | 扫描、监控、抓包、解码 |
-| 嵌入式：终端会话 / 工程只读诊断 | `terminal`、`workflow` | SSH / 串口 / 本地进程；规划与诊断 |
 
-## 4. 已安装清单（2026-12-31 安装，42 个）
+## 4. 已安装清单（31 个）
 
 | 分组 | Skill（目录名 = frontmatter name） | 来源仓库（短 commit）· 星 |
 | --- | --- | --- |
@@ -85,21 +81,20 @@ updated: 2026-12-31
 | 图表 | `archify` | tt-a1i/archify（4e9bcf3）· 11.6 万 |
 | 自建 Skill | `skill-creator` | anthropics/skills（719bc4d）· 21.4 万 |
 | 长任务计划 | `planning-with-files` | OthmanAdi/planning-with-files（04f1cc3）· 2.9 万 |
-| 嵌入式工具链（11 个） | `keil` `gcc` `eide` `jlink` `openocd` `probe-rs` `serial` `can` `net` `terminal` `workflow` | zhinkgit/embeddedskills（1f3566d）· 875 |
 
-**看过未装（需要时按 §6 装）**：Nutlope/hallmark、Leonxlnx/taste-skill（114 MB 太重）、Graphify-Labs/graphify、anthropics/skills 的 docx / pdf / pptx / xlsx（与内置 `pdf` / `word` / `sheet` / `ppt` 重复）、superpowers 其余（dispatching-parallel-agents 等）、gstack 其余（review / ship / freeze 等）、ponytail 其余子技能、archify-pr、planning-with-files 多语言版。
+**看过未装 / 已淘汰（用户需要时才按 §6 装，不主动推荐安装）**：Nutlope/hallmark、Leonxlnx/taste-skill（114 MB 太重）、Graphify-Labs/graphify、anthropics/skills 的 docx / pdf / pptx / xlsx（与内置 `pdf` / `word` / `sheet` / `ppt` 重复）、superpowers 其余（dispatching-parallel-agents 等）、gstack 其余（review / ship / freeze 等）、ponytail 其余子技能、archify-pr、planning-with-files 多语言版；zhinkgit/embeddedskills 嵌入式工具链 11 个（`keil` `gcc` `eide` `jlink` `openocd` `probe-rs` `serial` `can` `net` `terminal` `workflow`，commit `1f3566d`，2026-12-31 用户反馈目前用不到已移回收站淘汰）。
 
 ## 5. 更新与淘汰
 
 - **更新**：按 §4 的短 commit 回原仓库拉新版 → 覆盖已装目录（两份都更）→ 改 §4 的 commit 与日期 → CHANGELOG 记一行。
-- **淘汰**：连续两个项目没用到 / 被更好的取代 / 上游停更 → 删两个已装目录（走回收站）+ 删 §3 / §4 对应行 → CHANGELOG 记一行。
+- **淘汰**：连续两个项目没用到 / 被更好的取代 / 上游停更 / 用户反馈当前用不到 → 删已装目录（走回收站，不永久删除）+ 删 §3 / §4 对应行（来源记入「看过未装 / 已淘汰」备查）→ CHANGELOG 记一行。
 - 任何增删改后：改本文件 `updated`，CHANGELOG 加一行，根 README 版本 +1。
 
 ## 6. 再装一个新的（步骤）
 
 1. **搜**：GitHub 搜 repo 或 `npx skills find <关键词>` → 看星数、最近 push、SKILL.md 质量。
 2. **取**：`git clone --depth 1 <repo>` 到临时目录 → 找含 `SKILL.md` 的技能文件夹（目录名 = frontmatter `name`，只含小写字母 / 数字 / 连字符）。
-3. **装**：整目录复制到 `C:\Users\Administrator\Doubao\skills\<name>\` 和 workspace `.skills\<name>\`（不含 `.git`）。
+3. **装**：整目录复制到 `C:\Users\Administrator\Doubao\skills\<name>\`（不含 `.git`）。
 4. **登记**：§3 路由表加一行 + §4 清单加一行（来源 repo、短 commit、日期）。
 5. **自检**：`SKILL.md` 直接在目录下、frontmatter 有 `name` / `description`；跑 `python scripts/check_links.py .` 0 断链。
 
