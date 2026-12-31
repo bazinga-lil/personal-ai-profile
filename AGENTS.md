@@ -11,7 +11,7 @@
    - 了解背景 → [01-identity.md](01-identity.md)
    - 结合近况 → [04-context.md](04-context.md)
    - 技术方案 / 排错 / 规范 → [05-knowledge/README.md](05-knowledge/README.md) 按分类索引只读对应文件
-   - 画原理图 / 生成原理图 → **先读** [05-knowledge/01-原理图设计.md](05-knowledge/01-原理图设计.md)
+   - 画原理图 / 生成原理图 → **先读** [05-knowledge/01-原理图设计.md](05-knowledge/01-原理图设计.md)（先读提示词、按「除了提示词还要什么」过一遍，并加载 `easyeda-cli` Skill）
    - 具体项目 → [projects/README.md](projects/README.md)：项目档案 `projects/<项目>.md` + 资料库 `projects/<项目>/`
    - 新增 / 修改档案内容 → **先读** [WRITING.md](WRITING.md)「AI 档案写入规范」，按分类归属表归位
 
